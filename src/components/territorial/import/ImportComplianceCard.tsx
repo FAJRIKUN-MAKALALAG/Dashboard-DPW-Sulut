@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, AlertTriangle, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { DpdImportComplianceInfo } from '../../../utils/territorial';
 
 interface ImportComplianceCardProps {
@@ -22,41 +22,26 @@ export const ImportComplianceCard: React.FC<ImportComplianceCardProps> = ({
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <div
-            className={`p-2 rounded-lg shrink-0 ${
-              dpdPimpinanCompliance.isComplete
-                ? 'bg-emerald-600 text-white'
-                : 'bg-amber-600 text-white'
-            }`}
-          >
-            {dpdPimpinanCompliance.isComplete ? (
-              <CheckCircle2 className="w-4 h-4" />
-            ) : (
-              <AlertTriangle className="w-4 h-4" />
-            )}
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+              Formasi DPD Bagian A (Dewan Pimpinan Daerah):
+            </h4>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                dpdPimpinanCompliance.isComplete
+                  ? 'bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200'
+                  : 'bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200'
+              }`}
+            >
+              {dpdPimpinanCompliance.filledCount}/36 Jabatan Terisi
+            </span>
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-                Formasi DPD Bagian A (Dewan Pimpinan Daerah):
-              </h4>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
-                  dpdPimpinanCompliance.isComplete
-                    ? 'bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200'
-                    : 'bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200'
-                }`}
-              >
-                {dpdPimpinanCompliance.filledCount}/36 Jabatan Terisi
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-              {dpdPimpinanCompliance.isComplete
-                ? 'Seluruh 36 formasi resmi pengurus harian DPD telah lengkap terisi.'
-                : `Data yang dimasukkan baru mengisi ${dpdPimpinanCompliance.filledCount} dari 36 formasi baku DPD. Terdapat ${dpdPimpinanCompliance.vacantCount} jabatan yang belum terisi.`}
-            </p>
-          </div>
+          <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+            {dpdPimpinanCompliance.isComplete
+              ? 'Seluruh 36 formasi resmi pengurus harian DPD telah lengkap terisi.'
+              : `Data yang dimasukkan baru mengisi ${dpdPimpinanCompliance.filledCount} dari 36 formasi baku DPD. Terdapat ${dpdPimpinanCompliance.vacantCount} jabatan yang belum terisi.`}
+          </p>
         </div>
 
         {dpdPimpinanCompliance.vacantCount > 0 && (

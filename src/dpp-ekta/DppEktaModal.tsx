@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Globe, ShieldCheck } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Member } from '../types';
 import { DppEktaRegistrationPanel } from './DppEktaRegistrationPanel';
 
@@ -25,24 +25,13 @@ export const DppEktaModal: React.FC<DppEktaModalProps> = ({
       <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#1A3282] text-[#FFDD00] flex items-center justify-center shrink-0">
-              <Globe className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  Modul Pendaftaran e-KTA Pusat (Digital NasDem DPP)
-                </h2>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                  <ShieldCheck className="w-3 h-3" />
-                  Terpisah dari Pendaftaran Keanggotaan
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Penerbitan langsung 16 digit Nomor e-KTA Resmi DPP &amp; Kartu Digital dari portal pusat tanpa OTP anggota
-              </p>
-            </div>
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              Pendaftaran Anggota &amp; Penerbitan e-KTA Resmi
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Penerbitan langsung 16 digit Nomor e-KTA Resmi DPP &amp; Kartu Digital dari portal pusat tanpa OTP anggota
+            </p>
           </div>
 
           <button
@@ -68,4 +57,3 @@ export const DppEktaModal: React.FC<DppEktaModalProps> = ({
     </div>
   );
 };
-

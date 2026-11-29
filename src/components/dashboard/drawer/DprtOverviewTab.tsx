@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { FileSpreadsheet, MapPin, Search, Table } from 'lucide-react';
 import { SubdistrictDetail } from './DpcSubdistrictsTab';
 import { isDefinitiveLeader, sortMembersByHierarchy } from '../../../utils/jobMatchingUtils';
 
@@ -71,8 +70,7 @@ export const DprtOverviewTab: React.FC<DprtOverviewTabProps> = ({
       <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
               <span>
                 Basis Ranting DPRt Desa / Kelurahan{' '}
                 {selectedDpcForDrilldown && activeSubDetail
@@ -100,9 +98,8 @@ export const DprtOverviewTab: React.FC<DprtOverviewTabProps> = ({
                 );
                 onClose();
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
+              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
               <span>Buka Matriks DPRt &amp; Import Excel</span>
             </button>
           )}
@@ -169,14 +166,13 @@ export const DprtOverviewTab: React.FC<DprtOverviewTabProps> = ({
       </div>
 
       {/* Search Desa / Kelurahan */}
-      <div className="relative">
-        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+      <div>
         <input
           type="text"
           placeholder="Cari nama DPRt desa / kelurahan atau kecamatan..."
           value={dprtSearchTerm}
           onChange={(e) => setDprtSearchTerm(e.target.value)}
-          className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-blue-500"
+          className="w-full px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-blue-500"
         />
       </div>
 
@@ -255,9 +251,8 @@ export const DprtOverviewTab: React.FC<DprtOverviewTabProps> = ({
                   onOpenTerritorialMatrix(regionName, village.dpcName, 'DPRt', village.name);
                   onClose();
                 }}
-                className="w-full mt-2 py-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-semibold text-xs border border-emerald-200 dark:border-emerald-800 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full mt-2 py-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-semibold text-xs border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer"
               >
-                <Table className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Matriks DPRt &amp; Import Excel &rarr;</span>
               </button>
             )}

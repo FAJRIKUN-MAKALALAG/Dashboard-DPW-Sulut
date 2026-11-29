@@ -8,11 +8,11 @@ import {
 import { referralService } from '../services/referralService';
 import { MemberService } from '../services/memberService';
 import { useDebounce } from '../hooks/useDebounce';
-import { UserCheck } from 'lucide-react';
 import {
   getRoleTerritoryLevel,
   isReferralApplicable,
 } from '../utils/permissionUtils';
+import { capLeaderAtDpwSulut } from '../dpp-ekta/useDppReferralPreview';
 import {
   PengurusHierarchyCard,
   PengurusRecruitsList,
@@ -122,7 +122,7 @@ export const PengurusPortalPage: React.FC<PengurusPortalPageProps> = ({
     }
 
     if (profile?.ketuaLangsung && profile.ketuaLangsung.nama) {
-      return profile.ketuaLangsung;
+      return capLeaderAtDpwSulut(profile.ketuaLangsung);
     }
     if (!activePengurusMember) return null;
 
@@ -241,7 +241,17 @@ export const PengurusPortalPage: React.FC<PengurusPortalPageProps> = ({
           kodeReferral: ketuaDpw.kodeReferral || `NSD-DPW-${ketuaDpw.nik.slice(-4)}`,
         };
       }
-    } else if (tingkat === 'DPW' && !isCurrentKetua) {
+    } else if (tingkat === 'DPW') {
+      if (isCurrentKetua) {
+        return {
+          nik: activePengurusMember.nik,
+          nama: activePengurusMember.namaLengkap,
+          jabatan: activePengurusMember.jabatan || 'Ketua DPW Sulawesi Utara',
+          tingkat: 'DPW',
+          kodeReferral:
+            activePengurusMember.kodeReferral || `NSD-DPW-${activePengurusMember.nik.slice(-4)}`,
+        };
+      }
       const ketuaDpw = members.find(
         (m) =>
           m.tingkatKepengurusan === 'DPW' &&
@@ -260,11 +270,11 @@ export const PengurusPortalPage: React.FC<PengurusPortalPageProps> = ({
     }
 
     return {
-      nik: '0000000000000000',
-      nama: 'Surya Paloh',
-      jabatan: 'Ketua Umum DPP Partai NasDem',
-      tingkat: 'DPP',
-      kodeReferral: 'NSD-DPP-SURYA',
+      nik: '-',
+      nama: 'Ketua DPW Partai NasDem Sulawesi Utara',
+      jabatan: 'Ketua DPW Sulawesi Utara',
+      tingkat: 'DPW',
+      kodeReferral: 'NSD-DPW-SULUT',
     };
   }, [showReferralAndRecruits, session.role, profile, activePengurusMember, members]);
 
@@ -350,9 +360,8 @@ export const PengurusPortalPage: React.FC<PengurusPortalPageProps> = ({
       {/* 1. Header Minimalis Pemilik Akun */}
       <div className="bg-gradient-to-r from-[#1A3282] to-[#21409A] dark:from-[#1A3282] dark:to-slate-900 text-white p-4 sm:p-5 md:p-6 rounded-xl border border-slate-800 border-b-2 border-b-[#FDB813] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/10 text-blue-100 border border-white/15 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
-            <UserCheck className="w-3.5 h-3.5 text-[#FFDD00]" />
-            <span>PROFIL SAYA</span>
+          <div className="inline-block px-2.5 py-0.5 rounded-md bg-white/10 text-blue-100 border border-white/15 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
+            PROFIL SAYA
           </div>
           <h1 className="text-base sm:text-lg md:text-xl font-bold tracking-tight text-white">
             Profil Saya

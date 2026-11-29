@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, RefreshCw, Maximize2, Minimize2 } from 'lucide-react';
+import { RefreshCw, Maximize2, Minimize2 } from 'lucide-react';
 import { AnalyticsScreenId } from '../types';
 
 interface AnalyticsCommandCenterHeaderProps {
@@ -120,8 +120,7 @@ export const AnalyticsCommandCenterHeader: React.FC<AnalyticsCommandCenterHeader
       {/* Right Tools: WITA Clock, Refresh, Fullscreen */}
       <div className="flex items-center gap-2">
         {/* WITA Digital Clock */}
-        <div className="px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 flex items-center gap-2">
-          <Clock className="w-3.5 h-3.5 text-amber-500" />
+        <div className="px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 flex items-center">
           <span className="font-mono font-bold text-amber-400 text-xs sm:text-sm">
             {currentTime || '--:--:--'} WITA
           </span>
@@ -130,9 +129,8 @@ export const AnalyticsCommandCenterHeader: React.FC<AnalyticsCommandCenterHeader
         {/* Auto Refresh Indicator */}
         <div
           title={`Pembaruan otomatis tiap ${autoRefreshInterval} detik (Tersisa: ${countdown}s)`}
-          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-400"
+          className="hidden lg:flex items-center px-2.5 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-400"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${isRefreshingCloud ? 'animate-spin' : ''}`} />
           <span>{countdown}s</span>
         </div>
 

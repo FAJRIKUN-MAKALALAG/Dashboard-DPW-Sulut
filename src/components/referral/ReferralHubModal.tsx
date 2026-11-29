@@ -1,26 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  X,
-  Share2,
-  Copy,
-  Check,
-  QrCode,
-  Users,
-  Award,
-  Sparkles,
-  Shield,
-  Layers,
-  ArrowRight,
-  TrendingUp,
-  ExternalLink,
-  ChevronRight,
-  CheckCircle2,
-  Info,
-  Building,
-  MapPin,
-  RefreshCw,
-  Search,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { UserSession, Member, MyReferralProfile, ReferralTrackingData } from '../../types';
 import { referralService } from '../../services/referralService';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -154,23 +133,18 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
         <div className="bg-gradient-to-r from-blue-950 via-slate-900 to-amber-950 p-5 sm:p-6 text-white border-b border-amber-500/20 relative overflow-hidden flex-shrink-0">
           <div className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
           <div className="flex items-start justify-between relative z-10">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/25 font-black text-xl">
-                <Sparkles className="w-6 h-6" />
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+                  Pusat Kode Referral & Rekrutmen Kader
+                </h2>
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                  Resmi DPW
+                </span>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-                    Pusat Kode Referral & Rekrutmen Kader
-                  </h2>
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                    Resmi DPW
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                  Sistem Perekrutan Berjenjang Partai NasDem Sulawesi Utara dengan Atribusi Hierarkis Otomatis
-                </p>
-              </div>
+              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                Sistem Perekrutan Berjenjang Partai NasDem Sulawesi Utara dengan Atribusi Hierarkis Otomatis
+              </p>
             </div>
 
             <button
@@ -185,66 +159,61 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
           <div className="flex items-center gap-2 mt-5 overflow-x-auto pt-1 border-t border-white/10 text-xs">
             <button
               onClick={() => setActiveTab('my_code')}
-              className={`px-3.5 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap ${
                 activeTab === 'my_code'
                   ? 'bg-amber-400 text-slate-950 shadow-md font-bold'
                   : 'text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Award className="w-3.5 h-3.5" />
-              <span>Kode Referral Saya</span>
+              Kode Referral Saya
             </button>
 
             <button
               onClick={() => setActiveTab('my_recruits')}
-              className={`px-3.5 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap ${
                 activeTab === 'my_recruits'
                   ? 'bg-amber-400 text-slate-950 shadow-md font-bold'
                   : 'text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
-              <span>Rekrutmen Saya ({tracking?.myStats.totalDirect || 0})</span>
+              Rekrutmen Saya ({tracking?.myStats.totalDirect || 0})
             </button>
 
             {isLeader && (
               <button
                 onClick={() => setActiveTab('team_rekap')}
-                className={`px-3.5 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap ${
                   activeTab === 'team_rekap'
                     ? 'bg-amber-400 text-slate-950 shadow-md font-bold'
                     : 'text-slate-300 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Supervisi Tim ({tracking?.myStats.totalTeam || 0})</span>
+                Supervisi Tim ({tracking?.myStats.totalTeam || 0})
               </button>
             )}
 
             {isLeader && (
               <button
                 onClick={() => setActiveTab('leaderboard')}
-                className={`px-3.5 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap ${
                   activeTab === 'leaderboard'
                     ? 'bg-amber-400 text-slate-950 shadow-md font-bold'
                     : 'text-slate-300 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Leaderboard Perekrut</span>
+                Leaderboard Perekrut
               </button>
             )}
 
             <button
               onClick={() => setActiveTab('flow')}
-              className={`px-3.5 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap ${
                 activeTab === 'flow'
                   ? 'bg-amber-400 text-slate-950 shadow-md font-bold'
                   : 'text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Info className="w-3.5 h-3.5" />
-              <span>Alur Sistem</span>
+              Alur Sistem
             </button>
           </div>
         </div>
@@ -253,7 +222,6 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 bg-slate-50/50 dark:bg-slate-950/40">
           {loading ? (
             <div className="py-16 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-amber-500 animate-spin mx-auto" />
               <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                 Memuat identitas referral & hierarki ketua langsung...
               </p>
@@ -269,9 +237,8 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
 
                     <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
                       <div className="space-y-3 text-center md:text-left flex-1">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold">
-                          <Shield className="w-3.5 h-3.5" />
-                          <span>Kode Referral Resmi Pengurus</span>
+                        <div className="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold">
+                          Kode Referral Resmi Pengurus
                         </div>
 
                         <div>
@@ -292,35 +259,23 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                       <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 w-full md:w-auto flex-shrink-0">
                         <button
                           onClick={handleCopyCode}
-                          className="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-400/20 transition-all active:scale-95"
+                          className="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center shadow-lg shadow-amber-400/20 transition-all active:scale-95"
                         >
-                          {copied ? (
-                            <>
-                              <Check className="w-4 h-4 text-emerald-950" />
-                              <span>Kode Berhasil Disalin!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-4 h-4" />
-                              <span>Salin Kode Referral</span>
-                            </>
-                          )}
+                          {copied ? 'Kode Berhasil Disalin!' : 'Salin Kode Referral'}
                         </button>
 
                         <button
                           onClick={handleShareWa}
-                          className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
+                          className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
                         >
-                          <Share2 className="w-4 h-4" />
-                          <span>Bagikan via WhatsApp</span>
+                          Bagikan via WhatsApp
                         </button>
 
                         <button
                           onClick={() => setShowQr(!showQr)}
-                          className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-all border border-white/15"
+                          className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm flex items-center justify-center transition-all border border-white/15"
                         >
-                          <QrCode className="w-4 h-4 text-amber-300" />
-                          <span>{showQr ? 'Tutup QR Code' : 'Tampilkan QR Code'}</span>
+                          {showQr ? 'Tutup QR Code' : 'Tampilkan QR Code'}
                         </button>
                       </div>
                     </div>
@@ -349,9 +304,8 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                     <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 dark:from-amber-950/30 dark:to-slate-900 border-2 border-amber-300/80 dark:border-amber-700/60 p-5 shadow-sm space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40 text-[11px] font-bold uppercase tracking-wider">
-                            <Shield className="w-3 h-3" />
-                            <span>Mode Admin Kepercayaan Ketua — Referral Terpisah</span>
+                          <div className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40 text-[11px] font-bold uppercase tracking-wider">
+                            Mode Admin Kepercayaan Ketua — Referral Terpisah
                           </div>
                           <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                             Kode Referral Ketua Wilayah: {delegatedKetua.nama}
@@ -368,18 +322,16 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                             <button
                               type="button"
                               onClick={handleCopyKetuaCode}
-                              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
                             >
-                              {copiedKetua ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                              <span>{copiedKetua ? 'Tersalin' : 'Salin Kode Ketua'}</span>
+                              {copiedKetua ? 'Tersalin' : 'Salin Kode Ketua'}
                             </button>
                             <button
                               type="button"
                               onClick={handleShareKetuaWa}
-                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
                             >
-                              <Share2 className="w-3.5 h-3.5" />
-                              <span>Bagikan WA</span>
+                              Bagikan WA
                             </button>
                           </div>
                         </div>
@@ -390,15 +342,11 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                   {/* Hierarchical Attribution Card (Ketua Langsung) */}
                   <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Building className="w-4 h-4 text-amber-500" />
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                          Atribusi Struktur & Ketua Langsung
-                        </h3>
-                      </div>
-                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>Otomatis Terverifikasi</span>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        Atribusi Struktur & Ketua Langsung
+                      </h3>
+                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                        Otomatis Terverifikasi
                       </span>
                     </div>
 
@@ -414,11 +362,8 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                         <p className="text-xs text-slate-600 dark:text-slate-400">
                           {profile?.jabatan || session.jabatan}
                         </p>
-                        <div className="pt-1 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                          <MapPin className="w-3 h-3 text-blue-500" />
-                          <span>
-                            {profile?.dpd || session.dpdAccess} {profile?.dpc && profile.dpc !== '-' ? `• Kec. ${profile.dpc}` : ''}
-                          </span>
+                        <div className="pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                          {profile?.dpd || session.dpdAccess} {profile?.dpc && profile.dpc !== '-' ? `• Kec. ${profile.dpc}` : ''}
                         </div>
                       </div>
 
@@ -434,16 +379,14 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                           <p className="text-xs text-slate-600 dark:text-slate-400">
                             {profile.ketuaLangsung.jabatan || 'Ketua DPW'}
                           </p>
-                          <div className="pt-1 flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
-                            <Shield className="w-3 h-3 text-amber-500" />
-                            <span>Tingkat Kepengurusan: {profile.ketuaLangsung.tingkat || 'DPW'}</span>
+                          <div className="pt-1 text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
+                            Tingkat Kepengurusan: {profile.ketuaLangsung.tingkat || 'DPW'}
                           </div>
                         </div>
                       )}
                     </div>
 
-                    <div className="p-3 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2.5">
-                      <Info className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                    <div className="p-3 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-xs text-slate-600 dark:text-slate-400">
                       <span>
                         <strong>Aturan Sistem:</strong> Pengurus cukup menggunakan kode referral miliknya sendiri. Sistem secara otomatis mengenali Ketua Langsung di atasnya (DPRt &rarr; DPC &rarr; DPD &rarr; DPW). Rekapitulasi perekrutan tetap diatribusikan kepada perekrut langsung, sedangkan ketua langsung menerima rekapitulasi tim untuk fungsi pengawasan.
                       </span>
@@ -498,21 +441,19 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
                       </p>
                     </div>
 
-                    <div className="relative w-full sm:w-64">
-                      <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                    <div className="w-full sm:w-64">
                       <input
                         type="text"
                         value={searchRecruit}
                         onChange={(e) => setSearchRecruit(e.target.value)}
                         placeholder="Cari nama / NIK..."
-                        className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        className="w-full px-3.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
                       />
                     </div>
                   </div>
 
                   {filteredMyRecruits.length === 0 ? (
                     <div className="py-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2 p-4">
-                      <Users className="w-10 h-10 text-slate-400 mx-auto opacity-40" />
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
                         Belum Ada Anggota yang Mendaftar dengan Kode Ini
                       </p>
@@ -601,7 +542,6 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
 
                   {filteredTeamRecruits.length === 0 ? (
                     <div className="py-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2 p-4">
-                      <Layers className="w-10 h-10 text-slate-400 mx-auto opacity-40" />
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
                         Belum Ada Rekapitulasi Tim
                       </p>
@@ -695,7 +635,6 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
 
                   {(!tracking?.leaderboard || tracking.leaderboard.length === 0) ? (
                     <div className="py-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-                      <Award className="w-10 h-10 text-slate-400 mx-auto opacity-40 mb-2" />
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
                         Belum Ada Data Leaderboard
                       </p>
@@ -823,10 +762,7 @@ export const ReferralHubModal: React.FC<ReferralHubModalProps> = ({
 
         {/* Footer */}
         <div className="p-4 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-emerald-500" />
-            <span>Sistem Terintegrasi Partai NasDem Sulawesi Utara</span>
-          </div>
+          <span>Sistem Terintegrasi Partai NasDem Sulawesi Utara</span>
 
           <button
             onClick={onClose}

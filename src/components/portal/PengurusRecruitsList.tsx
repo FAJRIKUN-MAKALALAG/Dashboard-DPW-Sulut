@@ -1,5 +1,4 @@
 import React from 'react';
-import { Users, Search } from 'lucide-react';
 import { Member } from '../../types';
 import { getInitials, getAvatarColor, resolveImageUrl } from '../../utils/imageUtils';
 
@@ -22,30 +21,27 @@ export const PengurusRecruitsList: React.FC<PengurusRecruitsListProps> = ({
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-600" />
-            <span>Daftar Kader Hasil Rekrutmen Anda ({myRecruitsCount} Anggota)</span>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            Daftar Kader Hasil Rekrutmen Anda ({myRecruitsCount} Anggota)
           </h3>
           <p className="text-[11px] text-slate-500">
             Kader resmi Partai NasDem yang terdaftar melalui kode referral Anda ({myReferralCode}).
           </p>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-3 top-2 text-slate-400" />
+        <div className="w-full sm:w-64">
           <input
             type="text"
             value={searchRecruit}
             onChange={(e) => setSearchRecruit(e.target.value)}
             placeholder="Cari nama / NIK..."
-            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-600"
+            className="w-full px-3.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-600"
           />
         </div>
       </div>
 
       {filteredRecruits.length === 0 ? (
         <div className="py-8 text-center bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
-          <Users className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
           <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
             Belum Ada Anggota yang Terdaftar Melalui Kode Ini
           </p>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search, CheckCircle2, CreditCard, ArrowRight } from 'lucide-react';
 import { Member } from '../types';
 import { dppEktaService } from './dppEktaService';
 
@@ -29,25 +28,24 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
   return (
     <div className="space-y-3.5">
       <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <div className="flex-1">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama kader, NIK, nomor e-KTA, atau Kabupaten/Kota..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setEktaFilter('UNREGISTERED')}
             className={`px-3 py-2 rounded-xl text-[11px] font-bold border cursor-pointer ${
               ektaFilter === 'UNREGISTERED'
                 ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
-                : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
             Belum e-KTA DPP ({stats.unregistered})
@@ -58,7 +56,7 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
             className={`px-3 py-2 rounded-xl text-[11px] font-bold border cursor-pointer ${
               ektaFilter === 'REGISTERED'
                 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
             Sudah Terbit DPP ({stats.registered})
@@ -69,7 +67,7 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
             className={`px-3 py-2 rounded-xl text-[11px] font-bold border cursor-pointer ${
               ektaFilter === 'ALL'
                 ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent'
-                : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
             Semua ({stats.total})
@@ -98,12 +96,11 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
                         {m.namaLengkap}
                       </span>
                       {hasOfficial ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                          <CheckCircle2 className="w-3 h-3" />
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                           e-KTA DPP: {m.nomorEKTA}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                           Belum Terbit di DPP
                         </span>
                       )}
@@ -124,26 +121,22 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onViewMemberCard(m)}
-                        className="px-3 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer hover:bg-emerald-100"
+                        className="px-3 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer hover:bg-emerald-100"
                       >
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span>Lihat Kartu e-KTA</span>
+                        Lihat Kartu e-KTA
                       </button>
                     )}
                     <button
                       type="button"
                       disabled={isLoadingThis}
                       onClick={() => onSelectMemberForForm(m)}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#1A3282] hover:bg-[#21409A] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#1A3282] hover:bg-[#21409A] text-white text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-60"
                     >
-                      <span>
-                        {isLoadingThis
-                          ? 'Memuat...'
-                          : hasOfficial
-                          ? 'Buka Data di Form'
-                          : 'Proses Buat e-KTA DPP'}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {isLoadingThis
+                        ? 'Memuat...'
+                        : hasOfficial
+                        ? 'Buka Data di Form'
+                        : 'Proses Buat e-KTA DPP'}
                     </button>
                   </div>
                 </div>
@@ -155,4 +148,3 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
     </div>
   );
 };
-

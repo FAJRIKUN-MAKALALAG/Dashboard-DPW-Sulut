@@ -1,5 +1,4 @@
 import React from 'react';
-import { Plus, Download, Upload, CheckCircle2 } from 'lucide-react';
 
 interface MatrixToolbarProps {
   filledCount: number;
@@ -47,8 +46,7 @@ export const MatrixToolbar: React.FC<MatrixToolbarProps> = ({
         </div>
 
         {saveSuccessMsg && (
-          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 animate-in fade-in">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 animate-in fade-in">
             <span>{saveSuccessMsg}</span>
           </span>
         )}
@@ -61,7 +59,6 @@ export const MatrixToolbar: React.FC<MatrixToolbarProps> = ({
           className="btn-white text-xs px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
           title="Tambah kolom / baris data baru untuk jabatan tambahan"
         >
-          <Plus className="w-3.5 h-3.5 text-blue-600 shrink-0" />
           <span className="whitespace-nowrap"><span className="hidden xs:inline">Tambah </span>Baris</span>
         </button>
 
@@ -70,7 +67,6 @@ export const MatrixToolbar: React.FC<MatrixToolbarProps> = ({
           className="btn-white text-xs px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
           title="Unduh template Excel dengan urutan jabatan resmi"
         >
-          <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           <span className="whitespace-nowrap"><span className="hidden xs:inline">Unduh </span>Excel</span>
         </button>
 
@@ -78,7 +74,6 @@ export const MatrixToolbar: React.FC<MatrixToolbarProps> = ({
           className="btn-white text-xs px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
           title="Unggah berkas Excel susunan pengurus untuk langsung mengisi tabel"
         >
-          <Upload className="w-3.5 h-3.5 text-blue-600 shrink-0" />
           <span className="whitespace-nowrap">Import<span className="hidden xs:inline"> Excel</span></span>
           <input
             type="file"

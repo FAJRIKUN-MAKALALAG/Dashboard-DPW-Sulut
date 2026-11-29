@@ -1,17 +1,4 @@
 import React, { useState } from 'react';
-import {
-  Search,
-  CheckCircle2,
-  Plus,
-  Save,
-  RefreshCw,
-  Edit3,
-  Download,
-  Upload,
-  Printer,
-  FileSpreadsheet,
-  SlidersHorizontal,
-} from 'lucide-react';
 
 interface TerritoryToolbarProps {
   level: 'DPW' | 'DPD' | 'DPC' | 'DPRt';
@@ -71,14 +58,13 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
         {/* Search & Status Filter */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs flex-1">
-          <div className="relative flex-1 min-w-[180px] lg:max-w-md">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex-1 min-w-[180px] lg:max-w-md">
             <input
               type="text"
               placeholder="Cari pengurus, jabatan, NIK..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-8.5 pr-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-blue-500"
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-blue-500"
             />
           </div>
 
@@ -122,7 +108,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {saveSuccessMsg && (
             <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-lg animate-in fade-in">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
               <span>{saveSuccessMsg}</span>
             </div>
           )}
@@ -133,14 +118,12 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
                 onClick={onAddNewRow}
                 className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
                 <span>+ Baris</span>
               </button>
               <button
                 onClick={onSaveToDatabase}
                 className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1A3282] dark:bg-[#21409A] text-white hover:bg-[#21409A] dark:hover:bg-blue-700 shadow-2xs cursor-pointer transition-colors"
               >
-                <Save className="w-3.5 h-3.5" />
                 <span>Simpan Perubahan</span>
               </button>
               <button
@@ -148,8 +131,7 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
                 title="Pulihkan seluruh kolom/baris susunan pengurus ke template bawaan standar partai"
                 className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 cursor-pointer transition-colors"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Reset</span>
+                <span>Reset</span>
               </button>
               <button
                 onClick={onCancelEdit}
@@ -163,7 +145,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
               onClick={() => setIsEditMode(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1A3282] dark:bg-[#21409A] text-white hover:bg-[#21409A] dark:hover:bg-blue-700 shadow-2xs cursor-pointer transition-colors"
             >
-              <Edit3 className="w-3.5 h-3.5" />
               <span>Mode Edit</span>
             </button>
           )}
@@ -178,7 +159,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
             <span>{showExtraActions ? 'Tutup Alat' : 'Import & Alat'}</span>
           </button>
         </div>
@@ -191,7 +171,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
             onClick={onOpenImportModal}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 cursor-pointer transition-colors"
           >
-            <Upload className="w-3.5 h-3.5 text-slate-500" />
             <span>Import Excel</span>
           </button>
 
@@ -199,7 +178,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
             onClick={onDownloadTemplateExcel}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 cursor-pointer transition-colors"
           >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
             <span>Download Template</span>
           </button>
 
@@ -227,11 +205,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
               disabled={isRefreshingCloud}
               className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer transition-colors"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-slate-500 ${
-                  isRefreshingCloud ? 'animate-spin' : ''
-                }`}
-              />
               <span>{isRefreshingCloud ? 'Menarik...' : 'Sinkron Data'}</span>
             </button>
           )}
@@ -240,7 +213,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
             onClick={onOpenPrintModal}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 cursor-pointer transition-colors"
           >
-            <Printer className="w-3.5 h-3.5 text-slate-500" />
             <span>Cetak / PDF</span>
           </button>
 
@@ -248,7 +220,6 @@ export const TerritoryToolbar: React.FC<TerritoryToolbarProps> = ({
             onClick={onExportTemplateExcel}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer transition-colors"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
             <span>Ekspor (.xlsx)</span>
           </button>
         </div>

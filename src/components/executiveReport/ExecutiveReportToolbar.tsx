@@ -1,12 +1,6 @@
 import React from 'react';
 import {
-  RefreshCw,
-  PenTool,
-  FileSpreadsheet,
-  FileDown,
-  Printer,
   X,
-  SlidersHorizontal,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
@@ -58,11 +52,10 @@ export const ExecutiveReportToolbar: React.FC<ExecutiveReportToolbarProps> = ({
           type="button"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="hidden lg:flex px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium items-center gap-1 cursor-pointer shrink-0"
+          className="hidden lg:flex px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium items-center cursor-pointer shrink-0"
           title="Sinkronkan ulang dari database"
         >
-          <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
-          <span>Sinkron</span>
+          <span>{isRefreshing ? 'Menyinkronkan...' : 'Sinkron'}</span>
         </button>
       </div>
 
@@ -77,7 +70,6 @@ export const ExecutiveReportToolbar: React.FC<ExecutiveReportToolbarProps> = ({
           }`}
           title="Tampilkan atau sembunyikan filter & pengaturan cetak"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">
             {showControlsPanel ? 'Sembunyikan Pengaturan' : 'Pengaturan'}
           </span>
@@ -94,13 +86,12 @@ export const ExecutiveReportToolbar: React.FC<ExecutiveReportToolbarProps> = ({
           <button
             type="button"
             onClick={() => setShowSignaturePanel((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border cursor-pointer transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
               showSignaturePanel
                 ? 'bg-slate-900 text-white border-slate-900'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
-            <PenTool className="w-3.5 h-3.5" />
             <span>Atur Tanda Tangan</span>
           </button>
 
@@ -132,20 +123,18 @@ export const ExecutiveReportToolbar: React.FC<ExecutiveReportToolbarProps> = ({
           <button
             type="button"
             onClick={onExportExcel}
-            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium cursor-pointer"
             title="Unduh Excel"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
             <span>Excel</span>
           </button>
 
           <button
             type="button"
             onClick={onExportCsv}
-            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium cursor-pointer"
             title="Unduh CSV"
           >
-            <FileDown className="w-3.5 h-3.5 text-slate-500" />
             <span>CSV</span>
           </button>
         </div>
@@ -153,9 +142,8 @@ export const ExecutiveReportToolbar: React.FC<ExecutiveReportToolbarProps> = ({
         <button
           type="button"
           onClick={onPrint}
-          className="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          className="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs cursor-pointer shadow-2xs"
         >
-          <Printer className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Cetak / Simpan PDF ({printDataCountText})</span>
           <span className="sm:hidden">PDF</span>
         </button>

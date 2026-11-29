@@ -1,24 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  X,
-  User,
-  Phone,
-  Mail,
-  MapPin,
-  Camera,
-  Upload,
-  IdCard,
-  Save,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Briefcase,
-  Share2,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { Member, UserSession } from '../../types';
 import { compressImageFile, resolveImageUrl } from '../../utils/imageUtils';
 import { ImageCropperModal } from '../ui/ImageCropperModal';
-import { Crop } from 'lucide-react';
 import { MemberService } from '../../services/memberService';
 
 interface EditProfileModalProps {
@@ -166,16 +150,11 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header Modal */}
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-blue-900 to-indigo-900 text-white">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/10 backdrop-blur-md">
-              <User className="w-5 h-5 text-amber-400" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold">Edit Profil &amp; Berkas Foto Mandiri</h2>
-              <p className="text-xs text-blue-200">
-                Lengkapi data kontak, alamat domisili, foto profil, dan dokumen KTP Anda
-              </p>
-            </div>
+          <div>
+            <h2 className="text-base font-bold">Edit Profil &amp; Berkas Foto Mandiri</h2>
+            <p className="text-xs text-blue-200">
+              Lengkapi data kontak, alamat domisili, foto profil, dan dokumen KTP Anda
+            </p>
           </div>
           <button
             type="button"
@@ -189,16 +168,14 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         {/* Content Body */}
         <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+              {errorMsg}
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{successMsg}</span>
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs">
+              {successMsg}
             </div>
           )}
 
@@ -219,13 +196,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     />
                   ) : (
                     <div className="text-center p-2">
-                      <Camera className="w-6 h-6 text-slate-400 mx-auto mb-1" />
                       <span className="text-[10px] text-slate-400 font-medium">Belum ada</span>
                     </div>
                   )}
                   {isCompressingPhoto && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                      <Loader2 className="w-5 h-5 text-amber-400 animate-spin" />
+                      <span className="text-[10px] font-bold text-amber-300">Memproses...</span>
                     </div>
                   )}
                 </div>
@@ -244,20 +220,18 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       type="button"
                       disabled={isCompressingPhoto}
                       onClick={() => photoInputRef.current?.click()}
-                      className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition-colors cursor-pointer"
+                      className="flex-1 flex items-center justify-center px-3 py-2 rounded-lg text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition-colors cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>{fotoProfilUrl ? 'Ganti Foto' : 'Pilih Foto'}</span>
+                      {fotoProfilUrl ? 'Ganti Foto' : 'Pilih Foto'}
                     </button>
                     {fotoProfilUrl && (
                       <button
                         type="button"
                         onClick={() => setProfileCropSource(fotoProfilUrl)}
-                        className="flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs font-bold bg-[#1A3282] hover:bg-[#21409A] text-white transition-colors cursor-pointer shrink-0"
+                        className="flex items-center justify-center px-3 py-2 rounded-lg text-xs font-bold bg-[#1A3282] hover:bg-[#21409A] text-white transition-colors cursor-pointer shrink-0"
                         title="Potong / Crop Foto Profil"
                       >
-                        <Crop className="w-3.5 h-3.5 text-amber-300" />
-                        <span>Crop</span>
+                        Crop
                       </button>
                     )}
                   </div>
@@ -292,13 +266,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     />
                   ) : (
                     <div className="text-center p-2">
-                      <IdCard className="w-6 h-6 text-slate-400 mx-auto mb-1" />
                       <span className="text-[10px] text-slate-400 font-medium">Belum ada</span>
                     </div>
                   )}
                   {isCompressingKtp && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                      <Loader2 className="w-5 h-5 text-amber-400 animate-spin" />
+                      <span className="text-[10px] font-bold text-amber-300">Memproses...</span>
                     </div>
                   )}
                 </div>
@@ -316,10 +289,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     type="button"
                     disabled={isCompressingKtp}
                     onClick={() => ktpInputRef.current?.click()}
-                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-800 text-white transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-800 text-white transition-colors cursor-pointer"
                   >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{fotoKtpUrl ? 'Ganti KTP' : 'Unggah KTP'}</span>
+                    {fotoKtpUrl ? 'Ganti KTP' : 'Unggah KTP'}
                   </button>
                   {fotoKtpUrl && (
                     <button
@@ -372,33 +344,27 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
                   Nomor WhatsApp / HP
                 </label>
-                <div className="relative">
-                  <Phone className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="08xxxxxxxxxx"
-                    value={nomorHP}
-                    onChange={(e) => setNomorHP(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
+                <input
+                  type="tel"
+                  required
+                  placeholder="08xxxxxxxxxx"
+                  value={nomorHP}
+                  onChange={(e) => setNomorHP(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
+                />
               </div>
 
               <div>
                 <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
                   Alamat Email (Opsional)
                 </label>
-                <div className="relative">
-                  <Mail className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-                  <input
-                    type="email"
-                    placeholder="nama@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
+                <input
+                  type="email"
+                  placeholder="nama@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
+                />
               </div>
             </div>
 
@@ -407,16 +373,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
                 Akun Media Sosial (Instagram / Facebook / TikTok)
               </label>
-              <div className="relative">
-                <Share2 className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="@username atau link profil sosmed"
-                  value={sosmed}
-                  onChange={(e) => setSosmed(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
+              <input
+                type="text"
+                placeholder="@username atau link profil sosmed"
+                value={sosmed}
+                onChange={(e) => setSosmed(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
+              />
             </div>
 
             {/* Tempat & Tanggal Lahir */}
@@ -481,16 +444,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
                 Alamat Lengkap Domisili KTP
               </label>
-              <div className="relative">
-                <MapPin className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-                <textarea
-                  rows={2}
-                  placeholder="Jalan, No. Rumah, RT/RW, Kelurahan/Desa, Kecamatan..."
-                  value={alamatLengkap}
-                  onChange={(e) => setAlamatLengkap(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600 resize-none"
-                />
-              </div>
+              <textarea
+                rows={2}
+                placeholder="Jalan, No. Rumah, RT/RW, Kelurahan/Desa, Kecamatan..."
+                value={alamatLengkap}
+                onChange={(e) => setAlamatLengkap(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-600 resize-none"
+              />
             </div>
           </div>
 
@@ -507,19 +467,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || isCompressingPhoto || isCompressingKtp}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-md transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-md transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Menyimpan ke Server...</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  <span>Simpan Perubahan</span>
-                </>
-              )}
+              {isSubmitting ? 'Menyimpan ke Server...' : 'Simpan Perubahan'}
             </button>
           </div>
         </form>

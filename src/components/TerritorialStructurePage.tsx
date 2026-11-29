@@ -22,7 +22,6 @@ import {
   TerritoryToolbar,
 } from './territorial';
 import { useTerritorialMatrix } from '../hooks/useTerritorialMatrix';
-import { ShieldAlert, LayoutGrid, FileSpreadsheet, ArrowLeftRight } from 'lucide-react';
 
 interface TerritorialStructurePageProps {
   level: 'DPW' | 'DPD' | 'DPC' | 'DPRt';
@@ -282,9 +281,6 @@ export const TerritorialStructurePage: React.FC<TerritorialStructurePageProps> =
   if (level === 'DPW' && !canAccessDpw) {
     return (
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center max-w-xl mx-auto shadow-sm my-12 animate-in fade-in">
-        <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mx-auto mb-4 font-bold border border-rose-200 dark:border-rose-800 shadow-sm">
-          <ShieldAlert className="w-7 h-7" />
-        </div>
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">
           Akses Terbatas: Struktur Tingkat DPW
         </h3>
@@ -370,7 +366,6 @@ export const TerritorialStructurePage: React.FC<TerritorialStructurePageProps> =
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
             <span>Matriks Standar</span>
             <span
               className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${
@@ -391,7 +386,6 @@ export const TerritorialStructurePage: React.FC<TerritorialStructurePageProps> =
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Data Asli SK</span>
             <span
               className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${
@@ -412,7 +406,6 @@ export const TerritorialStructurePage: React.FC<TerritorialStructurePageProps> =
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <ArrowLeftRight className="w-3.5 h-3.5" />
             <span>Komparasi</span>
           </button>
         </div>

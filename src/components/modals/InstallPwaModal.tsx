@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Smartphone,
-  Download,
-  Share2,
-  CheckCircle2,
-  Sparkles,
-  ExternalLink,
-  Laptop,
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface InstallPwaModalProps {
   isOpen: boolean;
@@ -86,8 +74,7 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
                 />
               </div>
               <div>
-                <div className="flex items-center gap-1.5 text-[#FFDD00] text-[10px] font-extrabold uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" />
+                <div className="text-[#FFDD00] text-[10px] font-extrabold uppercase tracking-wider">
                   <span>Aplikasi Resmi Web (PWA)</span>
                 </div>
                 <h3 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
@@ -119,7 +106,6 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Smartphone className="w-3.5 h-3.5" />
             <span>Android</span>
             {isAndroid && (
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Perangkat Anda" />
@@ -134,7 +120,6 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Smartphone className="w-3.5 h-3.5" />
             <span>iPhone / iPad</span>
             {isIos && (
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Perangkat Anda" />
@@ -143,13 +128,12 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
 
           <button
             onClick={() => setActiveTab('desktop')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
               activeTab === 'desktop'
                 ? 'bg-white dark:bg-slate-800 text-[#1A3282] dark:text-blue-300 shadow-xs border border-slate-200 dark:border-slate-700'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Laptop className="w-3.5 h-3.5" />
             <span>Laptop / PC</span>
           </button>
         </div>
@@ -173,13 +157,12 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
                 NasDem Digital Sulut (DPW)
               </div>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300">
-                  <ShieldCheck className="w-3 h-3 text-[#1A3282] dark:text-blue-400" />
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300">
                   <span>Gratis &amp; Hemat Kuota</span>
                 </span>
                 {isInstalled && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
-                    <CheckCircle2 className="w-3 h-3" /> Terpasang
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
+                    Terpasang
                   </span>
                 )}
               </div>
@@ -188,8 +171,7 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
 
           {/* Sukses Notifikasi */}
           {installSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold animate-in fade-in">
               <span>Aplikasi berhasil dipasang! Cek layar utama HP Anda sekarang.</span>
             </div>
           )}
@@ -203,10 +185,9 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
                   type="button"
                   onClick={handleNativeInstall}
                   disabled={isInstalling}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full py-3 px-4 rounded-2xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center shadow-md cursor-pointer transition-colors disabled:opacity-60"
                 >
-                  <Download className={`w-4 h-4 text-[#FFDD00] ${isInstalling ? 'animate-bounce' : ''}`} />
-                  <span>{isInstalling ? 'Menyiapkan pemasangan...' : '📲 Install Aplikasi Sekarang'}</span>
+                  <span>{isInstalling ? 'Menyiapkan pemasangan...' : 'Install Aplikasi Sekarang'}</span>
                 </button>
               )}
 
@@ -315,9 +296,8 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
                   type="button"
                   onClick={handleNativeInstall}
                   disabled={isInstalling}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full py-3 px-4 rounded-2xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center shadow-md cursor-pointer transition-colors disabled:opacity-60"
                 >
-                  <Download className="w-4 h-4 text-[#FFDD00]" />
                   <span>Install Aplikasi di Komputer / Laptop</span>
                 </button>
               )}
@@ -356,8 +336,7 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
             </h5>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
-                <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-amber-500" />
+                <div className="font-bold text-slate-900 dark:text-white">
                   <span>Akses Cepat</span>
                 </div>
                 <p className="text-[10px] text-slate-500 mt-0.5">
@@ -366,8 +345,7 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
               </div>
 
               <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
-                <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                  <Smartphone className="w-3.5 h-3.5 text-blue-500" />
+                <div className="font-bold text-slate-900 dark:text-white">
                   <span>Layar Penuh</span>
                 </div>
                 <p className="text-[10px] text-slate-500 mt-0.5">
@@ -376,8 +354,7 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
               </div>
 
               <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
-                <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                <div className="font-bold text-slate-900 dark:text-white">
                   <span>Sesi 30 Hari</span>
                 </div>
                 <p className="text-[10px] text-slate-500 mt-0.5">

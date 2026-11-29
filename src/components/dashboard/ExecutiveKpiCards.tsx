@@ -1,6 +1,5 @@
 import React from 'react';
 import { UserSession } from '../../types';
-import { UserCheck, TrendingUp, Building2, ChevronRight } from 'lucide-react';
 import { StructureKpiStats, isDpdMatch } from '../../utils/structureReadinessUtils';
 import {
   isDpcScopedRole,
@@ -61,9 +60,6 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
             <span className="font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider text-[11px]">
               Pengurus &amp; Anggota Riil
             </span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <UserCheck className="w-4 h-4" />
-            </div>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-2">
@@ -84,9 +80,7 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
             </span>
           </div>
 
-          {/* Pemisahan Terpisah: Data Pengurus vs Data Anggota Biasa */}
           <div className="grid grid-cols-2 gap-2.5 mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-            {/* Box 1: Pengurus Ber-SK */}
             <div
               onClick={() => onNavigateToMembers('PENGURUS')}
               className="bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 rounded-xl p-2.5 cursor-pointer hover:border-slate-400 dark:hover:border-slate-600 transition-all group min-w-0"
@@ -94,7 +88,7 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
             >
               <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center justify-between gap-1">
                 <span className="truncate">Pengurus SK</span>
-                <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform shrink-0 text-slate-400" />
+                <span className="text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0">&raquo;</span>
               </div>
               <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-mono mt-0.5" data-tabular="true">
                 {totalPengurusBerSk.toLocaleString('id-ID')}
@@ -104,21 +98,20 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
               </div>
             </div>
 
-            {/* Box 2: Anggota Biasa (Basis KTP) */}
             <div
               onClick={() => onNavigateToMembers('ANGGOTA')}
               className="bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 rounded-xl p-2.5 cursor-pointer hover:border-slate-400 dark:hover:border-slate-600 transition-all group min-w-0"
               title="Klik untuk membuka data khusus Anggota Biasa (Basis KTP)"
             >
               <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center justify-between gap-1">
-                <span className="truncate">Anggota KTP</span>
-                <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform shrink-0 text-slate-400" />
+                <span className="truncate">Anggota</span>
+                <span className="text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0">&raquo;</span>
               </div>
               <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-mono mt-0.5" data-tabular="true">
                 {totalAnggotaBiasa.toLocaleString('id-ID')}
               </div>
               <div className="hidden sm:block text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
-                Kader Basis KTP
+                Anggota Biasa
               </div>
             </div>
           </div>
@@ -129,7 +122,7 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
           className="btn-white w-full justify-between mt-3 text-xs font-semibold px-3 py-2 rounded-xl flex items-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
         >
           <span className="truncate"><span className="hidden sm:inline">Buka Semua </span>{totalActive.toLocaleString('id-ID')} Kader</span>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span className="text-slate-400 shrink-0">&raquo;</span>
         </button>
       </div>
 
@@ -150,9 +143,6 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
                 (Rincian)
               </span>
             </span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <TrendingUp className="w-4 h-4" />
-            </div>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-2">
@@ -193,7 +183,6 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
               </span>
             </p>
 
-            {/* Breakdown Per Tingkatan (Clean Minimal Rows) */}
             <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-slate-800">
               {structureKpi.isAllSulut && (
                 <div
@@ -207,9 +196,8 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
                   }}
                   className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50/80 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-800 text-[11px] cursor-pointer transition-colors group/row"
                 >
-                  <span className="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                    <span>Tingkat DPW Sulut</span>
-                    <ChevronRight className="w-3 h-3 text-slate-400 opacity-0 group-hover/row:opacity-100 transition-opacity" />
+                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                    Tingkat DPW Sulut
                   </span>
                   <span className="font-mono font-bold text-slate-900 dark:text-white">
                     {structureKpi.dpwFilled}/{structureKpi.dpwRequired}
@@ -230,9 +218,8 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
                   }}
                   className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50/80 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-800 text-[11px] cursor-pointer transition-colors group/row"
                 >
-                  <span className="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1 truncate">
-                    <span className="truncate">{isDpdScoped ? `Tingkat DPD ${session?.dpdAccess || ''}` : 'Tingkat DPD Kab/Kota'}</span>
-                    <ChevronRight className="w-3 h-3 text-slate-400 opacity-0 group-hover/row:opacity-100 transition-opacity shrink-0" />
+                  <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
+                    {isDpdScoped ? `Tingkat DPD ${session?.dpdAccess || ''}` : 'Tingkat DPD Kab/Kota'}
                   </span>
                   <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
                     {structureKpi.dpdFilled}/{structureKpi.dpdRequired}
@@ -254,9 +241,8 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
                   }}
                   className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50/80 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-800 text-[11px] cursor-pointer transition-colors group/row"
                 >
-                  <span className="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1 truncate">
-                    <span className="truncate">{isDpcScoped ? `Tingkat DPC Kec. ${session?.dpcAccess || ''}` : 'Tingkat DPC Kecamatan'}</span>
-                    <ChevronRight className="w-3 h-3 text-slate-400 opacity-0 group-hover/row:opacity-100 transition-opacity shrink-0" />
+                  <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
+                    {isDpcScoped ? `Tingkat DPC Kec. ${session?.dpcAccess || ''}` : 'Tingkat DPC Kecamatan'}
                   </span>
                   <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
                     {structureKpi.dpcFilled}/{structureKpi.dpcRequired}
@@ -277,15 +263,12 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
                 }}
                 className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50/80 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-800 text-[11px] cursor-pointer transition-colors group/row"
               >
-                <span className="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1 truncate">
-                  <span className="truncate">
-                    {isDprtScoped
-                      ? `DPRt Desa ${session?.dprtAccess || ''}`
-                      : isDpcScoped
-                      ? 'DPRt Desa se-Kecamatan'
-                      : 'Tingkat DPRt (Desa/Kel)'}
-                  </span>
-                  <ChevronRight className="w-3 h-3 text-slate-400 opacity-0 group-hover/row:opacity-100 transition-opacity shrink-0" />
+                <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
+                  {isDprtScoped
+                    ? `DPRt Desa ${session?.dprtAccess || ''}`
+                    : isDpcScoped
+                    ? 'DPRt Desa se-Kecamatan'
+                    : 'Tingkat DPRt (Desa/Kel)'}
                 </span>
                 <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
                   {structureKpi.dprtFilled}/{structureKpi.dprtRequired}
@@ -339,12 +322,8 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
                 ? 'Struktur DPD & SK'
                 : 'Struktur DPW & SK'}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <Building2 className="w-4 h-4" />
-            </div>
           </div>
 
-          {/* Big number & Status Badge */}
           <div className="flex flex-wrap items-baseline gap-2">
             <span
               className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-mono tracking-tight"
@@ -379,7 +358,6 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
             </span>
           </div>
 
-          {/* Subtitle Teritorial */}
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
             <p className="font-medium text-slate-700 dark:text-slate-300 truncate">
               {isDprtScoped
@@ -419,7 +397,7 @@ export const ExecutiveKpiCards: React.FC<ExecutiveKpiCardsProps> = ({
               ? 'Buka Matriks DPD'
               : 'Buka Matriks DPW'}
           </span>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+          <span className="text-slate-400 group-hover:translate-x-0.5 transition-transform">&raquo;</span>
         </div>
       </div>
     </div>

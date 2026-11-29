@@ -1,18 +1,5 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Download,
-  Upload,
-  FileSpreadsheet,
-  Building2,
-  Building,
-  MapPin,
-  Home,
-  CheckCircle2,
-  ArrowRight,
-  Sparkles,
-  Info,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { UserSession } from '../../types';
 import { SULUT_REGIONS } from '../../data/sulutRegions';
 import {
@@ -92,18 +79,13 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
       <div className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-              <Download className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                Pusat Unduh Template Excel Resmi Partai NasDem
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Format baku database siap pakai untuk input massal susunan pengurus & kader.
-              </p>
-            </div>
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              Pusat Unduh Template Excel Resmi Partai NasDem
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Format baku database siap pakai untuk input massal susunan pengurus & kader.
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -118,7 +100,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
           {/* Alert Download Success */}
           {downloadSuccessMsg && (
             <div className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-200 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>{downloadSuccessMsg}</span>
             </div>
           )}
@@ -138,7 +119,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
                 }`}
               >
-                <Building2 className="w-4 h-4 shrink-0" />
                 <span>DPW (70)</span>
               </button>
 
@@ -151,7 +131,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
                 }`}
               >
-                <Building className="w-4 h-4 shrink-0" />
                 <span>DPD (44)</span>
               </button>
 
@@ -164,7 +143,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
                 }`}
               >
-                <MapPin className="w-4 h-4 shrink-0" />
                 <span>DPC (25)</span>
               </button>
 
@@ -177,7 +155,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
                 }`}
               >
-                <Home className="w-4 h-4 shrink-0" />
                 <span>DPRt (11)</span>
               </button>
             </div>
@@ -281,7 +258,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
               <div className="p-4 bg-gradient-to-br from-blue-50/70 to-indigo-50/70 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200 dark:border-blue-900/60 rounded-xl flex flex-col justify-between gap-3 shadow-2xs">
                 <div>
                   <div className="flex items-center gap-2 text-blue-900 dark:text-blue-200 font-bold text-sm">
-                    <FileSpreadsheet className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     <span>Template Lengkap (Seluruh Posisi)</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
@@ -298,7 +274,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                   }
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-xs transition-colors"
                 >
-                  <Download className="w-4 h-4" />
                   <span>Unduh Template Lengkap (.xlsx)</span>
                 </button>
               </div>
@@ -325,7 +300,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     }
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white cursor-pointer shadow-xs transition-colors"
                   >
-                    <Download className="w-4 h-4" />
                     <span>Unduh Dewan Pertimbangan (.xlsx)</span>
                   </button>
                 </div>
@@ -333,7 +307,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                 <div className="p-4 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 rounded-xl flex flex-col justify-between gap-3 shadow-2xs">
                   <div>
                     <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold text-sm">
-                      <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>Alur Cepat Input Massal DPRt</span>
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
@@ -345,7 +318,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     onClick={handleNavigateToMatrix}
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs transition-colors"
                   >
-                    <ArrowRight className="w-4 h-4" />
                     <span>Buka Layar Matriks {activeLevel}</span>
                   </button>
                 </div>
@@ -373,7 +345,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     }
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs transition-colors"
                   >
-                    <Download className="w-4 h-4" />
                     <span>Unduh Dewan Pakar (.xlsx)</span>
                   </button>
                 </div>
@@ -401,7 +372,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
                     }
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-700 dark:hover:bg-slate-600 cursor-pointer shadow-xs transition-colors"
                   >
-                    <Download className="w-4 h-4" />
                     <span>Unduh 2 Sheet Terpisah (.xlsx)</span>
                   </button>
                 </div>
@@ -411,17 +381,14 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
 
           {/* Quick Flow Guide */}
           <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 rounded-xl">
-            <div className="flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-blue-950 dark:text-blue-200 space-y-1">
-                <p className="font-bold">Panduan Pengisian & Import Teritorial Struktur:</p>
-                <ol className="list-decimal pl-4 space-y-0.5 text-blue-900 dark:text-blue-300 text-[11px]">
-                  <li>Unduh template Excel sesuai tingkatan (<strong>DPW 70</strong>, <strong>DPD 44</strong>, <strong>DPC 25</strong>, atau <strong>DPRt 11</strong> posisi).</li>
-                  <li>Isi lengkap <strong>4 Kolom Wajib</strong> agar lolos import: <strong>Nama Lengkap</strong>, <strong>NIK 16 Digit</strong>, <strong>Nomor e-KTA NasDem</strong>, dan <strong>No. WhatsApp/HP</strong> (min. 8 digit).</li>
-                  <li>Lengkapi kolom <strong>Jenis Kelamin (L/P)</strong> untuk perhitungan keterwakilan 30% perempuan pada struktur.</li>
-                  <li>Setelah selesai diisi, buka halaman matriks terkait dan klik tombol <strong>Import Excel</strong> untuk menyimpan ke database.</li>
-                </ol>
-              </div>
+            <div className="text-xs text-blue-950 dark:text-blue-200 space-y-1">
+              <p className="font-bold">Panduan Pengisian & Import Teritorial Struktur:</p>
+              <ol className="list-decimal pl-4 space-y-0.5 text-blue-900 dark:text-blue-300 text-[11px]">
+                <li>Unduh template Excel sesuai tingkatan (<strong>DPW 70</strong>, <strong>DPD 44</strong>, <strong>DPC 25</strong>, atau <strong>DPRt 11</strong> posisi).</li>
+                <li>Isi lengkap <strong>4 Kolom Wajib</strong> agar lolos import: <strong>Nama Lengkap</strong>, <strong>NIK 16 Digit</strong>, <strong>Nomor e-KTA NasDem</strong>, dan <strong>No. WhatsApp/HP</strong> (min. 8 digit).</li>
+                <li>Lengkapi kolom <strong>Jenis Kelamin (L/P)</strong> untuk perhitungan keterwakilan 30% perempuan pada struktur.</li>
+                <li>Setelah selesai diisi, buka halaman matriks terkait dan klik tombol <strong>Import Excel</strong> untuk menyimpan ke database.</li>
+              </ol>
             </div>
           </div>
         </div>
@@ -439,7 +406,6 @@ export const TemplateDownloadHubModal: React.FC<TemplateDownloadHubModalProps> =
             className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
           >
             <span>Buka Layar Matriks {activeLevel}</span>
-            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>

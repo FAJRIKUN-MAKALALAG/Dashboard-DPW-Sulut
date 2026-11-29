@@ -7,18 +7,7 @@ import {
   parseUploadedFile,
   ValidationResult,
 } from '../utils/excelUtils';
-import {
-  Upload,
-  FileSpreadsheet,
-  Download,
-  AlertTriangle,
-  CheckCircle2,
-  X,
-  FileText,
-  HelpCircle,
-  ArrowRight,
-  ShieldAlert,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface BulkImportModalProps {
   isOpen: boolean;
@@ -151,18 +140,13 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
         <div className="w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header */}
           <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-                <Upload className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                  Import Massal Kader Partai NasDem Sulut (Excel / CSV)
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Shadow database DPW Partai NasDem Sulut · Unggah berkas Excel/CSV kader dengan validasi anti-duplikat NIK.
-                </p>
-              </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                Import Massal Kader Partai NasDem Sulut (Excel / CSV)
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Shadow database DPW Partai NasDem Sulut · Unggah berkas Excel/CSV kader dengan validasi anti-duplikat NIK.
+              </p>
             </div>
             <button
               onClick={onClose}
@@ -178,8 +162,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
           {/* Step 1: Onboarding Guide & Template Downloads */}
           <div className="bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
-                <HelpCircle className="w-3.5 h-3.5" />
+              <div className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
                 <span>Format Kolom Baku NasDem Sulut</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -190,16 +173,14 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={downloadEmptyTemplate}
-                className="btn-white flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
+                className="btn-white px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Unduh Template Excel (.xlsx)</span>
               </button>
               <button
                 onClick={downloadSampleDataCsv}
-                className="btn-white flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
+                className="btn-white px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Unduh Contoh Data (.csv)</span>
               </button>
             </div>
@@ -220,9 +201,6 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                 onChange={handleFileChange}
                 className="hidden"
               />
-              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                <FileSpreadsheet className="w-6 h-6 text-amber-500 dark:text-amber-400" />
-              </div>
               <div>
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">
                   Tarik berkas Excel atau CSV ke sini, atau klik untuk memilih
@@ -235,14 +213,11 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl">
-                <div className="flex items-center gap-3">
-                  <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                  <div>
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">{file.name}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      {(file.size / 1024).toFixed(1)} KB · {validationResults.length} baris dianalisis
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">{file.name}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                    {(file.size / 1024).toFixed(1)} KB · {validationResults.length} baris dianalisis
+                  </p>
                 </div>
                 <button
                   onClick={handleReset}
@@ -253,12 +228,9 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
               </div>
 
               {parseError && (
-                <div className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
-                  <ShieldAlert className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
-                  <div>
-                    <p className="font-semibold">Kesalahan Pemrosesan Dokumen:</p>
-                    <p>{parseError}</p>
-                  </div>
+                <div className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-300">
+                  <p className="font-semibold">Kesalahan Pemrosesan Dokumen:</p>
+                  <p>{parseError}</p>
                 </div>
               )}
 
@@ -323,15 +295,13 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                             <td className="p-2.5 text-center text-slate-400 font-mono">{res.rowNumber}</td>
                             <td className="p-2.5">
                               {res.isValid ? (
-                                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1 font-semibold">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                  <span>Siap Impor</span>
+                                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                                  Siap Impor
                                 </span>
                               ) : (
                                 <div className="text-[11px] text-rose-700 dark:text-rose-400 space-y-0.5 font-medium">
                                   {res.errors.map((err, eIdx) => (
-                                    <div key={eIdx} className="flex items-center gap-1">
-                                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                                    <div key={eIdx}>
                                       <span>{err}</span>
                                     </div>
                                   ))}
@@ -375,10 +345,9 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
             <button
               disabled={validCount === 0 || isParsing}
               onClick={handleCommitImport}
-              className="btn-white flex items-center gap-2 px-5 py-2 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm cursor-pointer"
+              className="btn-white px-5 py-2 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm cursor-pointer"
             >
               <span>Simpan {validCount} Data ke Database</span>
-              <ArrowRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             </button>
           </div>
         </div>

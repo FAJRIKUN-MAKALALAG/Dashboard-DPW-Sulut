@@ -2,17 +2,7 @@ import React, { useState } from 'react';
 import { Member, MemberStatus, UserSession } from '../types';
 import { STATUS_OPTIONS, STATUS_BADGE_CONFIG } from '../data/sulutRegions';
 import { getInitials, getAvatarColor } from '../utils/imageUtils';
-import {
-  ShieldAlert,
-  CheckCircle2,
-  X,
-  AlertCircle,
-  ArrowRight,
-  Sparkles,
-  User,
-  MapPin,
-  Calendar,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface StatusChangeModalProps {
   member: Member | null;
@@ -85,18 +75,13 @@ export const StatusChangeModal: React.FC<StatusChangeModalProps> = ({
         <div className="w-full sm:w-screen sm:max-w-xl md:max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header */}
           <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0 pr-2">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                  Pembaruan Status Keanggotaan Kader
-                </h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Audit Trail Mandiri DPW Sulut · Soft-Delete Berkas
-                </p>
-              </div>
+            <div className="min-w-0 pr-2">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                Pembaruan Status Keanggotaan Kader
+              </h3>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                Audit Trail Mandiri DPW Sulut · Soft-Delete Berkas
+              </p>
             </div>
             <button
               onClick={onClose}
@@ -161,7 +146,7 @@ export const StatusChangeModal: React.FC<StatusChangeModalProps> = ({
               </span>
             </div>
 
-            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <span className="text-slate-400 shrink-0" aria-hidden="true">→</span>
 
             <div className="space-y-0.5 text-right">
               <span className="text-[10px] text-slate-400 uppercase font-mono block">Status Baru Dipilih</span>
@@ -269,13 +254,12 @@ export const StatusChangeModal: React.FC<StatusChangeModalProps> = ({
 
           {/* Impact preview */}
           <div
-            className={`p-3 rounded-lg border text-xs flex items-start gap-2.5 ${
+            className={`p-3 rounded-lg border text-xs ${
               willBeCounted
                 ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300'
                 : 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-300'
             }`}
           >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="text-[11px]">
               <span className="font-semibold block">Dampak Real-Time:</span>
               {willBeCounted

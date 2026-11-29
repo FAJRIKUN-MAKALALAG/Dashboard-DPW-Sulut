@@ -2,17 +2,6 @@ import React from 'react';
 import { Member, SulutRegion } from '../../../types';
 import { DPRT_STRUCTURE_TEMPLATE } from '../../../data/structureTemplates';
 import { DpdPimpinanCompliance } from '../../../utils/structureReadinessUtils';
-import {
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  ShieldCheck,
-  MapPin,
-  Table,
-  ChevronRight,
-  ArrowRight,
-  Search,
-} from 'lucide-react';
 
 export interface DprtVillageStatItem {
   name: string;
@@ -44,8 +33,7 @@ export interface DpdRegionStatItem {
 export const ReadinessLegalGuidelines: React.FC = () => (
   <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 space-y-3 animate-in fade-in duration-150">
     <div className="flex items-center justify-between">
-      <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-        <ShieldCheck className="w-4 h-4 text-blue-600" />
+      <span className="text-xs font-bold text-slate-900 dark:text-white">
         Standar Wajib Legalitas Kepengurusan Partai NasDem Sulut:
       </span>
       <span className="text-[10px] font-mono text-slate-400">Ketentuan DPW Sulut</span>
@@ -122,18 +110,15 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
     <div className="space-y-3 sm:space-y-4 pt-2">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-              {isDprtScoped
-                ? `Wilayah Kerja DPRt Desa ${dprtAccess}:`
-                : isDpcScoped
-                ? `Wilayah Kerja Kecamatan ${currentDpcName}:`
-                : activeDpdScope
-                ? `Status Teritorial ${activeDpdScope}:`
-                : 'Status 15 DPD Kab/Kota:'}
-            </h4>
-          </div>
+          <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+            {isDprtScoped
+              ? `Wilayah Kerja DPRt Desa ${dprtAccess}:`
+              : isDpcScoped
+              ? `Wilayah Kerja Kecamatan ${currentDpcName}:`
+              : activeDpdScope
+              ? `Status Teritorial ${activeDpdScope}:`
+              : 'Status 15 DPD Kab/Kota:'}
+          </h4>
           <span className="hidden sm:inline text-xs text-slate-400">
             {isDpcScoped || isDprtScoped
               ? `(Daftar ${dpcVillagesStats.length} DPRt Basis Desa / Kelurahan di Kec. ${currentDpcName})`
@@ -141,18 +126,16 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
           </span>
         </div>
 
-        {/* Action on Header Right */}
         {isDpcScoped || isDprtScoped ? (
           <div className="flex items-center gap-2">
             {onOpenTerritorialMatrix && (
               <button
                 type="button"
                 onClick={() => onOpenTerritorialMatrix(currentRegionName, currentDpcName, 'DPRt')}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
                 title="Buka Matriks Struktur DPRt untuk input & import Excel"
               >
-                <Table className="w-3.5 h-3.5" />
-                <span>Matriks DPRt Kec. {currentDpcName}</span>
+                Matriks DPRt Kec. {currentDpcName}
               </button>
             )}
           </div>
@@ -170,42 +153,35 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
             </button>
             <button
               onClick={() => setFilterTab('LENGKAP')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 filterTab === 'LENGKAP'
                   ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 font-bold shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Lengkap ({regionStats.filter((r) => r.status === 'LENGKAP').length})</span>
+              Lengkap ({regionStats.filter((r) => r.status === 'LENGKAP').length})
             </button>
             <button
               onClick={() => setFilterTab('SEBAGIAN')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 filterTab === 'SEBAGIAN'
                   ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 font-bold shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span>
-                <span className="hidden sm:inline">Perlu Dilengkapi</span>
-                <span className="sm:hidden">Sebagian</span> ({regionStats.filter((r) => r.status === 'SEBAGIAN').length})
-              </span>
+              <span className="hidden sm:inline">Perlu Dilengkapi</span>
+              <span className="sm:hidden">Sebagian</span> ({regionStats.filter((r) => r.status === 'SEBAGIAN').length})
             </button>
             <button
               onClick={() => setFilterTab('KOSONG')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 filterTab === 'KOSONG'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <XCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>
-                <span className="hidden sm:inline">Belum Terisi</span>
-                <span className="sm:hidden">Kosong</span> ({regionStats.filter((r) => r.status === 'KOSONG').length})
-              </span>
+              <span className="hidden sm:inline">Belum Terisi</span>
+              <span className="sm:hidden">Kosong</span> ({regionStats.filter((r) => r.status === 'KOSONG').length})
             </button>
           </div>
         ) : (
@@ -217,10 +193,8 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
         )}
       </div>
 
-      {/* DPRt Filter Bar & Search (For DPC/DPRt Admin) */}
       {(isDpcScoped || isDprtScoped) && dpcVillagesStats.length > 1 && (
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
-          {/* Filter Pills for DPRt */}
           <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs overflow-x-auto max-w-full shrink-0">
             <button
               type="button"
@@ -236,62 +210,52 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
             <button
               type="button"
               onClick={() => setFilterTab('LENGKAP')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 filterTab === 'LENGKAP'
                   ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 font-bold shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Lengkap ({dpcVillagesStats.filter((r) => r.status === 'LENGKAP').length})</span>
+              Lengkap ({dpcVillagesStats.filter((r) => r.status === 'LENGKAP').length})
             </button>
             <button
               type="button"
               onClick={() => setFilterTab('SEBAGIAN')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 filterTab === 'SEBAGIAN'
                   ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 font-bold shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span>
-                <span className="hidden sm:inline">Perlu Dilengkapi</span>
-                <span className="sm:hidden">Sebagian</span> ({dpcVillagesStats.filter((r) => r.status === 'SEBAGIAN').length})
-              </span>
+              <span className="hidden sm:inline">Perlu Dilengkapi</span>
+              <span className="sm:hidden">Sebagian</span> ({dpcVillagesStats.filter((r) => r.status === 'SEBAGIAN').length})
             </button>
             <button
               type="button"
               onClick={() => setFilterTab('KOSONG')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 filterTab === 'KOSONG'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <XCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>
-                <span className="hidden sm:inline">Belum Terisi</span>
-                <span className="sm:hidden">Kosong</span> ({dpcVillagesStats.filter((r) => r.status === 'KOSONG').length})
-              </span>
+              <span className="hidden sm:inline">Belum Terisi</span>
+              <span className="sm:hidden">Kosong</span> ({dpcVillagesStats.filter((r) => r.status === 'KOSONG').length})
             </button>
           </div>
 
-          {/* Quick Search */}
-          <div className="relative min-w-[200px] sm:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+          <div className="min-w-[200px] sm:w-64">
             <input
               type="text"
               placeholder="Cari nama desa / kelurahan..."
               value={dprtSearchTerm}
               onChange={(e) => setDprtSearchTerm(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-hidden focus:border-blue-500 transition-colors"
+              className="w-full px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-hidden focus:border-blue-500 transition-colors"
             />
           </div>
         </div>
       )}
 
-      {/* 4A. DPRt Villages Grid (For DPC & DPRt Admin) */}
       {isDpcScoped || isDprtScoped ? (
         <div key={`dprt-grid-${filterTab}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5 animate-tab-enter">
           {filteredDprtVillages.map((village) => (
@@ -300,13 +264,11 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
               onClick={() => onSelectDrawer(currentRegionName, 'dprt', currentDpcName)}
               className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-slate-400 dark:hover:border-slate-600 transition-all shadow-2xs hover:shadow-xs cursor-pointer space-y-3 group flex flex-col justify-between"
             >
-              {/* Header Card */}
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex items-center gap-1.5 truncate">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">DPRt {village.name}</span>
+                    <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                      DPRt {village.name}
                     </h5>
                     <span className="text-[10px] sm:text-[11px] text-slate-400 font-mono block">
                       Kec. {currentDpcName}
@@ -334,7 +296,6 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                 </div>
               </div>
 
-              {/* Progress Bar Formasi DPRt (11 Inti) */}
               <div className="space-y-1">
                 <div className="flex justify-between text-[10px] sm:text-[11px]">
                   <span className="text-slate-500">Formasi DPRt:</span>
@@ -354,7 +315,6 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                 </div>
               </div>
 
-              {/* 3 Metric Chips */}
               <div className="grid grid-cols-3 gap-1.5 text-xs pt-1 border-t border-slate-100 dark:border-slate-800/80">
                 <div className="p-1.5 rounded-lg bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 text-center">
                   <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-semibold block">
@@ -384,7 +344,6 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                 </div>
               </div>
 
-              {/* Core Leader or Cadre Info */}
               <div className="text-[11px] text-slate-600 dark:text-slate-400 min-h-[22px] flex items-center">
                 {village.ketuaDprt ? (
                   <div className="flex items-center gap-1.5 text-[10.5px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300 w-full truncate">
@@ -400,11 +359,9 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                 )}
               </div>
 
-              {/* Footer Action Bar */}
               <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-slate-800/60 text-slate-500 font-medium mt-auto">
-                <div className="flex items-center gap-1 text-[11px] text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-                  <span>Rincian DPRt</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                <div className="text-[11px] text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                  Rincian DPRt &raquo;
                 </div>
                 {onOpenTerritorialMatrix && (
                   <button
@@ -413,11 +370,10 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                       e.stopPropagation();
                       onOpenTerritorialMatrix(currentRegionName, currentDpcName, 'DPRt', village.name);
                     }}
-                    className="px-2 py-0.5 rounded text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     title="Buka matriks DPRt & import Excel"
                   >
-                    <Table className="w-3 h-3" />
-                    <span>Matriks</span>
+                    Matriks
                   </button>
                 )}
               </div>
@@ -425,14 +381,12 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
           ))}
 
           {filteredDprtVillages.length === 0 && (
-            <div className="col-span-full p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
-              <MapPin className="w-8 h-8 text-slate-300 dark:text-slate-700 mx-auto" />
+            <div className="col-span-full p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
               <p className="text-xs text-slate-500">Tidak ada DPRt desa/kelurahan yang cocok dengan filter atau kata kunci pencarian.</p>
             </div>
           )}
         </div>
       ) : (
-        /* 4B. 15 Kab/Kota Grid Cards (Full-Width Desktop 5 Columns -> 4 -> 3 -> 2 -> 1) */
         <div
           key={filterTab}
           className={`grid grid-cols-1 sm:grid-cols-2 ${
@@ -459,7 +413,6 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                 onClick={() => onSelectDrawer(region.name, 'dpd', null)}
                 className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-slate-400 dark:hover:border-slate-600 transition-all shadow-2xs hover:shadow-xs cursor-pointer space-y-3 group flex flex-col justify-between"
               >
-                {/* Header Card */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
@@ -488,7 +441,6 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                   </span>
                 </div>
 
-                {/* Single Clean Progress Bar */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[10px] sm:text-[11px]">
                     <span className="text-slate-500">Formasi DPD:</span>
@@ -508,9 +460,7 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                   </div>
                 </div>
 
-                {/* 3 Interactive Key Metrics: DPC, DPRt, Total Kader */}
                 <div className="grid grid-cols-3 gap-1.5 text-xs pt-1 border-t border-slate-100 dark:border-slate-800/80">
-                  {/* Metric 1: DPC */}
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
@@ -523,14 +473,13 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                       <span className="text-[9.5px] text-slate-500 dark:text-slate-400 uppercase font-semibold">
                         DPC
                       </span>
-                      <ChevronRight className="w-3 h-3 text-slate-400 group-hover/stat:translate-x-0.5 transition-all" />
+                      <span className="text-[10px] text-slate-400 group-hover/stat:translate-x-0.5 transition-all">&raquo;</span>
                     </div>
                     <span className="font-mono font-bold text-slate-900 dark:text-white text-[11px] block mt-0.5">
                       {filledDpcs}/{totalDpcs}
                     </span>
                   </div>
 
-                  {/* Metric 2: DPRt */}
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
@@ -543,14 +492,13 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                       <span className="text-[9.5px] text-slate-500 dark:text-slate-400 uppercase font-semibold">
                         DPRt
                       </span>
-                      <ChevronRight className="w-3 h-3 text-slate-400 group-hover/stat:translate-x-0.5 transition-all" />
+                      <span className="text-[10px] text-slate-400 group-hover/stat:translate-x-0.5 transition-all">&raquo;</span>
                     </div>
                     <span className="font-mono font-bold text-slate-900 dark:text-white text-[11px] block mt-0.5">
                       {filledDprts}/{totalDprts}
                     </span>
                   </div>
 
-                  {/* Metric 3: Total Kader */}
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
@@ -568,11 +516,9 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                   </div>
                 </div>
 
-                {/* Footer Action Bar */}
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-slate-800/60 text-slate-500 font-medium mt-auto">
-                  <div className="flex items-center gap-1 text-[11px] text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-                    <span>Rincian</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="text-[11px] text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                    Rincian &raquo;
                   </div>
                   {onOpenTerritorialMatrix && (
                     <button
@@ -581,11 +527,10 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
                         e.stopPropagation();
                         onOpenTerritorialMatrix(region.name, undefined, 'DPD');
                       }}
-                      className="px-2 py-0.5 rounded text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-0.5 rounded text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="Buka matriks DPD & import Excel"
                     >
-                      <Table className="w-3 h-3" />
-                      <span>Matriks</span>
+                      Matriks
                     </button>
                   )}
                 </div>
@@ -597,4 +542,3 @@ export const ReadinessTerritorialGrids: React.FC<ReadinessTerritorialGridsProps>
     </div>
   );
 };
-

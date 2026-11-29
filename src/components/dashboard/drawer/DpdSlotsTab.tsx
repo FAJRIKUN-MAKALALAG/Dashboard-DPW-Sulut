@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search, CheckCircle2 } from 'lucide-react';
 import { Member } from '../../../types';
 import { DpdComplianceInfo } from '../../../utils/structureReadinessUtils';
 import { getInitials, getAvatarColor, resolveImageUrl } from '../../../utils/imageUtils';
@@ -71,14 +70,13 @@ export const DpdSlotsTab: React.FC<DpdSlotsTabProps> = ({
           </button>
         </div>
 
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+        <div className="flex-1 sm:max-w-xs">
           <input
             type="text"
             placeholder="Cari jabatan atau nama..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-blue-500"
+            className="w-full px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-blue-500"
           />
         </div>
       </div>
@@ -141,8 +139,7 @@ export const DpdSlotsTab: React.FC<DpdSlotsTabProps> = ({
 
               <div className="shrink-0 flex items-center gap-2">
                 {slot.isFilled ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                    <CheckCircle2 className="w-3 h-3" />
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                     <span>Terisi</span>
                   </span>
                 ) : (

@@ -1,17 +1,5 @@
 import React, { useState } from 'react';
-import {
-  X,
-  FileSpreadsheet,
-  Terminal,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  Building2,
-  Building,
-  MapPin,
-  Home,
-  Sparkles,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { Member, UserSession } from '../../types';
 import { GridRowItem } from '../matrix';
 import {
@@ -295,19 +283,6 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
       ? `DPC Kec. ${territoryContext.dpc} (${territoryContext.dpd})`
       : `DPRt Desa/Kel. ${territoryContext.dprt} - Kec. ${territoryContext.dpc}`;
 
-  const getLevelIcon = () => {
-    switch (territoryContext.level) {
-      case 'DPW':
-        return <Building2 className="w-5 h-5 text-indigo-500" />;
-      case 'DPD':
-        return <Building className="w-5 h-5 text-blue-500" />;
-      case 'DPC':
-        return <MapPin className="w-5 h-5 text-emerald-500" />;
-      case 'DPRt':
-        return <Home className="w-5 h-5 text-amber-500" />;
-    }
-  };
-
   const filteredRows = (parseResult?.rows || []).filter((r) => {
     if (filterMode === 'filled' && !r.isFilled) return false;
     if (filterMode === 'empty' && r.isFilled) return false;
@@ -328,26 +303,21 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
       <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Header */}
         <div className="px-6 py-4.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-900/75 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
-              {getLevelIcon()}
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Import Susunan Pengurus
+              </h3>
+              <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+                {territoryContext.level}
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                  Import Susunan Pengurus
-                </h3>
-                <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
-                  {territoryContext.level}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Target Wilayah:{' '}
-                <span className="font-semibold text-slate-700 dark:text-slate-200">
-                  {territoryDisplayName}
-                </span>
-              </p>
-            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Target Wilayah:{' '}
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {territoryDisplayName}
+              </span>
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -380,7 +350,6 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <FileSpreadsheet className="w-4 h-4 shrink-0" />
                 <span>Metode 1: Unggah Berkas Excel (.xlsx)</span>
               </button>
 
@@ -396,7 +365,6 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <Terminal className="w-4 h-4 shrink-0" />
                 <span>Metode 2: Tempel Query SQL Editor (INSERT INTO)</span>
               </button>
             </div>
@@ -434,19 +402,15 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
           {/* Status Loading Parser */}
           {isParsing && (
             <div className="flex items-center justify-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
-              <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
               <span>Sedang membaca dan menganalisis berkas Excel pengurus...</span>
             </div>
           )}
 
           {/* Pesan Kesalahan */}
           {parseError && (
-            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-xs text-red-700 dark:text-red-300">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Gagal Membaca Berkas:</p>
-                <p>{parseError}</p>
-              </div>
+            <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-xs text-red-700 dark:text-red-300">
+              <p className="font-semibold">Gagal Membaca Berkas:</p>
+              <p>{parseError}</p>
             </div>
           )}
 
@@ -496,16 +460,13 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
               {/* Peringatan Baris Ditolak karena 3 Kolom Wajib Belum Lengkap */}
               {parseResult.rejectedList && parseResult.rejectedList.length > 0 && (
                 <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60 space-y-2 text-xs">
-                  <div className="flex items-start gap-2 text-rose-800 dark:text-rose-200 font-bold">
-                    <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                    <div>
-                      <p>
-                        {parseResult.rejectedList.length} baris dilewati &amp; TIDAK akan masuk ke database
-                      </p>
-                      <p className="font-normal text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">
-                        Aturan import mewajibkan <strong>NIK (16 digit)</strong>, <strong>Nomor e-KTA</strong>, dan <strong>No. Telepon/HP</strong> terisi lengkap semua (kurang 1 kolom saja data otomatis ditolak).
-                      </p>
-                    </div>
+                  <div className="text-rose-800 dark:text-rose-200 font-bold">
+                    <p>
+                      {parseResult.rejectedList.length} baris dilewati &amp; TIDAK akan masuk ke database
+                    </p>
+                    <p className="font-normal text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">
+                      Aturan import mewajibkan <strong>NIK (16 digit)</strong>, <strong>Nomor e-KTA</strong>, dan <strong>No. Telepon/HP</strong> terisi lengkap semua (kurang 1 kolom saja data otomatis ditolak).
+                    </p>
                   </div>
                   <div className="max-h-32 overflow-y-auto rounded-lg bg-white/80 dark:bg-slate-900/70 border border-rose-200/70 dark:border-rose-900/50 divide-y divide-rose-100 dark:divide-rose-900/40">
                     {parseResult.rejectedList.slice(0, 20).map((rej, idx) => (
@@ -529,22 +490,17 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
 
               {/* AI Smart Clean & Cluster Action Banner */}
               <div className="p-3.5 rounded-xl bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 dark:from-purple-950/30 dark:via-indigo-950/30 dark:to-blue-950/30 border border-indigo-200 dark:border-indigo-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-indigo-600 text-white shrink-0 shadow-xs">
-                    <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <span>Pembersihan Cerdas & Clustering (Gemini AI)</span>
-                      <span className="px-1.5 py-0.2 text-[10px] font-semibold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 rounded">
-                        Opsi B (Supabase Edge)
-                      </span>
-                    </h4>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-tight mt-0.5">
-                      Otomatis memisahkan Dewan Pertimbangan & Dewan Pakar, menormalkan typo jabatan
-                      ke 36 slot baku, dan merapikan nama pengurus.
-                    </p>
-                  </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span>Pembersihan Cerdas & Clustering (Gemini AI)</span>
+                    <span className="px-1.5 py-0.2 text-[10px] font-semibold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 rounded">
+                      Opsi B (Supabase Edge)
+                    </span>
+                  </h4>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-tight mt-0.5">
+                    Otomatis memisahkan Dewan Pertimbangan & Dewan Pakar, menormalkan typo jabatan
+                    ke 36 slot baku, dan merapikan nama pengurus.
+                  </p>
                 </div>
 
                 <button
@@ -554,19 +510,13 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-lg bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white shadow-xs cursor-pointer transition-all disabled:opacity-50 shrink-0"
                 >
                   {isAiCleaning ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Sedang Memeriksa & Menyelaraskan Template...</span>
-                    </>
+                    <span>Sedang Memeriksa & Menyelaraskan Template...</span>
                   ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>
-                        {aiCheckStats
-                          ? '✓ Cek & Rapikan Ulang Format Template'
-                          : '✨ AI Check & Clear: Paskan Urutan Sesuai Template'}
-                      </span>
-                    </>
+                    <span>
+                      {aiCheckStats
+                        ? '✓ Cek & Rapikan Ulang Format Template'
+                        : '✨ AI Check & Clear: Paskan Urutan Sesuai Template'}
+                    </span>
                   )}
                 </button>
               </div>
@@ -575,7 +525,6 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
               {aiCheckStats && (
                 <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50/90 to-blue-50/90 dark:from-emerald-950/40 dark:to-blue-950/40 border border-emerald-300 dark:border-emerald-800/60 space-y-2 text-xs animate-in fade-in">
                   <div className="flex items-center gap-1.5 text-emerald-900 dark:text-emerald-200 font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>Hasil Pemeriksaan & Penyelarasan Template:</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
@@ -621,7 +570,6 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
           {/* Sukses Alert */}
           {submitSuccess && (
             <div className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-200">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>{submitSuccess}</span>
             </div>
           )}
@@ -660,17 +608,11 @@ export const TerritorialImportExportModal: React.FC<TerritorialImportExportModal
               }`}
             >
               {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Menyimpan ke Database...</span>
-                </>
+                <span>Menyimpan ke Database...</span>
               ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>
-                    Simpan Data ({parseResult?.membersToSave.length || 0})
-                  </span>
-                </>
+                <span>
+                  Simpan Data ({parseResult?.membersToSave.length || 0})
+                </span>
               )}
             </button>
           </div>

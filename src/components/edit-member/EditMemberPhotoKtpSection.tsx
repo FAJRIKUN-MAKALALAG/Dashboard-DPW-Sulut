@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Trash2, Upload, IdCard, Sparkles, Crop } from 'lucide-react';
 import { getInitials, getAvatarColor, resolveImageUrl } from '../../utils/imageUtils';
 import { ImageCropperModal } from '../ui/ImageCropperModal';
 
@@ -62,9 +61,8 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
 
   return (
     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-      <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-        <Camera className="w-4 h-4" />
-        <span>Foto Profil & Dokumen KTP Kader</span>
+      <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block">
+        Foto Profil & Dokumen KTP Kader
       </span>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -78,9 +76,9 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
               <button
                 type="button"
                 onClick={onClearFotoProfil}
-                className="text-[10px] text-rose-500 hover:underline flex items-center gap-0.5 cursor-pointer"
+                className="text-[10px] text-rose-500 hover:underline cursor-pointer"
               >
-                <Trash2 className="w-3 h-3" /> Hapus
+                Hapus
               </button>
             )}
           </div>
@@ -112,7 +110,6 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
                   disabled={isUploadingPhoto}
                   className="btn-white flex-1 py-1.5 px-2.5 text-xs font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Upload className="w-3.5 h-3.5 text-blue-500" />
                   <span>{fotoProfilUrl ? 'Ganti Foto' : 'Unggah Foto'}</span>
                 </button>
                 {fotoProfilUrl && onCroppedFotoProfil && (
@@ -122,7 +119,6 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
                     className="py-1.5 px-2.5 text-xs font-bold rounded-lg bg-[#1A3282] text-white flex items-center justify-center gap-1 cursor-pointer"
                     title="Potong / Crop Foto Profil"
                   >
-                    <Crop className="w-3.5 h-3.5 text-amber-300" />
                     <span>Crop</span>
                   </button>
                 )}
@@ -150,9 +146,9 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
               <button
                 type="button"
                 onClick={onClearFotoKtp}
-                className="text-[10px] text-rose-500 hover:underline flex items-center gap-0.5 cursor-pointer"
+                className="text-[10px] text-rose-500 hover:underline cursor-pointer"
               >
-                <Trash2 className="w-3 h-3" /> Hapus
+                Hapus
               </button>
             )}
           </div>
@@ -166,7 +162,7 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <IdCard className="w-6 h-6 text-slate-400" />
+                <span className="text-[10px] font-mono text-slate-400">KTP</span>
               )}
             </div>
 
@@ -178,7 +174,6 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
                   disabled={isUploadingKtp}
                   className="btn-white flex-1 py-1 px-2 text-[11px] font-medium rounded-lg flex items-center justify-center gap-1 cursor-pointer"
                 >
-                  <Upload className="w-3 h-3 text-blue-500" />
                   <span>{fotoKtpUrl ? 'Ganti' : 'Unggah'}</span>
                 </button>
                 {fotoKtpUrl && onCroppedKtp && (
@@ -188,7 +183,6 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
                     className="py-1 px-2 text-[11px] font-bold rounded-lg bg-[#1A3282] text-white flex items-center justify-center gap-1 cursor-pointer"
                     title="Potong / Crop Foto KTP"
                   >
-                    <Crop className="w-3 h-3 text-amber-300" />
                     <span>Crop</span>
                   </button>
                 )}
@@ -198,7 +192,6 @@ export const EditMemberPhotoKtpSection: React.FC<EditMemberPhotoKtpSectionProps>
                   className="btn-white py-1 px-2 text-[11px] font-medium rounded-lg flex items-center justify-center gap-1 cursor-pointer"
                   title="Hasilkan e-KTP otomatis"
                 >
-                  <Sparkles className="w-3 h-3 text-amber-500" />
                   <span>Auto</span>
                 </button>
               </div>

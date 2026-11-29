@@ -1,18 +1,5 @@
 import React from 'react';
-import {
-  Sparkles,
-  Copy,
-  Check,
-  Share2,
-  QrCode,
-  Shield,
-  Edit3,
-  User,
-  Camera,
-  FileText,
-  MapPin,
-  CheckCircle2,
-} from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 import { Member, UserSession } from '../../types';
 import { resolveImageUrl } from '../../utils/imageUtils';
 import { getRoleDisplayLabel } from '../../utils/permissionUtils';
@@ -76,7 +63,6 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
                   />
                 ) : (
                   <div className="text-center p-3">
-                    <User className="w-12 h-12 text-slate-400 mx-auto mb-1" />
                     <span className="text-[10px] text-slate-400 font-medium block">
                       Belum Ada Pas Foto
                     </span>
@@ -88,10 +74,10 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
                 <button
                   type="button"
                   onClick={onOpenEditProfile}
-                  className="absolute -bottom-2 -right-2 p-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-md transition-all cursor-pointer"
+                  className="absolute -bottom-2 -right-2 px-2 py-1 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold shadow-md transition-all cursor-pointer"
                   title="Ubah Foto Profil & Berkas"
                 >
-                  <Camera className="w-4 h-4" />
+                  Ubah
                 </button>
               )}
             </div>
@@ -108,9 +94,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
               Partai NasDem Sulawesi Utara
             </p>
 
-            <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>Status: Aktif Terdaftar</span>
+            <div className="mt-3 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+              Status: Aktif Terdaftar
             </div>
           </div>
 
@@ -119,10 +104,9 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
             <button
               type="button"
               onClick={onOpenEditProfile}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-xs transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-xs transition-colors cursor-pointer"
             >
-              <Edit3 className="w-4 h-4" />
-              <span>Edit Profil &amp; Unggah Foto</span>
+              Edit Profil &amp; Unggah Foto
             </button>
           )}
         </div>
@@ -131,9 +115,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
         <div className="lg:col-span-2 space-y-6">
           {/* Identitas Resmi */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
-              <FileText className="w-3.5 h-3.5 text-blue-600" />
-              <span>Nomor Identitas Resmi</span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Nomor Identitas Resmi
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -170,9 +153,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
 
           {/* Kontak & Domisili Wilayah */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-blue-600" />
-              <span>Kontak &amp; Wilayah Domisili</span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Kontak &amp; Wilayah Domisili
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -209,9 +191,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
           {/* Berkas KTP */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Berkas Foto KTP Fisik</span>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Berkas Foto KTP Fisik
               </h3>
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                 memberKtp
@@ -359,10 +340,9 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
             <button
               type="button"
               onClick={onOpenEditProfile}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1A3282] hover:bg-[#21409A] text-white shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1A3282] hover:bg-[#21409A] text-white shadow-xs transition-colors cursor-pointer"
             >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Profil &amp; Foto</span>
+              Edit Profil &amp; Foto
             </button>
           )}
         </div>
@@ -375,9 +355,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between space-y-3">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#FDB813]/15 dark:bg-slate-800 text-[#9E6706] dark:text-[#FDB813] text-xs font-bold border border-[#FDB813]/40 dark:border-slate-700">
-                  <Sparkles className="w-3.5 h-3.5 text-[#9E6706] dark:text-[#FDB813]" />
-                  <span>Kode Referral Resmi Saya</span>
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#FDB813]/15 dark:bg-slate-800 text-[#9E6706] dark:text-[#FDB813] text-xs font-bold border border-[#FDB813]/40 dark:border-slate-700">
+                  Kode Referral Resmi Saya
                 </span>
                 <span className="text-[10px] font-bold text-slate-400">
                   UNIK
@@ -395,18 +374,12 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopy(myReferralCode, 'myCode')}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                 >
                   {copiedCode === 'myCode' ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-600 font-bold">Tersalin!</span>
-                    </>
+                    <span className="text-emerald-600 font-bold">Tersalin!</span>
                   ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Salin Kode</span>
-                    </>
+                    <span>Salin Kode</span>
                   )}
                 </button>
               </div>
@@ -422,19 +395,17 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
                 href={`https://wa.me/?text=${shareText}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                className="flex-1 flex items-center justify-center py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Bagikan ke WA</span>
+                Bagikan ke WA
               </a>
 
               <button
                 type="button"
                 onClick={() => setShowQr(!showQr)}
-                className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
               >
-                <QrCode className="w-3.5 h-3.5" />
-                <span>{showQr ? 'Tutup' : 'QR'}</span>
+                {showQr ? 'Tutup' : 'QR'}
               </button>
             </div>
 
@@ -459,9 +430,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between space-y-3">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Ketua Langsung Pembina</span>
+                <span className="inline-block px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                  Ketua Langsung Pembina
                 </span>
                 <span className="text-[10px] font-bold text-slate-500">
                   Tingkat {ketuaLangsung.tingkat}
@@ -516,9 +486,8 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
         <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between space-y-3">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#FDB813]/15 dark:bg-slate-800 text-[#9E6706] dark:text-[#FDB813] text-xs font-bold border border-[#FDB813]/40 dark:border-slate-700">
-                <Sparkles className="w-3.5 h-3.5 text-[#9E6706] dark:text-[#FDB813]" />
-                <span>Kode Registrasi Administrator</span>
+              <span className="inline-block px-2.5 py-0.5 rounded bg-[#FDB813]/15 dark:bg-slate-800 text-[#9E6706] dark:text-[#FDB813] text-xs font-bold border border-[#FDB813]/40 dark:border-slate-700">
+                Kode Registrasi Administrator
               </span>
               <span className="text-[10px] font-bold text-slate-400">
                 ADMIN
@@ -536,18 +505,12 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopy(myReferralCode, 'myCode')}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 {copiedCode === 'myCode' ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-600 font-bold">Tersalin!</span>
-                  </>
+                  <span className="text-emerald-600 font-bold">Tersalin!</span>
                 ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Salin Kode</span>
-                  </>
+                  <span>Salin Kode</span>
                 )}
               </button>
             </div>
@@ -563,19 +526,17 @@ export const PengurusHierarchyCard: React.FC<PengurusHierarchyCardProps> = ({
               href={`https://wa.me/?text=${shareText}`}
               target="_blank"
               rel="noreferrer"
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer"
+              className="flex-1 flex items-center justify-center py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer"
             >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Bagikan ke WA</span>
+              Bagikan ke WA
             </a>
 
             <button
               type="button"
               onClick={() => setShowQr(!showQr)}
-              className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+              className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>{showQr ? 'Tutup' : 'QR'}</span>
+              {showQr ? 'Tutup' : 'QR'}
             </button>
           </div>
 

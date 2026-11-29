@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search, Check, Sparkles } from 'lucide-react';
 import { ParsedTerritoryRow } from '../../../utils/territorial';
 
 interface ImportPreviewTableProps {
@@ -60,14 +59,13 @@ export const ImportPreviewTable: React.FC<ImportPreviewTableProps> = ({
           </button>
         </div>
 
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <div>
           <input
             type="text"
             placeholder="Cari nama atau jabatan..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full sm:w-60 pl-8.5 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+            className="w-full sm:w-60 px-3.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
           />
         </div>
       </div>
@@ -169,11 +167,11 @@ export const ImportPreviewTable: React.FC<ImportPreviewTableProps> = ({
                       </span>
                     ) : r.isMatched ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400">
-                        <Check className="w-3 h-3" /> Cocok Slot #{r.no}
+                        Cocok Slot #{r.no}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400">
-                        <Sparkles className="w-3 h-3" /> Tambahan #{r.no}
+                        Tambahan #{r.no}
                       </span>
                     )}
                   </td>

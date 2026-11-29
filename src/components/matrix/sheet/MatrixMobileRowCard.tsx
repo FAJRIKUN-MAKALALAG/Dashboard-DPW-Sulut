@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { GridRowItem } from './matrixSheetTypes';
 import { MatrixMemberAvatar } from './MatrixMemberAvatar';
 import { isGeneratedNik, isGeneratedEkta, isIncompleteNik } from '../../../utils/generatedIds';
@@ -129,7 +129,7 @@ export const MatrixMobileRowCard: React.FC<MobileRowCardProps> = ({
               onClick={() => onInsertRow(row.id, 'below')}
               className="inline-flex items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
             >
-              <Plus className="w-3 h-3" /> Sisip
+              Sisip
             </button>
           )}
           <button

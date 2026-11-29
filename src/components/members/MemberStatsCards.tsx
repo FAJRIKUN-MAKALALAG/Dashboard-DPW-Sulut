@@ -1,5 +1,4 @@
 import React from 'react';
-import { Users, ShieldCheck, UserCheck, Layers, Award } from 'lucide-react';
 
 interface MemberStatsCardsProps {
   membershipFilter: 'ALL' | 'PENGURUS' | 'ANGGOTA';
@@ -45,7 +44,6 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <Users className="w-3.5 h-3.5 shrink-0" />
             <span>Semua Kader</span>
             <span
               className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10.5px] font-mono ${
@@ -70,7 +68,6 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
                 : 'text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>
               <span className="hidden sm:inline">Pengurus Struktural (Ber-SK)</span>
               <span className="sm:hidden">Pengurus Ber-SK</span>
@@ -98,11 +95,7 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
                 : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
             }`}
           >
-            <UserCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              <span className="hidden sm:inline">Anggota Biasa (Basis KTP)</span>
-              <span className="sm:hidden">Anggota Biasa</span>
-            </span>
+            <span>Anggota Biasa</span>
             <span
               className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10.5px] font-mono ${
                 membershipFilter === 'ANGGOTA'
@@ -119,7 +112,7 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
           {membershipFilter === 'PENGURUS'
             ? 'Menampilkan pejabat struktural & dewan ber-SK'
             : membershipFilter === 'ANGGOTA'
-            ? 'Menampilkan kader & anggota riil basis KTP (non-SK)'
+            ? 'Menampilkan data anggota biasa (non-SK)'
             : 'Menampilkan gabungan seluruh kader & pengurus'}
         </div>
       </div>
@@ -128,7 +121,6 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
       {membershipFilter !== 'ANGGOTA' && (
         <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-2xs text-xs animate-in fade-in">
           <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 font-semibold text-[10.5px] sm:text-[11px]">
-            <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
             <span className="whitespace-nowrap">Sub-Organisasi:</span>
           </div>
 
@@ -158,7 +150,6 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
                   : 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-900/50 hover:bg-amber-100 dark:hover:bg-amber-900/40'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>
                 <span className="hidden sm:inline">I. Dewan </span>Pertimbangan
               </span>
@@ -184,7 +175,6 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
                   : 'bg-purple-50 text-purple-900 border-purple-200 dark:bg-purple-950/40 dark:text-purple-200 dark:border-purple-900/50 hover:bg-purple-100 dark:hover:bg-purple-900/40'
               }`}
             >
-              <Award className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
               <span>
                 <span className="hidden sm:inline">II. Dewan </span>Pakar
               </span>
@@ -210,7 +200,6 @@ export const MemberStatsCards: React.FC<MemberStatsCardsProps> = ({
                   : 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/40 dark:text-blue-200 dark:border-blue-900/50 hover:bg-blue-100 dark:hover:bg-blue-900/40'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>
                 <span className="hidden sm:inline">III. Dewan </span>Pimpinan
               </span>

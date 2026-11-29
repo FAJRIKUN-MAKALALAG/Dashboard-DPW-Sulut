@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, AlertCircle, ChevronRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { DpdComplianceResult } from '../../utils/structureReadinessUtils';
 
 interface TerritoryComplianceBannerProps {
@@ -25,34 +25,25 @@ export const TerritoryComplianceBanner: React.FC<TerritoryComplianceBannerProps>
     <>
       <div className="p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs transition-all">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
-              {dpdPimpinanCompliance.isComplete ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              ) : (
-                <AlertCircle className="w-4 h-4 text-slate-500" />
-              )}
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                Formasi DPD Bagian A (36 Jabatan Inti):
+              </h4>
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    dpdPimpinanCompliance.isComplete ? 'bg-emerald-500' : 'bg-[#FDB813]'
+                  }`}
+                />
+                {dpdPimpinanCompliance.filledCount}/{dpdPimpinanCompliance.totalRequired} Terisi
+              </span>
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-                  Formasi DPD Bagian A (36 Jabatan Inti):
-                </h4>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      dpdPimpinanCompliance.isComplete ? 'bg-emerald-500' : 'bg-[#FDB813]'
-                    }`}
-                  />
-                  {dpdPimpinanCompliance.filledCount}/{dpdPimpinanCompliance.totalRequired} Terisi
-                </span>
-              </div>
-              <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {dpdPimpinanCompliance.isComplete
-                  ? `Seluruh ${dpdPimpinanCompliance.totalRequired} formasi resmi pengurus harian DPD ${selectedDpd} telah lengkap terisi.`
-                  : `Terdapat ${dpdPimpinanCompliance.vacantCount} jabatan lowong dari ${dpdPimpinanCompliance.totalRequired} formasi wajib DPD ${selectedDpd}.`}
-              </p>
-            </div>
+            <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              {dpdPimpinanCompliance.isComplete
+                ? `Seluruh ${dpdPimpinanCompliance.totalRequired} formasi resmi pengurus harian DPD ${selectedDpd} telah lengkap terisi.`
+                : `Terdapat ${dpdPimpinanCompliance.vacantCount} jabatan lowong dari ${dpdPimpinanCompliance.totalRequired} formasi wajib DPD ${selectedDpd}.`}
+            </p>
           </div>
 
           {dpdPimpinanCompliance.vacantCount > 0 && (
@@ -62,7 +53,6 @@ export const TerritoryComplianceBanner: React.FC<TerritoryComplianceBannerProps>
               className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1A3282] hover:bg-[#21409A] dark:bg-[#21409A] dark:hover:bg-blue-700 text-white cursor-pointer transition-colors shrink-0"
             >
               <span>Lihat {dpdPimpinanCompliance.vacantCount} Lowong</span>
-              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
@@ -74,21 +64,16 @@ export const TerritoryComplianceBanner: React.FC<TerritoryComplianceBannerProps>
           <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Header */}
             <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-slate-900 text-white">
-                  <AlertCircle className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    Rincian Formasi DPD Bagian A Belum Terisi
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    DPD Partai NasDem {selectedDpd} &middot;{' '}
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
-                      Terisi {dpdPimpinanCompliance.filledCount}/{dpdPimpinanCompliance.totalRequired} Jabatan ({dpdPimpinanCompliance.vacantCount} Lowong)
-                    </span>
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  Rincian Formasi DPD Bagian A Belum Terisi
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  DPD Partai NasDem {selectedDpd} &middot;{' '}
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    Terisi {dpdPimpinanCompliance.filledCount}/{dpdPimpinanCompliance.totalRequired} Jabatan ({dpdPimpinanCompliance.vacantCount} Lowong)
+                  </span>
+                </p>
               </div>
               <button
                 type="button"

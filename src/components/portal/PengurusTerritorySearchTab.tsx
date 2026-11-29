@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search, Users } from 'lucide-react';
 import { Member } from '../../types';
 import { getInitials, getAvatarColor, resolveImageUrl } from '../../utils/imageUtils';
 
@@ -30,9 +29,8 @@ export const PengurusTerritorySearchTab: React.FC<PengurusTerritorySearchTabProp
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Search className="w-4 h-4 text-blue-600" />
-            <span>{searchTerritoryTitle}</span>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            {searchTerritoryTitle}
           </h3>
           <p className="text-[11px] text-slate-500">
             Pencarian data anggota dan pengurus dengan hak akses teritorial wilayah Anda.
@@ -78,21 +76,19 @@ export const PengurusTerritorySearchTab: React.FC<PengurusTerritorySearchTabProp
       </div>
 
       {/* Kolom Pencarian Cepat */}
-      <div className="relative">
-        <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+      <div>
         <input
           type="text"
           value={searchMemberQuery}
           onChange={(e) => setSearchMemberQuery(e.target.value)}
           placeholder="Cari berdasarkan nama lengkap, NIK, e-KTA, jabatan, nomor HP, kecamatan atau kelurahan..."
-          className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-600"
+          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-600"
         />
       </div>
 
       {/* Tabel Hasil Pencarian */}
       {filteredTerritoryMembers.length === 0 ? (
         <div className="py-12 text-center bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5">
-          <Users className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
           <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
             Tidak Ada Data yang Cocok dengan Kata Kunci
           </p>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Printer, QrCode, Globe, Download, Sparkles } from 'lucide-react';
 import { Member } from '../../types';
 import { STATUS_BADGE_CONFIG } from '../../data/sulutRegions';
 import { getInitials, getAvatarColor } from '../../utils/imageUtils';
@@ -32,14 +31,11 @@ export const MemberEktaTab: React.FC<MemberEktaTabProps> = ({
         }`}
       >
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <Globe className={`w-4 h-4 ${hasOfficialDpp ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`} />
-            <h4 className="font-bold text-slate-900 dark:text-white">
-              {hasOfficialDpp
-                ? `Terdaftar Resmi di Digital NasDem Pusat (No. e-KTA: ${member.nomorEKTA})`
-                : 'Belum Terdaftar e-KTA Pusat (Masih Nomor Lokal DPW)'}
-            </h4>
-          </div>
+          <h4 className="font-bold text-slate-900 dark:text-white">
+            {hasOfficialDpp
+              ? `Terdaftar Resmi di Digital NasDem Pusat (No. e-KTA: ${member.nomorEKTA})`
+              : 'Belum Terdaftar e-KTA Pusat (Masih Nomor Lokal DPW)'}
+          </h4>
           <p className="text-slate-600 dark:text-slate-400 text-[11px]">
             {hasOfficialDpp
               ? 'Anggota ini telah memiliki 16 digit Nomor e-KTA resmi yang diterbitkan langsung oleh portal Digital NasDem DPP.'
@@ -55,7 +51,6 @@ export const MemberEktaTab: React.FC<MemberEktaTabProps> = ({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors"
             >
-              <Download className="w-3.5 h-3.5" />
               <span>Unduh Kartu Resmi DPP</span>
             </a>
           ) : (
@@ -65,7 +60,6 @@ export const MemberEktaTab: React.FC<MemberEktaTabProps> = ({
                 onClick={() => onOpenDppEktaModal(member)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1A3282] hover:bg-[#21409A] text-white shadow-2xs cursor-pointer transition-colors"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#FFDD00]" />
                 <span>Daftarkan e-KTA Pusat (DPP)</span>
               </button>
             )
@@ -108,7 +102,6 @@ export const MemberEktaTab: React.FC<MemberEktaTabProps> = ({
           onClick={() => onOpenCardModal(member)}
           className="btn-white flex items-center justify-center gap-1.5 w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-lg font-semibold cursor-pointer shrink-0"
         >
-          <Printer className="w-3.5 h-3.5 text-blue-500" />
           <span>Mode Cetak / Unduh</span>
         </button>
       </div>
@@ -219,8 +212,7 @@ export const MemberEktaTab: React.FC<MemberEktaTabProps> = ({
                 {member.status}
               </span>
             </div>
-            <div className="flex items-center gap-1 text-slate-400">
-              <QrCode className="w-3 h-3 text-slate-300" />
+            <div className="text-slate-400">
               <span>SECURE-ID-NASDEM-SULUT</span>
             </div>
           </div>

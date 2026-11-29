@@ -9,16 +9,7 @@ import {
 } from '../utils/permissionUtils';
 import { isDpdMatch, isDpcMatch, isDprtMatch } from '../utils/structureReadinessUtils';
 import { useDialog } from './ui/AppDialogProvider';
-import {
-  X,
-  ShieldCheck,
-  Check,
-  XCircle,
-  Clock,
-  CheckCircle2,
-  FileText,
-  Trash2,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface DeletionApprovalModalProps {
   isOpen: boolean;
@@ -118,29 +109,24 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
         <div className="w-full sm:w-screen sm:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header */}
           <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0 pr-2">
-              <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-                <Trash2 className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                    {canApprove
-                      ? 'Panel Verifikasi & Persetujuan Hapus Data'
-                      : 'Status Pengajuan Hapus Data Wilayah'}
-                  </h3>
-                  {pendingRequests.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse shrink-0">
-                      {pendingRequests.length} Menunggu
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            <div className="min-w-0 pr-2">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
                   {canApprove
-                    ? 'Otoritas Eksklusif Super Admin & Admin DPW Partai NasDem Sulut'
-                    : 'Pemantauan Status Pengajuan Hapus ke Admin DPW & Super Admin (Hanya Baca)'}
-                </p>
+                    ? 'Panel Verifikasi & Persetujuan Hapus Data'
+                    : 'Status Pengajuan Hapus Data Wilayah'}
+                </h3>
+                {pendingRequests.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse shrink-0">
+                    {pendingRequests.length} Menunggu
+                  </span>
+                )}
               </div>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                {canApprove
+                  ? 'Otoritas Eksklusif Super Admin & Admin DPW Partai NasDem Sulut'
+                  : 'Pemantauan Status Pengajuan Hapus ke Admin DPW & Super Admin (Hanya Baca)'}
+              </p>
             </div>
             <button
               onClick={onClose}
@@ -153,14 +139,11 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
 
           {/* Info Banner untuk Admin DPD / DPC / DPRt bahwa persetujuan hanya oleh DPW & Super Admin */}
           {!canApprove && (
-            <div className="mx-3.5 sm:mx-5 mt-3 sm:mt-4 p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold block">Prosedur Pengajuan Penghapusan Data:</span>
-                <span className="text-[11px] text-amber-800 dark:text-amber-300">
-                  Pengurus DPD, DPC, dan DPRt hanya dapat mengajukan permohonan penghapusan data. Wewenang verifikasi dan persetujuan hapus permanen berada sepenuhnya pada <strong>Super Admin</strong> dan <strong>Admin DPW</strong>.
-                </span>
-              </div>
+            <div className="mx-3.5 sm:mx-5 mt-3 sm:mt-4 p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+              <span className="font-bold block">Prosedur Pengajuan Penghapusan Data:</span>
+              <span className="text-[11px] text-amber-800 dark:text-amber-300">
+                Pengurus DPD, DPC, dan DPRt hanya dapat mengajukan permohonan penghapusan data. Wewenang verifikasi dan persetujuan hapus permanen berada sepenuhnya pada <strong>Super Admin</strong> dan <strong>Admin DPW</strong>.
+              </span>
             </div>
           )}
 
@@ -171,13 +154,12 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
                 setActiveTab('PENDING');
                 handleCancelAction();
               }}
-              className={`pb-2.5 px-3 font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+              className={`pb-2.5 px-3 font-semibold border-b-2 transition-colors cursor-pointer shrink-0 ${
                 activeTab === 'PENDING'
                   ? 'border-amber-500 text-amber-600 dark:text-amber-400'
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Clock className="w-3.5 h-3.5" />
               <span>Menunggu Persetujuan DPW ({pendingRequests.length})</span>
             </button>
 
@@ -186,13 +168,12 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
                 setActiveTab('HISTORY');
                 handleCancelAction();
               }}
-              className={`pb-2.5 px-3 font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+              className={`pb-2.5 px-3 font-semibold border-b-2 transition-colors cursor-pointer shrink-0 ${
                 activeTab === 'HISTORY'
                   ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Riwayat Selesai ({historyRequests.length})</span>
             </button>
           </div>
@@ -201,9 +182,6 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
           <div className="p-3.5 sm:p-5 flex-1 overflow-y-auto space-y-3.5 sm:space-y-4 overscroll-contain">
             {displayedRequests.length === 0 ? (
               <div className="text-center py-12 px-4 space-y-2">
-                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
                 <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   {activeTab === 'PENDING'
                     ? 'Tidak ada permohonan penghapusan yang menunggu verifikasi'
@@ -231,8 +209,7 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
                         {req.requestedByName}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                      <Clock className="w-3 h-3" />
+                    <div className="text-[11px] text-slate-400">
                       <span>{req.requestedAt}</span>
                     </div>
                   </div>
@@ -270,8 +247,7 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
 
                   {/* Official Statement / Reason */}
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
-                      <FileText className="w-3 h-3 text-amber-500" />
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">
                       Pernyataan &amp; Alasan Penghapusan dari Daerah:
                     </span>
                     <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic">
@@ -312,22 +288,16 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleConfirmAction(req.id)}
-                              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer shadow-sm ${
+                              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer shadow-sm ${
                                 actionType === 'APPROVE'
                                   ? 'bg-rose-600 hover:bg-rose-500'
                                   : 'bg-slate-700 hover:bg-slate-600 dark:bg-slate-800'
                               }`}
                             >
                               {actionType === 'APPROVE' ? (
-                                <>
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  <span>Ya, Setujui &amp; Hapus Permanen</span>
-                                </>
+                                <span>Ya, Setujui &amp; Hapus Permanen</span>
                               ) : (
-                                <>
-                                  <XCircle className="w-3.5 h-3.5" />
-                                  <span>Tolak Permohonan</span>
-                                </>
+                                <span>Tolak Permohonan</span>
                               )}
                             </button>
                           </div>
@@ -337,17 +307,15 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleStartAction(req.id, 'REJECT')}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
                           >
-                            <XCircle className="w-3.5 h-3.5 text-slate-400" />
                             <span>Tolak</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleStartAction(req.id, 'APPROVE')}
-                            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-sm shadow-rose-600/20 flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-sm shadow-rose-600/20 transition-colors cursor-pointer"
                           >
-                            <Check className="w-3.5 h-3.5" />
                             <span>Setujui &amp; Hapus Data</span>
                           </button>
                         </div>
@@ -355,8 +323,7 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
                     ) : (
                       /* Tampilan Read-Only untuk Admin DPD, DPC, dan DPRt */
                       <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-md text-[11px] bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                          <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                        <span className="inline-flex items-center font-semibold px-2.5 py-1 rounded-md text-[11px] bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
                           <span>Menunggu Persetujuan Admin DPW / Super Admin</span>
                         </span>
                         <span className="text-[11px] text-slate-400 italic">

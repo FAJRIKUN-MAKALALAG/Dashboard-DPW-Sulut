@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import * as XLSX from 'xlsx';
-import { PenTool, FileSpreadsheet } from 'lucide-react';
 import { Member, UserSession } from '../../types';
 import { SULUT_REGIONS } from '../../data/sulutRegions';
 import {
@@ -472,7 +471,6 @@ export const TerritorialStructurePrintModal: React.FC<TerritorialStructurePrintM
                       : 'bg-white text-slate-700 border-slate-200'
                   }`}
                 >
-                  <PenTool className="w-3.5 h-3.5" />
                   <span>Tanda Tangan</span>
                 </button>
 
@@ -502,7 +500,6 @@ export const TerritorialStructurePrintModal: React.FC<TerritorialStructurePrintM
                   onClick={handleExportExcel}
                   className="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1 cursor-pointer"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Excel</span>
                 </button>
               </div>

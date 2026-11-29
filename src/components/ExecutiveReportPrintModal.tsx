@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { RefreshCw, PenTool, FileSpreadsheet, FileDown } from 'lucide-react';
 import { Member } from '../types';
 import { getExpandedStructuralMembers } from '../utils/structureReadinessUtils';
 import {
@@ -383,22 +382,20 @@ export const ExecutiveReportPrintModal: React.FC<ExecutiveReportPrintModalProps>
                   type="button"
                   onClick={refreshFromDatabase}
                   disabled={isRefreshing}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                  <span>Sinkron</span>
+                  <span>{isRefreshing ? 'Menyinkronkan...' : 'Sinkron'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowSignaturePanel((prev) => !prev)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 border cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
                     showSignaturePanel
                       ? 'bg-slate-900 text-white border-slate-900'
                       : 'bg-white text-slate-700 border-slate-200'
                   }`}
                 >
-                  <PenTool className="w-3.5 h-3.5" />
                   <span>Tanda Tangan</span>
                 </button>
 
@@ -430,18 +427,16 @@ export const ExecutiveReportPrintModal: React.FC<ExecutiveReportPrintModalProps>
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-medium cursor-pointer"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Excel</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-medium cursor-pointer"
                 >
-                  <FileDown className="w-3.5 h-3.5 text-blue-600" />
                   <span>CSV</span>
                 </button>
               </div>

@@ -2,25 +2,13 @@ import React, { useState } from 'react';
 import { Member } from '../types';
 import {
   X,
-  Search,
-  MapPin,
-  Building2,
-  Users,
   ChevronRight,
-  FileSpreadsheet,
   IdCard,
-  ShieldCheck,
-  Calendar,
-  Layers,
   ArrowLeft,
-  Eye,
-  CheckCircle2,
-  UserCheck,
-  Award,
-  Filter,
 } from 'lucide-react';
 import { exportMembersToExcel } from '../utils/excelUtils';
-import { DpdGrowthNode, RecruiterNode } from '../utils/growthUtils';
+import { DpdGrowthNode, RecruiterNode, isMemberInDpcSelection } from '../utils/growthUtils';
+import { isDpdMatch, isDpcMatch } from '../utils/structureReadinessUtils';
 import { getInitials, getAvatarColor, resolveImageUrl } from '../utils/imageUtils';
 
 interface TerritorialGrowthModalProps {
@@ -72,8 +60,8 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
 
   // Filtered members based on current drilldown selection and search query
   const scopedMembers = allFilteredMembers.filter((m) => {
-    if (selectedDpd && m.dpd !== selectedDpd) return false;
-    if (selectedDpc && m.dpc !== selectedDpc) return false;
+    if (selectedDpd && !isDpdMatch(m.dpd, selectedDpd)) return false;
+    if (selectedDpc && !isMemberInDpcSelection(m, selectedDpc)) return false;
     if (selectedDprt && m.dprt !== selectedDprt) return false;
     if (selectedRecruiter && m.kaderPerekrutNama !== selectedRecruiter) return false;
     if (searchTerm.trim()) {
@@ -90,9 +78,11 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
   });
 
   // Current active DPD node in tree
-  const activeDpdNode = territorialTree.find((n) => n.name === selectedDpd);
+  const activeDpdNode = territorialTree.find((n) => (selectedDpd ? isDpdMatch(n.name, selectedDpd) : false));
   // Current active DPC node
-  const activeDpcNode = activeDpdNode?.dpcs.find((d) => d.name === selectedDpc);
+  const activeDpcNode = activeDpdNode?.dpcs.find((d) =>
+    selectedDpc === 'Umum (DPD)' ? d.name === 'Umum (DPD)' : selectedDpc ? isDpcMatch(d.name, selectedDpc) : false
+  );
   // Current active DPRt node
   const activeDprtNode = activeDpcNode?.dprts.find((v) => v.name === selectedDprt);
 
@@ -122,33 +112,27 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
         <div className="w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
         {/* Drawer Header */}
         <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-              <Layers className="w-5 h-5" />
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                Audit Rekrutmen Berbasis Kader Lapangan
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                {periodLabel}
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                  Audit Rekrutmen Berbasis Kader Lapangan
-                </span>
-                <span className="text-slate-300 dark:text-slate-700">·</span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  {periodLabel}
-                </span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                Rincian Anggota Baru Direkrut Oleh Kader (Teritorial KTP)
-              </h3>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+              Rincian Anggota Baru Direkrut Oleh Kader (Teritorial KTP)
+            </h3>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleExport}
               disabled={scopedMembers.length === 0}
-              className="btn-white text-xs font-medium px-3 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="btn-white text-xs font-medium px-3 py-2 rounded-lg cursor-pointer disabled:opacity-50"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Ekspor Excel ({scopedMembers.length})</span>
             </button>
             <button
@@ -183,8 +167,7 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
             {selectedRecruiter && (
               <>
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="px-2 py-1 rounded-md font-bold bg-amber-500 text-slate-950 flex items-center gap-1">
-                  <UserCheck className="w-3 h-3" />
+                <span className="px-2 py-1 rounded-md font-bold bg-amber-500 text-slate-950">
                   Kader: {selectedRecruiter}
                 </span>
                 <button
@@ -261,13 +244,12 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
         {/* Filter and View Mode Toolbar */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari anggota, kader perekrut, NIK, desa..."
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg px-3.5 pr-8 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             {searchTerm && (
               <button
@@ -346,12 +328,9 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <Building2 className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                              <h5 className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                                {dpdNode.name}
-                              </h5>
-                            </div>
+                            <h5 className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                              {dpdNode.name}
+                            </h5>
                             <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                               +{dpdNode.count}
                             </span>
@@ -418,9 +397,8 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
 
                   {/* Recruiters in this DPD */}
                   <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 p-3.5 rounded-xl">
-                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5 mb-2">
-                      <UserCheck className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Kader Perekrut yang Menggerakkan {activeDpdNode.name}:</span>
+                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200 block mb-2">
+                      Kader Perekrut yang Menggerakkan {activeDpdNode.name}:
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {activeDpdNode.recruiters.map((r) => (
@@ -459,12 +437,9 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <MapPin className="w-4 h-4 text-indigo-500 group-hover:scale-110 transition-transform" />
-                              <h6 className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                                Kec. {dpcNode.name}
-                              </h6>
-                            </div>
+                            <h6 className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                              Kec. {dpcNode.name}
+                            </h6>
                             <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                               +{dpcNode.count}
                             </span>
@@ -557,8 +532,7 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
                               Direkrut oleh: {dprtNode.recruiters.map((r) => r.nama.split(',')[0]).join(', ')}
                             </div>
 
-                            <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                            <div className="mt-2.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                               <span>Alamat KTP Faktual</span>
                             </div>
                           </div>
@@ -586,9 +560,8 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Award className="w-4 h-4 text-amber-500" />
-                    <span>Kinerja & Produktivitas Kader Perekrut Lapangan</span>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Kinerja & Produktivitas Kader Perekrut Lapangan
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Kader pengurus dan simpatisan yang aktif membawa dan merekrut anggota baru.
@@ -672,7 +645,6 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
 
               {scopedMembers.length === 0 ? (
                 <div className="text-center py-12 bg-slate-50 dark:bg-slate-950 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 text-slate-400">
-                  <Users className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p className="text-xs">Tidak ditemukan anggota dengan filter atau kata kunci ini.</p>
                 </div>
               ) : (
@@ -732,15 +704,12 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
                               </div>
                             </td>
                             <td className="py-3 px-4">
-                              <div className="flex items-center gap-1.5">
-                                <UserCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                                <div>
-                                  <div className="font-semibold text-slate-900 dark:text-white">
-                                    {m.kaderPerekrutNama || 'Kader Pengurus Wilayah'}
-                                  </div>
-                                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    {m.kaderPerekrutJabatan || 'Pengurus DPW/DPD'}
-                                  </div>
+                              <div>
+                                <div className="font-semibold text-slate-900 dark:text-white">
+                                  {m.kaderPerekrutNama || 'Kader Pengurus Wilayah'}
+                                </div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {m.kaderPerekrutJabatan || 'Pengurus DPW/DPD'}
                                 </div>
                               </div>
                             </td>
@@ -771,8 +740,7 @@ export const TerritorialGrowthModal: React.FC<TerritorialGrowthModalProps> = ({
 
         {/* Modal Footer */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 shrink-0">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+          <div>
             <span>
               Menghubungkan kader penggerak dengan anggota baru berdasarkan verifikasi domisili KTP.
             </span>

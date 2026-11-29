@@ -3,18 +3,8 @@ import { UserSession } from '../types';
 import { UserService } from '../services/userService';
 import nasdem15Logo from '../assets/logo/Ultah15th.png';
 import {
-  ArrowRight,
-  AlertCircle,
   Eye,
   EyeOff,
-  Loader2,
-  ShieldCheck,
-  CheckCircle2,
-  KeyRound,
-  Lock,
-  IdCard,
-  ChevronLeft,
-  AtSign,
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -268,8 +258,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
                 <form onSubmit={handleSubmitLogin} className="space-y-4">
                   {errorMsg && (
-                    <div className="p-3 rounded-xl bg-rose-50/80 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl bg-rose-50/80 border border-rose-200 text-rose-700 text-xs">
                       <span className="leading-relaxed">{errorMsg}</span>
                     </div>
                   )}
@@ -282,21 +271,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     >
                       Username / NIK KTP / Nomor e-KTA
                     </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <IdCard className="w-4 h-4" />
-                      </div>
-                      <input
-                        id="login-username"
-                        type="text"
-                        autoComplete="username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="Masukkan Username, 16 digit NIK, atau No. e-KTA"
-                        className="w-full h-11 pl-10 pr-4 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all font-mono"
-                        required
-                      />
-                    </div>
+                    <input
+                      id="login-username"
+                      type="text"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Masukkan Username, 16 digit NIK, atau No. e-KTA"
+                      className="w-full h-11 px-3.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all font-mono"
+                      required
+                    />
                   </div>
 
                   {/* Kata Sandi */}
@@ -317,9 +301,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       </button>
                     </div>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <Lock className="w-4 h-4" />
-                      </div>
                       <input
                         id="login-password"
                         type={showPassword ? 'text' : 'password'}
@@ -327,7 +308,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Masukkan kata sandi"
-                        className="w-full h-11 pl-10 pr-10 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
+                        className="w-full h-11 pl-3.5 pr-10 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
                         required
                       />
                       <button
@@ -366,19 +347,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] disabled:opacity-60 active:scale-[0.995] text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all mt-1"
+                    className="w-full h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] disabled:opacity-60 active:scale-[0.995] text-white font-semibold text-sm shadow-xs flex items-center justify-center cursor-pointer transition-all mt-1"
                   >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Memverifikasi Akun...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Masuk Sekarang</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
+                    <span>{isLoading ? 'Memverifikasi Akun...' : 'Masuk Sekarang'}</span>
                   </button>
 
                   <div className="text-center pt-1.5">
@@ -429,15 +400,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 </div>
 
                 {actError && (
-                  <div className="p-3 mb-4 rounded-xl bg-rose-50/80 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                  <div className="p-3 mb-4 rounded-xl bg-rose-50/80 border border-rose-200 text-rose-700 text-xs">
                     <span className="leading-relaxed">{actError}</span>
                   </div>
                 )}
 
                 {actSuccessMsg && (
-                  <div className="p-3 mb-4 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div className="p-3 mb-4 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-800 text-xs">
                     <span className="leading-relaxed">{actSuccessMsg}</span>
                   </div>
                 )}
@@ -457,22 +426,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                           {cleanNikDigits}/16 digit
                         </span>
                       </div>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                          <IdCard className="w-4 h-4" />
-                        </div>
-                        <input
-                          id="activate-nik"
-                          type="text"
-                          inputMode="numeric"
-                          value={actNik}
-                          onChange={(e) => setActNik(e.target.value)}
-                          placeholder="Masukkan 16 digit NIK KTP"
-                          className="w-full h-11 pl-10 pr-4 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all font-mono"
-                          required
-                          maxLength={20}
-                        />
-                      </div>
+                      <input
+                        id="activate-nik"
+                        type="text"
+                        inputMode="numeric"
+                        value={actNik}
+                        onChange={(e) => setActNik(e.target.value)}
+                        placeholder="Masukkan 16 digit NIK KTP"
+                        className="w-full h-11 px-3.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all font-mono"
+                        required
+                        maxLength={20}
+                      />
                       <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                         NIK akan dicocokkan otomatis dengan database SK Kepengurusan resmi.
                       </p>
@@ -481,28 +445,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     <button
                       type="submit"
                       disabled={actIsChecking}
-                      className="w-full h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] disabled:opacity-60 active:scale-[0.995] text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
+                      className="w-full h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] disabled:opacity-60 active:scale-[0.995] text-white font-semibold text-sm shadow-xs flex items-center justify-center cursor-pointer transition-all"
                     >
-                      {actIsChecking ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Memverifikasi Data SK...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Verifikasi Status Pengurus</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </>
-                      )}
+                      <span>{actIsChecking ? 'Memverifikasi Data SK...' : 'Verifikasi Status Pengurus'}</span>
                     </button>
 
                     <div className="text-center pt-1.5">
                       <button
                         type="button"
                         onClick={() => switchMode('login')}
-                        className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#1A3282] font-medium cursor-pointer"
+                        className="inline-flex items-center text-xs text-slate-500 hover:text-[#1A3282] font-medium cursor-pointer"
                       >
-                        <ChevronLeft className="w-3.5 h-3.5" />
                         <span>Kembali ke halaman masuk</span>
                       </button>
                     </div>
@@ -555,10 +508,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                           setActCheckedMember(null);
                           switchMode('login');
                         }}
-                        className="flex-1 h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
+                        className="flex-1 h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] text-white font-semibold text-sm shadow-xs flex items-center justify-center cursor-pointer transition-all"
                       >
                         <span>Lanjut ke Halaman Masuk</span>
-                        <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -568,8 +520,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   <form onSubmit={handleSubmitAktivasi} className="space-y-4">
                     <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/80">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1A3282]">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="text-[11px] font-semibold text-[#1A3282]">
                           Data Pengurus Terverifikasi
                         </span>
                         <button
@@ -659,21 +610,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                           Pengganti NIK saat masuk
                         </span>
                       </div>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                          <AtSign className="w-4 h-4" />
-                        </div>
-                        <input
-                          id="act-username"
-                          type="text"
-                          autoComplete="off"
-                          value={actUsername}
-                          onChange={(e) => setActUsername(e.target.value)}
-                          placeholder="Contoh: budi.santoso"
-                          maxLength={30}
-                          className="w-full h-11 pl-10 pr-4 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all font-mono"
-                        />
-                      </div>
+                      <input
+                        id="act-username"
+                        type="text"
+                        autoComplete="off"
+                        value={actUsername}
+                        onChange={(e) => setActUsername(e.target.value)}
+                        placeholder="Contoh: budi.santoso"
+                        maxLength={30}
+                        className="w-full h-11 px-3.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all font-mono"
+                      />
                       <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                         Buat username singkat agar Anda tidak perlu mengetik 16 digit NIK setiap login (kosongkan jika tetap ingin memakai NIK).
                       </p>
@@ -687,9 +633,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         Kata Sandi Baru
                       </label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                          <Lock className="w-4 h-4" />
-                        </div>
                         <input
                           id="act-new-password"
                           type={actShowPassword ? 'text' : 'password'}
@@ -697,7 +640,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                           value={actNewPassword}
                           onChange={(e) => setActNewPassword(e.target.value)}
                           placeholder="Minimal 6 karakter"
-                          className="w-full h-11 pl-10 pr-10 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
+                          className="w-full h-11 pl-3.5 pr-10 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
                           required
                           minLength={6}
                         />
@@ -720,22 +663,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       >
                         Konfirmasi Kata Sandi Baru
                       </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                          <KeyRound className="w-4 h-4" />
-                        </div>
-                        <input
-                          id="act-confirm-password"
-                          type={actShowPassword ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          value={actConfirmPassword}
-                          onChange={(e) => setActConfirmPassword(e.target.value)}
-                          placeholder="Ulangi kata sandi baru"
-                          className="w-full h-11 pl-10 pr-4 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
-                          required
-                          minLength={6}
-                        />
-                      </div>
+                      <input
+                        id="act-confirm-password"
+                        type={actShowPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={actConfirmPassword}
+                        onChange={(e) => setActConfirmPassword(e.target.value)}
+                        placeholder="Ulangi kata sandi baru"
+                        className="w-full h-11 px-3.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#1A3282] focus:ring-3 focus:ring-[#1A3282]/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
+                        required
+                        minLength={6}
+                      />
                     </div>
 
                     <div className="flex items-center gap-2.5 pt-1">
@@ -756,19 +694,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       <button
                         type="submit"
                         disabled={actIsSubmitting}
-                        className="flex-1 h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] disabled:opacity-60 active:scale-[0.995] text-white font-semibold text-sm shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
+                        className="flex-1 h-11 px-4 rounded-xl bg-[#1A3282] hover:bg-[#152868] disabled:opacity-60 active:scale-[0.995] text-white font-semibold text-sm shadow-xs flex items-center justify-center cursor-pointer transition-all"
                       >
-                        {actIsSubmitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Menyimpan...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Aktifkan &amp; Masuk</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </>
-                        )}
+                        <span>{actIsSubmitting ? 'Menyimpan...' : 'Aktifkan & Masuk'}</span>
                       </button>
                     </div>
                   </form>
@@ -777,8 +705,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             )}
 
             {/* Catatan Keamanan */}
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div className="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400">
               <span>Terhubung langsung ke SK &amp; Database Realtime DPW</span>
             </div>
           </div>

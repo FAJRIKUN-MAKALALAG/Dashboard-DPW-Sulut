@@ -11,22 +11,8 @@ import {
   isTerritoryManagerRole,
 } from '../../utils/permissionUtils';
 import {
-  Search,
-  Eye,
-  Edit,
-  ShieldAlert,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
-  CheckCircle2,
-  X,
-  CheckSquare,
-  FileDown,
-  Trash2,
-  FileText,
-  Award,
-  FileSpreadsheet,
-  Printer,
 } from 'lucide-react';
 
 interface MemberTableProps {
@@ -152,7 +138,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
       {selectedNiks.size > 0 && (
         <div className="sticky top-20 z-30 bg-slate-900/95 dark:bg-slate-900/95 border border-slate-700 p-3.5 rounded-xl shadow-xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 text-white">
           <div className="flex items-center gap-2.5 text-xs text-slate-300">
-            <CheckSquare className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
               <strong className="text-white text-sm font-mono" data-tabular="true">{selectedNiks.size}</strong> kader dipilih dari daftar
             </span>
@@ -179,7 +164,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                 }}
                 className="btn-white flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer"
               >
-                <Printer className="w-4 h-4 text-slate-700 dark:text-slate-300" />
                 <span>Cetak PDF ({selectedNiks.size})</span>
               </button>
             )}
@@ -187,14 +171,12 @@ export const MemberTable: React.FC<MemberTableProps> = ({
               onClick={handleExportSelectedCsv}
               className="btn-white flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer"
             >
-              <FileDown className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>Ekspor CSV (.csv)</span>
             </button>
             <button
               onClick={handleExportSelectedExcel}
               className="btn-white flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Ekspor Excel (.xlsx)</span>
             </button>
             <button
@@ -237,9 +219,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                 <tr>
                   <td colSpan={8} className="p-12 text-center text-slate-500">
                     <div className="max-w-md mx-auto space-y-2">
-                      <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                        <Search className="w-5 h-5 text-amber-500" />
-                      </div>
                       <p className="text-sm font-semibold text-slate-800 dark:text-slate-300">
                         Tidak ada data anggota yang cocok dengan kata kunci pencarian.
                       </p>
@@ -254,7 +233,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                           }}
                           className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-semibold hover:bg-amber-300 transition-colors cursor-pointer"
                         >
-                          <X className="w-3.5 h-3.5" />
                           <span>Hapus Kata Kunci</span>
                         </button>
                       )}
@@ -324,15 +302,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                                 </div>
                               )}
                             </div>
-
-                            {member.fotoKtpUrl && (
-                              <div
-                                className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border border-white dark:border-slate-900 flex items-center justify-center shadow-xs"
-                                title="KTP Elektronik Terunggah & Terverifikasi"
-                              >
-                                <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                              </div>
-                            )}
                           </div>
 
                           <div className="min-w-0">
@@ -393,11 +362,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                                         : 'bg-purple-100 text-purple-950 border-purple-300 dark:bg-purple-950/80 dark:text-purple-200 dark:border-purple-700'
                                     }`}
                                   >
-                                    {dewanInfo.category === 'PERTIMBANGAN' ? (
-                                      <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                                    ) : (
-                                      <Award className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                                    )}
                                     <span>{dewanInfo.councilName}</span>
                                     <span className="opacity-60">·</span>
                                     <span className="font-extrabold">{dewanInfo.shortLocationLabel}</span>
@@ -420,7 +384,7 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                                 <div>
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                      Anggota Biasa (Basis KTP)
+                                      Anggota Biasa
                                     </span>
                                     <span className="text-slate-800 dark:text-slate-200 font-medium">{member.jabatan || 'Kader'}</span>
                                   </div>
@@ -466,7 +430,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                             title="Lihat Detail Profil & Dokumen KTP"
                             className="btn-white flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs"
                           >
-                            <Eye className="w-3.5 h-3.5 text-blue-500" />
                             <span>Detail</span>
                           </button>
 
@@ -476,7 +439,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                             title="Ubah Status (Aktif / Non-Aktif)"
                             className="btn-white flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
                           >
-                            <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
                             <span>Ubah Status</span>
                           </button>
 
@@ -486,7 +448,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                             title="Edit Data Lengkap Kader"
                             className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 border border-blue-200 dark:border-blue-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
                           >
-                            <Edit className="w-3.5 h-3.5" />
                             <span>Edit</span>
                           </button>
 
@@ -496,7 +457,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                               title="Hapus Data Kader Permanen (Super Admin / Ketua DPW)"
                               className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200 dark:border-rose-800 transition-colors cursor-pointer shadow-2xs"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
                               <span>Hapus</span>
                             </button>
                           ) : canRequestDelete || isTerritoryManagerRole(session.role) ? (
@@ -510,7 +470,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                               }
                               className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/60 border border-amber-300 dark:border-amber-800/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
                             >
-                              <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                               <span>Ajukan Hapus</span>
                             </button>
                           ) : null}

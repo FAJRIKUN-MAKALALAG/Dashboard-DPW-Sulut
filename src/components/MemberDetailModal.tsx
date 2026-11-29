@@ -4,14 +4,7 @@ import nasdemLogo from '../assets/logo/logo_nasdem.png';
 import { compressImageFile, generateSimulatedKtp } from '../utils/imageUtils';
 import { canEditMember } from '../utils/permissionUtils';
 import { useDialog } from './ui/AppDialogProvider';
-import {
-  X,
-  CheckCircle2,
-  FileText,
-  IdCard,
-  Sparkles,
-  Clock,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   MemberHeroCard,
   MemberBiodataTab,
@@ -260,10 +253,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
             {/* Feedback Toast */}
             {feedbackMsg && (
               <div className="bg-emerald-500 text-white text-xs px-4 py-2 flex items-center justify-between font-medium animate-in fade-in">
-                <span className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  {feedbackMsg}
-                </span>
+                <span>{feedbackMsg}</span>
                 <button type="button" onClick={() => setFeedbackMsg(null)} className="cursor-pointer">
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -311,7 +301,6 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <FileText className="w-4 h-4" />
                 <span>Biodata &amp; Struktur</span>
               </button>
 
@@ -324,7 +313,6 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <IdCard className="w-4 h-4" />
                 <span>Foto KTP Asli ({member.fotoKtpUrl ? 'Tersedia' : 'Belum Ada'})</span>
                 {member.fotoKtpUrl && (
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -340,7 +328,6 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <Sparkles className="w-4 h-4" />
                 <span>Visual Kartu e-KTA</span>
               </button>
 
@@ -353,7 +340,6 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <Clock className="w-4 h-4" />
                 <span>Riwayat Mutasi &amp; Audit</span>
               </button>
             </div>

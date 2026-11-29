@@ -6,16 +6,7 @@ import { MemberStatsCards } from './members/MemberStatsCards';
 import { MemberTable } from './members/MemberTable';
 import { exportMembersToExcel, exportMembersToCsv } from '../utils/excelUtils';
 import { canAddMembers } from '../utils/permissionUtils';
-import {
-  ArrowLeft,
-  FileDown,
-  FileSpreadsheet,
-  UserPlus,
-  Eye,
-  EyeOff,
-  Printer,
-  Globe,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 interface MemberManagementProps {
   members: Member[];
@@ -139,27 +130,13 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {canAddMembers(session) && (
-            <>
-              <button
-                onClick={onOpenAddModal}
-                className="btn-white flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer"
-                title="Pendaftaran Keanggotaan (DPW Sulut)"
-              >
-                <UserPlus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Daftar Keanggotaan</span>
-              </button>
-
-              {onOpenDppEktaModal && (
-                <button
-                  onClick={() => onOpenDppEktaModal()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1A3282] hover:bg-[#21409A] text-white shadow-2xs cursor-pointer transition-colors"
-                  title="Pendaftaran e-KTA Pusat (Digital NasDem DPP)"
-                >
-                  <Globe className="w-3.5 h-3.5 text-[#FFDD00]" />
-                  <span>Pendaftaran e-KTA Pusat (DPP)</span>
-                </button>
-              )}
-            </>
+            <button
+              onClick={onOpenDppEktaModal ? () => onOpenDppEktaModal() : onOpenAddModal}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1A3282] hover:bg-[#21409A] text-white shadow-2xs cursor-pointer transition-colors"
+              title="Pendaftaran Anggota & Penerbitan e-KTA Resmi DPP"
+            >
+              <span>Pendaftaran Anggota</span>
+            </button>
           )}
 
           {onOpenPrintWithMembers && (
@@ -178,7 +155,6 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
               className="btn-white flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer"
               title="Cetak / Export PDF Daftar Kader sesuai filter yang aktif saat ini"
             >
-              <Printer className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
               <span>Cetak PDF ({filteredMembers.length})</span>
             </button>
           )}
@@ -193,11 +169,6 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
             }`}
             title={showExportOptions ? 'Sembunyikan tombol ekspor' : 'Tampilkan tombol ekspor CSV dan Excel'}
           >
-            {showExportOptions ? (
-              <EyeOff className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            ) : (
-              <Eye className="w-3.5 h-3.5 text-slate-500" />
-            )}
             <span>{showExportOptions ? 'Hide Ekspor' : 'CSV / Excel'}</span>
           </button>
 
@@ -213,7 +184,6 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                 className="btn-white flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
                 title="Ekspor daftar kader ke CSV"
               >
-                <FileDown className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>CSV ({filteredMembers.length})</span>
               </button>
 
@@ -227,7 +197,6 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                 className="btn-white flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer"
                 title="Ekspor daftar kader ke Excel"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Excel ({filteredMembers.length})</span>
               </button>
             </div>

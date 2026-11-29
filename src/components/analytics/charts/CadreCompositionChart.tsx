@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnalyticsData, AnalyticsScreenId } from '../types';
-import { PieChart, Maximize2, ExternalLink } from 'lucide-react';
+import { Maximize2, ExternalLink } from 'lucide-react';
 
 interface CadreCompositionChartProps {
   analyticsData: AnalyticsData;
@@ -31,12 +31,9 @@ export const CadreCompositionChart: React.FC<CadreCompositionChartProps> = ({
     <div className={`bg-zinc-950 border border-zinc-800 rounded-lg p-6 flex flex-col justify-between ${isSolo ? 'min-h-[calc(100vh-140px)]' : ''}`}>
       <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
         <div>
-          <div className="flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-amber-500" />
-            <h2 className="text-sm sm:text-base font-bold text-white tracking-wide uppercase">
-              Komposisi Struktural
-            </h2>
-          </div>
+          <h2 className="text-sm sm:text-base font-bold text-white tracking-wide uppercase">
+            Komposisi Struktural
+          </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
             Rasio Pengurus Ber-SK vs Anggota Basis KTP
           </p>

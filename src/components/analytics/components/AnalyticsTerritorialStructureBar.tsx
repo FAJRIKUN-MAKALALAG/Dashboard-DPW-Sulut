@@ -3,7 +3,7 @@ import { Member } from '../../../types';
 import { SULUT_REGIONS } from '../../../data/sulutRegions';
 import { isDpdMatch, isDpcMatch } from '../../../utils/structureReadinessUtils';
 import { AnalyticsData } from '../types';
-import { Building2, CheckCircle2, MapPin, X, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 interface AnalyticsTerritorialStructureBarProps {
   analyticsData: AnalyticsData;
@@ -40,23 +40,18 @@ export const AnalyticsTerritorialStructureBar: React.FC<AnalyticsTerritorialStru
     <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-5 mb-6 space-y-4">
       {/* Header Title with Subtitle for Ketua DPW */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded bg-zinc-900 border border-zinc-800">
-            <Building2 className="w-5 h-5 text-blue-400" />
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-wide uppercase">
+              Informasi Struktur Teritorial Resmi Sulawesi Utara
+            </h2>
+            <span className="px-2 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/80 text-[10px] font-mono font-bold uppercase">
+              Panduan Eksekutif Ketua DPW
+            </span>
           </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-sm sm:text-base font-bold text-white tracking-wide uppercase">
-                Informasi Struktur Teritorial Resmi Sulawesi Utara
-              </h2>
-              <span className="px-2 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/80 text-[10px] font-mono font-bold uppercase">
-                Panduan Eksekutif Ketua DPW
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Basis Data Administrasi Resmi Tingkat DPD (Kab/Kota), DPC (Kecamatan), dan DPRt (Desa/Kelurahan) se-Sulut
-            </p>
-          </div>
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Basis Data Administrasi Resmi Tingkat DPD (Kab/Kota), DPC (Kecamatan), dan DPRt (Desa/Kelurahan) se-Sulut
+          </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono text-zinc-300 bg-zinc-900 px-3 py-1.5 rounded border border-zinc-800 self-start sm:self-auto">
@@ -81,8 +76,8 @@ export const AnalyticsTerritorialStructureBar: React.FC<AnalyticsTerritorialStru
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-400 bg-blue-950/60 px-2 py-0.5 rounded border border-blue-900/60">
                 Tingkat Kab / Kota
               </span>
-              <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-400">
-                <CheckCircle2 className="w-3.5 h-3.5" /> 100% Terbentuk
+              <span className="text-[11px] font-mono font-bold text-emerald-400">
+                100% Terbentuk
               </span>
             </div>
 
@@ -233,8 +228,7 @@ export const AnalyticsTerritorialStructureBar: React.FC<AnalyticsTerritorialStru
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800/60">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" />
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
                   {territoryBreakdownTab === 'DPC'
                     ? 'Sebaran 171 DPC Kecamatan di 15 DPD Kabupaten / Kota'
                     : territoryBreakdownTab === 'DPRt'
@@ -295,10 +289,9 @@ export const AnalyticsTerritorialStructureBar: React.FC<AnalyticsTerritorialStru
               {/* Close Button */}
               <button
                 onClick={() => setTerritoryBreakdownTab(null)}
-                className="px-3 py-1 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-400 hover:text-white cursor-pointer"
                 title="Tutup rincian sebaran"
               >
-                <X className="w-3.5 h-3.5" />
                 <span>Tutup</span>
               </button>
             </div>

@@ -8,6 +8,30 @@ export interface AdminPanelRoleCategoryCounts {
   anggotaKhusus: number;
 }
 
+export interface AdminPanelOnlineUser {
+  id: string;
+  fullName: string;
+  username: string;
+  role: string;
+  roleCategory: keyof AdminPanelRoleCategoryCounts;
+  jabatan: string;
+  territory: string;
+  isProvince: boolean;
+  dpd: string;
+  dpc: string;
+  dprt: string;
+  subTerritory: string;
+  lastSeenAt: string;
+  secondsAgo: number;
+}
+
+export interface AdminPanelOnlineTerritoryGroup {
+  territory: string;
+  isProvince: boolean;
+  count: number;
+  users: AdminPanelOnlineUser[];
+}
+
 export interface AdminPanelSlotLevelStats {
   total: number;
   filled: number;
@@ -33,6 +57,8 @@ export interface AdminPanelTelemetry {
     inactiveAccounts: number;
     onlineByCategory: AdminPanelRoleCategoryCounts;
     accountsByCategory: AdminPanelRoleCategoryCounts;
+    onlineUsers?: AdminPanelOnlineUser[];
+    onlineByTerritory?: AdminPanelOnlineTerritoryGroup[];
   };
   members: {
     total: number;

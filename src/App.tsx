@@ -25,7 +25,6 @@ import { AppSidebar, MainNavTab } from './components/layout/AppSidebar';
 import { TerritorialStructurePage } from './components/TerritorialStructurePage';
 import { PengurusPortalPage } from './components/PengurusPortalPage';
 import { SulutAnalyticsPage } from './components/analytics/SulutAnalyticsPage';
-import { PendaftaranKeanggotaanPage } from './components/PendaftaranKeanggotaanPage';
 import { PendaftaranEktaDppPage } from './components/PendaftaranEktaDppPage';
 import { InventoryPage } from './components/inventory';
 import { FinancePage } from './components/finance';
@@ -59,13 +58,10 @@ import {
   supportChatService,
 } from './components/chat';
 import {
-  Printer,
-  CheckCircle2,
   Sun,
   Moon,
   Menu,
   ArrowLeft,
-  Download,
 } from 'lucide-react';
 
 export default function App() {
@@ -475,7 +471,7 @@ export default function App() {
       setActiveTab(getDefaultActiveTab(session));
       return;
     }
-    if ((activeTab === 'rekrutmen' || activeTab === 'ekta_dpp') && session?.role === 'ANGGOTA') {
+    if (activeTab === 'ekta_dpp' && session?.role === 'ANGGOTA') {
       setActiveTab('portal');
       return;
     }
@@ -529,7 +525,7 @@ export default function App() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-slate-900 border border-amber-500/80 text-slate-900 dark:text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -625,8 +621,7 @@ export default function App() {
                 {activeTab === 'dashboard' && 'Dashboard Eksekutif'}
                 {activeTab === 'analytics' && 'Pusat Analisis & Visualisasi Data (Command Center)'}
                 {activeTab === 'portal' && 'Profil Saya'}
-                {activeTab === 'rekrutmen' && 'Pendaftaran Anggota Baru (Kader DPW Sulut)'}
-                {activeTab === 'ekta_dpp' && 'Pusat Pendaftaran & Penerbitan e-KTA Pusat (DPP)'}
+                {activeTab === 'ekta_dpp' && 'Pendaftaran Anggota (e-KTA Resmi DPP)'}
                 {activeTab === 'dpw' && 'Susunan Pengurus DPW Sulut'}
                 {activeTab === 'dpd' && 'Susunan Pengurus DPD Kab/Kota'}
                 {activeTab === 'dpc' && 'Susunan Pengurus DPC Kecamatan'}
@@ -668,12 +663,12 @@ export default function App() {
               session?.role !== 'WAKIL_BENDAHARA' && (
               <button
                 onClick={() => modals.setIsTemplateHubOpen(true)}
-                className="btn-white flex items-center gap-1.5 p-2 md:px-3 md:py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="btn-white px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
                 title="Pusat Unduh Template Excel Resmi Partai NasDem (DPW, DPD, DPC, DPRt)"
                 aria-label="Unduh Template Excel"
               >
-                <Download className="w-4 h-4 md:w-3.5 md:h-3.5 text-slate-500 dark:text-slate-400" />
-                <span className="hidden md:inline whitespace-nowrap">Template Excel</span>
+                <span className="md:hidden">Template</span>
+                <span className="hidden md:inline">Template Excel</span>
               </button>
             )}
 
@@ -682,12 +677,12 @@ export default function App() {
               session?.role !== 'WAKIL_BENDAHARA' && (
               <button
                 onClick={modals.openPrintReport}
-                className="btn-white flex items-center gap-1.5 p-2 md:px-3 md:py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="btn-white px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
                 title="Cetak Laporan PDF Ringkasan Atasan"
                 aria-label="Laporan PDF"
               >
-                <Printer className="w-4 h-4 md:w-3.5 md:h-3.5 text-slate-500 dark:text-slate-400" />
-                <span className="hidden md:inline whitespace-nowrap">Laporan PDF</span>
+                <span className="md:hidden">PDF</span>
+                <span className="hidden md:inline">Laporan PDF</span>
               </button>
             )}
           </div>
@@ -745,7 +740,7 @@ export default function App() {
               onOpenCardModal={modals.openCardModal}
               onMemberEktaUpdated={handleMemberEktaUpdated}
               onNavigateToEktaDpp={() => handleNavigateToDppEkta()}
-              onNavigateToPendaftaran={() => setActiveTab('rekrutmen')}
+              onNavigateToPendaftaran={() => setActiveTab('ekta_dpp')}
               onSessionUpdated={(nextSession) => {
                 setSession(nextSession);
                 saveSession(nextSession);
@@ -753,19 +748,7 @@ export default function App() {
             />
           )}
 
-          {/* Tab 1.6: Halaman Penuh Pendaftaran Keanggotaan Baru (DPW Sulut) */}
-          {activeTab === 'rekrutmen' && session?.role !== 'ANGGOTA' && (
-            <PendaftaranKeanggotaanPage
-              members={accessibleMembers}
-              session={session}
-              onAddMember={crud.handleAddMember}
-              onBackToDashboard={() => setActiveTab('dashboard')}
-              onNavigateToEktaDpp={() => handleNavigateToDppEkta()}
-              onNavigateToMembers={() => setActiveTab('members')}
-            />
-          )}
-
-          {/* Tab 1.7: Halaman Penuh Pendaftaran & Penerbitan e-KTA Pusat (DPP) */}
+          {/* Tab 1.7: Halaman Penuh Pendaftaran Anggota & Penerbitan e-KTA Resmi DPP */}
           {activeTab === 'ekta_dpp' && session?.role !== 'ANGGOTA' && (
             <PendaftaranEktaDppPage
               members={accessibleMembers}
@@ -773,7 +756,6 @@ export default function App() {
               initialMember={dppInitialMember}
               onMemberEktaUpdated={handleMemberEktaUpdated}
               onBackToDashboard={() => setActiveTab('dashboard')}
-              onNavigateToPendaftaran={() => setActiveTab('rekrutmen')}
               onNavigateToMembers={() => setActiveTab('members')}
             />
           )}
@@ -880,7 +862,7 @@ export default function App() {
               initialDpdFilter={navDpdFilter}
               initialStatusFilter={navStatusFilter}
               initialMembershipFilter={navMembershipFilter}
-              onOpenAddModal={() => setActiveTab('rekrutmen')}
+              onOpenAddModal={() => setActiveTab('ekta_dpp')}
               onOpenDppEktaModal={(m) => handleNavigateToDppEkta(m)}
               onOpenStatusModal={modals.openStatusModal}
               onOpenCardModal={modals.openCardModal}

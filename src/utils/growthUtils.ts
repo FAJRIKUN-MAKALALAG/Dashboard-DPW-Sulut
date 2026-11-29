@@ -1,8 +1,54 @@
 import { Member } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
-import { isDpdMatch } from './structureReadinessUtils';
+import { isDpdMatch, isDpcMatch } from './structureReadinessUtils';
 
 export type GrowthPeriod = 'today' | '7days' | '30days' | 'month' | 'all';
+
+const NON_DPC_PLACEHOLDERS = new Set([
+  '',
+  '-',
+  'all',
+  'umum',
+  'umum (dpd)',
+  'pusat/umum',
+  'tingkat dpd',
+  'dpd',
+]);
+
+export function isNonDpcPlaceholder(raw?: string): boolean {
+  return NON_DPC_PLACEHOLDERS.has((raw || '').trim().toLowerCase());
+}
+
+/** Memetakan nilai `m.dpc` milik anggota ke nama kecamatan resmi, atau `'Umum (DPD)'` jika belum/bukan kecamatan. */
+export function resolveCanonicalDpcName(memberDpd?: string, memberDpc?: string): {
+  dpdName: string;
+  dpcName: string;
+  isOfficial: boolean;
+} {
+  const region = SULUT_REGIONS.find((r) => isDpdMatch(memberDpd, r.name));
+  const dpdName = region ? region.name : memberDpd || 'Umum';
+
+  if (isNonDpcPlaceholder(memberDpc)) {
+    return { dpdName, dpcName: 'Umum (DPD)', isOfficial: false };
+  }
+
+  if (region) {
+    const matchedSub = region.subdistricts.find((s) => isDpcMatch(memberDpc, s.name));
+    if (matchedSub) {
+      return { dpdName, dpcName: matchedSub.name, isOfficial: true };
+    }
+    return { dpdName, dpcName: 'Umum (DPD)', isOfficial: false };
+  }
+
+  return { dpdName, dpcName: (memberDpc || '').trim() || 'Umum (DPD)', isOfficial: true };
+}
+
+export function isMemberInDpcSelection(member: Member, selectedDpc: string): boolean {
+  if (selectedDpc === 'Umum (DPD)') {
+    return !resolveCanonicalDpcName(member.dpd, member.dpc).isOfficial;
+  }
+  return isDpcMatch(member.dpc, selectedDpc);
+}
 
 export interface DailyGrowthPoint {
   date: string; // YYYY-MM-DD
@@ -34,6 +80,7 @@ export interface DpcGrowthNode {
   count: number;
   recruiters: { nama: string; jabatan: string; count: number }[];
   dprts: DprtGrowthNode[];
+  isOfficial?: boolean;
 }
 
 export interface DpdGrowthNode {
@@ -42,6 +89,10 @@ export interface DpdGrowthNode {
   percentage: number;
   recruiters: { nama: string; jabatan: string; count: number }[];
   dpcs: DpcGrowthNode[];
+  totalOfficialDpcs: number;
+  activeDpcsCount: number;
+  officialDpcs: DpcGrowthNode[];
+  nonDpcCount: number;
 }
 
 export interface GrowthAnalytics {
@@ -276,14 +327,20 @@ export function computeGrowthAnalytics(
   // Build hierarchical territorial tree: DPD -> DPC -> DPRt -> Members
   // AND track recruiters at each territorial level
   const dpdMap = new Map<string, Map<string, Map<string, Member[]>>>();
+  const dpdRegionMap = new Map<string, (typeof SULUT_REGIONS)[number] | undefined>();
 
   targetMembers.forEach((m) => {
-    const dpdName = m.dpd || 'Umum';
-    const dpcName = m.dpc || 'Umum';
+    const resolved = resolveCanonicalDpcName(m.dpd, m.dpc);
+    const dpdName = resolved.dpdName;
+    const dpcName = resolved.dpcName;
     const dprtName = m.dprt || 'Umum';
 
     if (!dpdMap.has(dpdName)) {
       dpdMap.set(dpdName, new Map());
+      dpdRegionMap.set(
+        dpdName,
+        SULUT_REGIONS.find((r) => isDpdMatch(dpdName, r.name))
+      );
     }
     const dpcMap = dpdMap.get(dpdName)!;
 
@@ -304,59 +361,87 @@ export function computeGrowthAnalytics(
     .map(([dpdName, dpcMap]) => {
       let dpdCount = 0;
       const dpdRecruitersMap = new Map<string, { jabatan: string; count: number }>();
+      const builtDpcMap = new Map<string, DpcGrowthNode>();
 
-      const dpcs: DpcGrowthNode[] = Array.from(dpcMap.entries())
-        .map(([dpcName, dprtMap]) => {
-          let dpcCount = 0;
-          const dpcRecruitersMap = new Map<string, { jabatan: string; count: number }>();
+      Array.from(dpcMap.entries()).forEach(([dpcName, dprtMap]) => {
+        let dpcCount = 0;
+        const dpcRecruitersMap = new Map<string, { jabatan: string; count: number }>();
 
-          const dprts: DprtGrowthNode[] = Array.from(dprtMap.entries())
-            .map(([dprtName, memberList]) => {
-              dpcCount += memberList.length;
+        const dprts: DprtGrowthNode[] = Array.from(dprtMap.entries())
+          .map(([dprtName, memberList]) => {
+            dpcCount += memberList.length;
 
-              const dprtRecruitersMap = new Map<string, { jabatan: string; count: number }>();
-              memberList.forEach((m) => {
-                const recName = m.kaderPerekrutNama || 'Kader Pengurus Wilayah';
-                const recJabatan = m.kaderPerekrutJabatan || 'Pengurus NasDem';
+            const dprtRecruitersMap = new Map<string, { jabatan: string; count: number }>();
+            memberList.forEach((m) => {
+              const recName = m.kaderPerekrutNama || 'Kader Pengurus Wilayah';
+              const recJabatan = m.kaderPerekrutJabatan || 'Pengurus NasDem';
 
-                // Accumulate to DPRt
-                const currDprt = dprtRecruitersMap.get(recName) || { jabatan: recJabatan, count: 0 };
-                currDprt.count++;
-                dprtRecruitersMap.set(recName, currDprt);
+              // Accumulate to DPRt
+              const currDprt = dprtRecruitersMap.get(recName) || { jabatan: recJabatan, count: 0 };
+              currDprt.count++;
+              dprtRecruitersMap.set(recName, currDprt);
 
-                // Accumulate to DPC
-                const currDpc = dpcRecruitersMap.get(recName) || { jabatan: recJabatan, count: 0 };
-                currDpc.count++;
-                dpcRecruitersMap.set(recName, currDpc);
+              // Accumulate to DPC
+              const currDpc = dpcRecruitersMap.get(recName) || { jabatan: recJabatan, count: 0 };
+              currDpc.count++;
+              dpcRecruitersMap.set(recName, currDpc);
 
-                // Accumulate to DPD
-                const currDpd = dpdRecruitersMap.get(recName) || { jabatan: recJabatan, count: 0 };
-                currDpd.count++;
-                dpdRecruitersMap.set(recName, currDpd);
-              });
+              // Accumulate to DPD
+              const currDpd = dpdRecruitersMap.get(recName) || { jabatan: recJabatan, count: 0 };
+              currDpd.count++;
+              dpdRecruitersMap.set(recName, currDpd);
+            });
 
-              return {
-                name: dprtName,
-                count: memberList.length,
-                recruiters: Array.from(dprtRecruitersMap.entries())
-                  .map(([nama, r]) => ({ nama, jabatan: r.jabatan, count: r.count }))
-                  .sort((a, b) => b.count - a.count),
-                members: memberList,
-              };
-            })
-            .sort((a, b) => b.count - a.count);
+            return {
+              name: dprtName,
+              count: memberList.length,
+              recruiters: Array.from(dprtRecruitersMap.entries())
+                .map(([nama, r]) => ({ nama, jabatan: r.jabatan, count: r.count }))
+                .sort((a, b) => b.count - a.count),
+              members: memberList,
+            };
+          })
+          .sort((a, b) => b.count - a.count);
 
-          dpdCount += dpcCount;
-          return {
-            name: dpcName,
-            count: dpcCount,
-            recruiters: Array.from(dpcRecruitersMap.entries())
-              .map(([nama, r]) => ({ nama, jabatan: r.jabatan, count: r.count }))
-              .sort((a, b) => b.count - a.count),
-            dprts,
-          };
-        })
-        .sort((a, b) => b.count - a.count);
+        dpdCount += dpcCount;
+        builtDpcMap.set(dpcName, {
+          name: dpcName,
+          count: dpcCount,
+          recruiters: Array.from(dpcRecruitersMap.entries())
+            .map(([nama, r]) => ({ nama, jabatan: r.jabatan, count: r.count }))
+            .sort((a, b) => b.count - a.count),
+          dprts,
+          isOfficial: dpcName !== 'Umum (DPD)',
+        });
+      });
+
+      const region = dpdRegionMap.get(dpdName);
+      const nonDpcNode = builtDpcMap.get('Umum (DPD)');
+      const nonDpcCount = nonDpcNode ? nonDpcNode.count : 0;
+
+      const officialDpcs: DpcGrowthNode[] = region
+        ? region.subdistricts
+            .map(
+              (sub) =>
+                builtDpcMap.get(sub.name) ?? {
+                  name: sub.name,
+                  count: 0,
+                  recruiters: [],
+                  dprts: [],
+                  isOfficial: true,
+                }
+            )
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+        : Array.from(builtDpcMap.values())
+            .filter((d) => d.name !== 'Umum (DPD)')
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+      const totalOfficialDpcs = region ? region.subdistricts.length : officialDpcs.length;
+      const activeDpcsCount = officialDpcs.filter((d) => d.count > 0).length;
+      const dpcs = [
+        ...officialDpcs.filter((d) => d.count > 0),
+        ...(nonDpcNode ? [nonDpcNode] : []),
+      ];
 
       return {
         name: dpdName,
@@ -366,6 +451,10 @@ export function computeGrowthAnalytics(
           .map(([nama, r]) => ({ nama, jabatan: r.jabatan, count: r.count }))
           .sort((a, b) => b.count - a.count),
         dpcs,
+        totalOfficialDpcs,
+        activeDpcsCount,
+        officialDpcs,
+        nonDpcCount,
       };
     })
     .sort((a, b) => b.count - a.count);

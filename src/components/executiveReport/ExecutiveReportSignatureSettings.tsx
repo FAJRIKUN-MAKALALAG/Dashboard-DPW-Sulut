@@ -1,5 +1,4 @@
 import React from 'react';
-import { RotateCcw } from 'lucide-react';
 import { Member } from '../../types';
 import { isRealEkta, isRealNik } from './executiveReportUtils';
 
@@ -103,9 +102,8 @@ export const ExecutiveReportSignatureSettings: React.FC<ExecutiveReportSignature
           <button
             type="button"
             onClick={() => onAutoDetectSignatories(true)}
-            className="text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
+            className="text-slate-600 hover:text-slate-900 cursor-pointer"
           >
-            <RotateCcw className="w-3 h-3" />
             <span>Deteksi Otomatis Wilayah</span>
           </button>
         </div>

@@ -1,17 +1,7 @@
 import React from 'react';
 import { DPW_FLOORS, InventoryItem } from './types';
 import { InventoryProductGraphic } from './InventoryProductGraphic';
-import {
-  X,
-  MapPin,
-  Building2,
-  User,
-  Pencil,
-  Trash2,
-  Tag,
-  FileText,
-  Clock,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface InventoryDetailModalProps {
   item: InventoryItem | null;
@@ -91,8 +81,7 @@ export const InventoryDetailModal: React.FC<InventoryDetailModalProps> = ({
             {/* Right: Core Product Specifications */}
             <div className="w-[100%] sm:w-[55%] flex flex-col justify-between space-y-[0.75rem]">
               <div className="w-[100%]">
-                <div className="inline-flex items-center gap-[0.35rem] text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <Tag className="w-[0.75rem] h-[0.75rem]" />
+                <div className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <span>{item.kategori}</span>
                 </div>
                 <h2 className="text-[1.0625rem] sm:text-[1.125rem] font-bold text-slate-900 dark:text-white mt-[0.2rem] leading-snug">
@@ -107,21 +96,18 @@ export const InventoryDetailModal: React.FC<InventoryDetailModalProps> = ({
                 {/* Location Box */}
                 <div className="w-[100%] mt-[0.75rem] p-[3.5%] rounded-[12px] bg-slate-50/80 dark:bg-slate-800/50 border-[1px] border-slate-200/80 dark:border-slate-800 space-y-[0.4rem]">
                   <div className="flex items-center gap-[0.45rem] text-[0.75rem]">
-                    <Building2 className="w-[0.875rem] h-[0.875rem] text-slate-400 shrink-0" />
                     <span className="text-slate-500 dark:text-slate-400">Lantai Gedung:</span>
                     <span className="font-bold text-slate-900 dark:text-white">
                       Lantai {item.lantai} ({floorMeta?.shortTitle || 'Gedung DPW'})
                     </span>
                   </div>
                   <div className="flex items-center gap-[0.45rem] text-[0.75rem]">
-                    <MapPin className="w-[0.875rem] h-[0.875rem] text-slate-400 shrink-0" />
                     <span className="text-slate-500 dark:text-slate-400">Ruangan:</span>
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       {item.ruangan}
                     </span>
                   </div>
                   <div className="flex items-center gap-[0.45rem] text-[0.75rem]">
-                    <User className="w-[0.875rem] h-[0.875rem] text-slate-400 shrink-0" />
                     <span className="text-slate-500 dark:text-slate-400">Penanggung Jawab:</span>
                     <span className="font-medium text-slate-700 dark:text-slate-300">
                       {item.penanggungJawab || 'Sekretariat DPW Sulut'}
@@ -174,16 +160,14 @@ export const InventoryDetailModal: React.FC<InventoryDetailModalProps> = ({
 
           {/* Keterangan / Catatan */}
           <div className="w-[100%] p-[3.5%] rounded-[12px] bg-slate-50/70 dark:bg-slate-800/40 border-[1px] border-slate-200/80 dark:border-slate-800">
-            <div className="flex items-center gap-[0.4rem] text-[0.75rem] font-semibold text-slate-700 dark:text-slate-300 mb-[0.25rem]">
-              <FileText className="w-[0.875rem] h-[0.875rem] text-slate-400" />
+            <div className="text-[0.75rem] font-semibold text-slate-700 dark:text-slate-300 mb-[0.25rem]">
               <span>Catatan &amp; Keterangan Fisik</span>
             </div>
             <p className="text-[0.75rem] text-slate-600 dark:text-slate-400 leading-relaxed">
               {item.keterangan || 'Tidak ada catatan tambahan untuk barang inventaris ini.'}
             </p>
             {(item.diubahOleh || item.updatedAt) && (
-              <div className="mt-[0.6rem] pt-[0.5rem] border-t-[1px] border-slate-200/60 dark:border-slate-700/60 flex items-center gap-[0.35rem] text-[0.6875rem] text-slate-400">
-                <Clock className="w-[0.75rem] h-[0.75rem]" />
+              <div className="mt-[0.6rem] pt-[0.5rem] border-t-[1px] border-slate-200/60 dark:border-slate-700/60 text-[0.6875rem] text-slate-400">
                 <span>
                   Terakhir diperbarui oleh <strong>{item.diubahOleh || 'Admin DPW'}</strong>
                 </span>
@@ -198,9 +182,8 @@ export const InventoryDetailModal: React.FC<InventoryDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onDelete(item)}
-              className="inline-flex items-center gap-[0.35rem] text-[0.75rem] font-semibold px-[0.95em] py-[0.55em] rounded-[12px] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-[1px] border-transparent hover:border-rose-200 dark:hover:border-rose-900/50 cursor-pointer transition-colors"
+              className="inline-flex items-center text-[0.75rem] font-semibold px-[0.95em] py-[0.55em] rounded-[12px] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-[1px] border-transparent hover:border-rose-200 dark:hover:border-rose-900/50 cursor-pointer transition-colors"
             >
-              <Trash2 className="w-[0.875rem] h-[0.875rem]" />
               <span>Hapus</span>
             </button>
           ) : (
@@ -222,9 +205,8 @@ export const InventoryDetailModal: React.FC<InventoryDetailModalProps> = ({
                   onClose();
                   onEdit(item);
                 }}
-                className="inline-flex items-center gap-[0.35rem] text-[0.75rem] font-semibold px-[1.1em] py-[0.55em] rounded-[12px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white cursor-pointer shadow-2xs transition-colors"
+                className="inline-flex items-center text-[0.75rem] font-semibold px-[1.1em] py-[0.55em] rounded-[12px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white cursor-pointer shadow-2xs transition-colors"
               >
-                <Pencil className="w-[0.875rem] h-[0.875rem]" />
                 <span>Edit Barang &amp; Stok</span>
               </button>
             )}

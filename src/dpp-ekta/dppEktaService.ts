@@ -57,6 +57,10 @@ export interface DppCreateKtaPayload {
   fotoKtpUrl?: string;
   fotoProfilUrl?: string;
   saveToLocalMembers?: boolean;
+  kaderPerekrutKodeReferral?: string;
+  kaderPerekrutNik?: string;
+  kaderPerekrutNama?: string;
+  kaderPerekrutJabatan?: string;
 }
 
 export interface DppCreateKtaResult {
@@ -144,7 +148,16 @@ export const dppEktaService = {
   async syncExistingKta(
     nik: string,
     nomorEkta?: string,
-    extra?: { namaLengkap?: string; dpd?: string; dpc?: string; dprt?: string }
+    extra?: {
+      namaLengkap?: string;
+      dpd?: string;
+      dpc?: string;
+      dprt?: string;
+      kaderPerekrutKodeReferral?: string;
+      kaderPerekrutNik?: string;
+      kaderPerekrutNama?: string;
+      kaderPerekrutJabatan?: string;
+    }
   ): Promise<{
     result: DppCreateKtaResult;
     mappedMember?: Member;

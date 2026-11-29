@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Camera,
-  Upload,
-  Trash2,
-  IdCard,
-  CheckCircle2,
-  AlertTriangle,
-  MapPin,
-} from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Member } from '../../types';
 import { STATUS_BADGE_CONFIG } from '../../data/sulutRegions';
 
@@ -32,20 +24,15 @@ export const MemberBiodataTab: React.FC<MemberBiodataTabProps> = ({
     <div className="space-y-6">
       {/* Photo Management Row */}
       <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Camera className="w-6 h-6" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-              Manajemen Foto Profil Kader
-            </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {member.fotoProfilUrl
-                ? 'Foto profil tersimpan dan digunakan di kartu e-KTA digital.'
-                : 'Belum ada foto profil. Anda dapat mengunggah foto kader berjas atau berbusana resmi Partai NasDem.'}
-            </p>
-          </div>
+        <div>
+          <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+            Manajemen Foto Profil Kader
+          </h4>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            {member.fotoProfilUrl
+              ? 'Foto profil tersimpan dan digunakan di kartu e-KTA digital.'
+              : 'Belum ada foto profil. Anda dapat mengunggah foto kader berjas atau berbusana resmi Partai NasDem.'}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -55,7 +42,6 @@ export const MemberBiodataTab: React.FC<MemberBiodataTabProps> = ({
             disabled={isUploadingPhoto || !canEdit}
             className="btn-white flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-40"
           >
-            <Upload className="w-3.5 h-3.5 text-amber-500" />
             <span>{member.fotoProfilUrl ? 'Ganti Foto' : 'Unggah Foto'}</span>
           </button>
           {member.fotoProfilUrl && canEdit && (
@@ -75,9 +61,8 @@ export const MemberBiodataTab: React.FC<MemberBiodataTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Left Column: Data Kependudukan */}
         <div className="space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
-            <IdCard className="w-4 h-4" />
-            <span>Data Identitas & Kependudukan</span>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+            Data Identitas & Kependudukan
           </h4>
 
           <div className="space-y-3 text-xs">
@@ -131,14 +116,14 @@ export const MemberBiodataTab: React.FC<MemberBiodataTabProps> = ({
 
             <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
               <span className="text-slate-500 dark:text-slate-400">Verifikasi Berkas KTP</span>
-              <span className="flex items-center gap-1 font-semibold">
+              <span className="font-semibold">
                 {member.fotoKtpUrl ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Terverifikasi KTP
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    Terverifikasi KTP
                   </span>
                 ) : (
-                  <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5" /> Menunggu Unggah KTP
+                  <span className="text-amber-600 dark:text-amber-400">
+                    Menunggu Unggah KTP
                   </span>
                 )}
               </span>
@@ -148,9 +133,8 @@ export const MemberBiodataTab: React.FC<MemberBiodataTabProps> = ({
 
         {/* Right Column: Struktur & Penugasan Partai */}
         <div className="space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
-            <MapPin className="w-4 h-4" />
-            <span>Struktur Partai & Wilayah Kerja</span>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+            Struktur Partai & Wilayah Kerja
           </h4>
 
           <div className="space-y-3 text-xs">
