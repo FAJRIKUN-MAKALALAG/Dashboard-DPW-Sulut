@@ -1,7 +1,7 @@
 import React from 'react';
 import { AppUser } from '../../types';
 import { MASTER_SUPER_ADMIN } from '../../services/userService';
-import { MapPin, Edit3, Trash2, RefreshCw } from 'lucide-react';
+import { Edit3, Trash2 } from 'lucide-react';
 import { getRoleDisplayLabel } from '../../utils/permissionUtils';
 
 interface UserDesktopTableProps {
@@ -55,7 +55,6 @@ export const UserDesktopTable: React.FC<UserDesktopTableProps> = ({
           {isLoading ? (
             <tr>
               <td colSpan={6} className="py-12 text-center text-slate-400">
-                <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#1A3282] dark:text-blue-400" />
                 <span>Memuat daftar akun dari server...</span>
               </td>
             </tr>
@@ -129,8 +128,7 @@ export const UserDesktopTable: React.FC<UserDesktopTableProps> = ({
 
                   {/* Scope Territory */}
                   <td className="py-3 px-4">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <div className="text-xs text-slate-700 dark:text-slate-300">
                       <div className="min-w-0">
                         {user.role === 'ADMIN_INVENTORY' ? (
                           <span className="font-bold text-emerald-600 dark:text-emerald-400">

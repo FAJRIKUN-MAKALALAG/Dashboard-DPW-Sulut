@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Table, Users, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, ChevronDown, ChevronUp } from 'lucide-react';
 import { Member, SulutRegion, UserSession } from '../../../types';
 import { DpdComplianceInfo } from '../../../utils/structureReadinessUtils';
 
@@ -245,14 +245,11 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
                   }
                   onClose();
                 }}
-                className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-[#1A3282] hover:bg-[#21409A] dark:bg-[#21409A] dark:hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-[#1A3282] hover:bg-[#21409A] dark:bg-[#21409A] dark:hover:bg-blue-700 text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
               >
-                <Table className="w-3.5 h-3.5" />
-                <span>
-                  {isDpcScoped
-                    ? `Buka Matriks DPRt Kec. ${session?.dpcAccess} & Import`
-                    : 'Buka Tabel Matriks & Input Data'}
-                </span>
+                {isDpcScoped
+                  ? `Buka Matriks DPRt Kec. ${session?.dpcAccess} & Import`
+                  : 'Buka Tabel Matriks & Input Data'}
               </button>
             )}
 
@@ -263,10 +260,9 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
                   onOpenStructureModal(regionInfo.name, isDpcScoped ? 'DPC' : 'ALL');
                   onClose();
                 }}
-                className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
               >
-                <Users className="w-3.5 h-3.5 text-slate-500" />
-                <span>Daftar {pengurusInRegionCount} Pengurus Ber-SK</span>
+                Daftar {pengurusInRegionCount} Pengurus Ber-SK
               </button>
             )}
           </div>

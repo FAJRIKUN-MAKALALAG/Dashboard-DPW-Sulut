@@ -12,7 +12,7 @@ import {
   resolveInventoryPhotoUrl,
 } from './inventoryService';
 import { InventoryCameraModal } from './InventoryCameraModal';
-import { X, Upload, Camera, Trash2, Check, Minus, Plus } from 'lucide-react';
+import { X, Trash2, Minus, Plus } from 'lucide-react';
 
 interface InventoryFormModalProps {
   isOpen: boolean;
@@ -537,17 +537,15 @@ export const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsCameraOpen(true)}
-                        className="w-[49%] text-[0.725rem] font-semibold px-[0.8em] py-[0.55em] rounded-[10px] border-[1px] border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center gap-[0.35rem] cursor-pointer"
+                        className="w-[49%] text-[0.725rem] font-semibold px-[0.8em] py-[0.55em] rounded-[10px] border-[1px] border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center cursor-pointer"
                       >
-                        <Camera className="w-[0.85rem] h-[0.85rem] text-[#1A3282] dark:text-blue-400" />
                         <span>Foto Ulang</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-[49%] text-[0.725rem] font-semibold px-[0.8em] py-[0.55em] rounded-[10px] border-[1px] border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center gap-[0.35rem] cursor-pointer"
+                        className="w-[49%] text-[0.725rem] font-semibold px-[0.8em] py-[0.55em] rounded-[10px] border-[1px] border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center cursor-pointer"
                       >
-                        <Upload className="w-[0.85rem] h-[0.85rem] text-slate-500" />
                         <span>Ganti File</span>
                       </button>
                     </div>
@@ -561,17 +559,15 @@ export const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsCameraOpen(true)}
-                        className="w-[48.5%] text-[0.75rem] font-semibold px-[0.85em] py-[0.7em] rounded-[10px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white flex flex-col items-center justify-center gap-[0.25rem] cursor-pointer shadow-2xs transition-colors"
+                        className="w-[48.5%] text-[0.75rem] font-semibold px-[0.85em] py-[0.7em] rounded-[10px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
                       >
-                        <Camera className="w-[1rem] h-[1rem]" />
                         <span>Buka Kamera</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-[48.5%] text-[0.75rem] font-semibold px-[0.85em] py-[0.7em] rounded-[10px] border-[1px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex flex-col items-center justify-center gap-[0.25rem] cursor-pointer transition-colors"
+                        className="w-[48.5%] text-[0.75rem] font-semibold px-[0.85em] py-[0.7em] rounded-[10px] border-[1px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer transition-colors"
                       >
-                        <Upload className="w-[1rem] h-[1rem] text-slate-500" />
                         <span>Upload File</span>
                       </button>
                     </div>
@@ -605,9 +601,8 @@ export const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-[0.35rem] text-[0.75rem] font-semibold px-[1.2em] py-[0.6em] rounded-[12px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white cursor-pointer shadow-2xs transition-colors disabled:opacity-50"
+                className="inline-flex items-center text-[0.75rem] font-semibold px-[1.2em] py-[0.6em] rounded-[12px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white cursor-pointer shadow-2xs transition-colors disabled:opacity-50"
               >
-                <Check className="w-[0.875rem] h-[0.875rem]" />
                 <span>
                   {isSubmitting
                     ? 'Menyimpan...'

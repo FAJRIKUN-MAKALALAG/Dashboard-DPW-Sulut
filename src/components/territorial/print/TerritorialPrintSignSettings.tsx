@@ -1,5 +1,4 @@
 import React from 'react';
-import { RotateCcw } from 'lucide-react';
 import { GridRowItem } from '../../matrix';
 import { isRealNik, isRealEkta } from './printModalUtils';
 
@@ -77,7 +76,6 @@ export const TerritorialPrintSignSettings: React.FC<TerritorialPrintSignSettings
             onClick={onResetSettings}
             className="text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
           >
-            <RotateCcw className="w-3 h-3" />
             <span>Reset Otomatis</span>
           </button>
         </div>

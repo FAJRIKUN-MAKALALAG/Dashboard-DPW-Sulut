@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Maximize2 } from 'lucide-react';
 import { SULUT_15_KABKOTA } from '../analytics/types';
+import { SULUT_REGIONS } from '../../data/sulutRegions';
 import { isDpdMatch } from '../../utils/structureReadinessUtils';
 import { DpdGrowthNode } from '../../utils/growthUtils';
 
@@ -13,6 +13,7 @@ export interface Bar15GrowthItem {
   percentage: number;
   recruiters: { nama: string; jabatan: string; count: number }[];
   dpcsCount: number;
+  totalOfficialDpcs: number;
 }
 
 interface Growth15KabKotaChartProps {
@@ -40,6 +41,9 @@ export const Growth15KabKotaChart: React.FC<Growth15KabKotaChartProps> = ({
           isDpdMatch(node.name, item.name) ||
           isDpdMatch(node.name, item.label)
       );
+      const officialRegion = SULUT_REGIONS.find(
+        (r) => isDpdMatch(r.name, item.name) || isDpdMatch(r.name, item.label)
+      );
       const addedCount = matchedNode ? matchedNode.count : 0;
       const percentage = totalNew > 0 ? (addedCount / totalNew) * 100 : 0;
 
@@ -51,7 +55,8 @@ export const Growth15KabKotaChart: React.FC<Growth15KabKotaChartProps> = ({
         total: addedCount,
         percentage,
         recruiters: matchedNode?.recruiters || [],
-        dpcsCount: matchedNode?.dpcs.length || 0,
+        dpcsCount: matchedNode?.activeDpcsCount ?? 0,
+        totalOfficialDpcs: matchedNode?.totalOfficialDpcs ?? officialRegion?.subdistricts.length ?? 0,
       };
     });
   }, [territorialTree, totalNew]);
@@ -145,11 +150,10 @@ export const Growth15KabKotaChart: React.FC<Growth15KabKotaChartProps> = ({
 
           <button
             onClick={onOpenAuditModal}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
             title="Buka Audit Lengkap Modal"
           >
-            <Maximize2 className="w-3 h-3 text-slate-500" />
-            <span>Audit</span>
+            Audit
           </button>
         </div>
       </div>
@@ -300,7 +304,7 @@ export const Growth15KabKotaChart: React.FC<Growth15KabKotaChartProps> = ({
               </span>
               <span>·</span>
               <span className="font-mono">
-                {hoveredBar.dpcsCount} DPC Kecamatan
+                {hoveredBar.dpcsCount}/{hoveredBar.totalOfficialDpcs} DPC aktif
               </span>
               {hoveredBar.recruiters.length > 0 && (
                 <>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search, UserPlus } from 'lucide-react';
 
 interface UserFilterToolbarProps {
   searchQuery: string;
@@ -20,13 +19,12 @@ export const UserFilterToolbar: React.FC<UserFilterToolbarProps> = ({
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari nama, NIK, username, wilayah..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-all"
+            className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-all"
           />
         </div>
 
@@ -63,9 +61,8 @@ export const UserFilterToolbar: React.FC<UserFilterToolbarProps> = ({
 
       <button
         onClick={onOpenCreateForm}
-        className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+        className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-xs flex items-center justify-center shadow-sm transition-all cursor-pointer"
       >
-        <UserPlus className="w-4 h-4" />
         <span>Buat Akun Admin Baru</span>
       </button>
     </div>

@@ -6,13 +6,8 @@ import { isDpdMatch, isDpcMatch, isDprtMatch } from '../../utils/structureReadin
 import { sortMembersByHierarchy } from '../../utils/jobMatchingUtils';
 import {
   X,
-  MapPin,
-  Users,
-  Search,
-  CheckCircle2,
   ChevronRight,
   ChevronDown,
-  ShieldCheck,
 } from 'lucide-react';
 
 interface DpcTerritoryDrilldownDrawerProps {
@@ -164,9 +159,8 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
                   {region?.name || dpdName}
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mt-1 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-amber-400" />
-                <span>Kecamatan {subdistrict.name}</span>
+              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mt-1">
+                Kecamatan {subdistrict.name}
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
                 Rincian sebaran {totalVillages} Desa/Kelurahan (DPRt) resmi di wilayah {dpdName}.
@@ -254,14 +248,13 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
               </button>
             </div>
 
-            <div className="relative flex-1 sm:max-w-xs">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2.5" />
+            <div className="flex-1 sm:max-w-xs">
               <input
                 type="text"
                 placeholder="Cari desa/kelurahan..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-hidden focus:border-amber-500"
+                className="w-full px-3.5 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-hidden focus:border-amber-500"
               />
             </div>
           </div>
@@ -311,8 +304,7 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
 
                       <div className="shrink-0 flex items-center gap-2 self-start sm:self-center">
                         {village.isCovered ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-950/70 text-emerald-400 border border-emerald-800/80">
-                            <CheckCircle2 className="w-3 h-3" />
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-950/70 text-emerald-400 border border-emerald-800/80">
                             <span>{village.totalMembers} Kader Terdata</span>
                           </span>
                         ) : (
@@ -331,9 +323,8 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
                     {isExpanded && (
                       <div className="border-t border-zinc-800 bg-zinc-950/70 px-3.5 py-3 space-y-2 animate-tab-enter">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                            <Users className="w-3.5 h-3.5" />
-                            <span>Daftar Kepengurusan &amp; Kader DPRt {village.name}</span>
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                            Daftar Kepengurusan &amp; Kader DPRt {village.name}
                           </span>
                           <span className="text-[10px] font-mono text-zinc-400">
                             {village.pengurusCount} Pengurus · {village.totalMembers} Total
@@ -374,13 +365,12 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
                                       </span>
                                     )}
                                     <span
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
+                                      className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${
                                         isOfficer
                                           ? 'bg-emerald-950/70 text-emerald-400 border border-emerald-800/70'
                                           : 'bg-zinc-800 text-zinc-400 border border-zinc-700/70'
                                       }`}
                                     >
-                                      {isOfficer && <ShieldCheck className="w-3 h-3" />}
                                       <span>{isOfficer ? 'Pengurus' : 'Anggota'}</span>
                                     </span>
                                   </div>

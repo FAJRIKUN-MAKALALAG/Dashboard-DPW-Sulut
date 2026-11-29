@@ -1,13 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  UserPlus,
-  CheckCircle2,
-  AlertCircle,
-  Lock,
-  ShieldCheck,
-  ArrowRight,
-  ArrowLeft,
-} from 'lucide-react';
 import { Member, UserSession, DirectLeaderInfo } from '../../types';
 import { SULUT_REGIONS } from '../../data/sulutRegions';
 import { isDpdMatch, isDpcMatch, isDprtMatch } from '../../utils/structureReadinessUtils';
@@ -471,31 +462,19 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 md:p-6 shadow-2xs space-y-4 sm:space-y-5">
       {/* Header Judul */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-3.5">
-        <div className="flex items-start gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#1A3282] text-white flex items-center justify-center shrink-0 mt-0.5">
-            <UserPlus className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-              Pendaftaran Anggota Baru
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Pindai e-KTP calon kader melalui kamera atau unggah berkas, lalu verifikasi data bertahap.
-            </p>
-          </div>
+        <div>
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            Pendaftaran Anggota Baru
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Pindai e-KTP calon kader melalui kamera atau unggah berkas, lalu verifikasi data bertahap.
+          </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold shrink-0 self-start sm:self-auto">
-          {isDpdLocked ? (
-            <Lock className="w-3.5 h-3.5 text-slate-500" />
-          ) : (
-            <ShieldCheck className="w-3.5 h-3.5 text-slate-500" />
-          )}
-          <span>
-            {isDpdLocked
-              ? `Wilayah: ${lockedDpdName}${isDpcLocked ? ` › ${lockedDpcName}` : ''}`
-              : 'Cakupan: Seluruh Sulawesi Utara'}
-          </span>
+        <div className="inline-block px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold shrink-0 self-start sm:self-auto">
+          {isDpdLocked
+            ? `Wilayah: ${lockedDpdName}${isDpcLocked ? ` › ${lockedDpcName}` : ''}`
+            : 'Cakupan: Seluruh Sulawesi Utara'}
         </div>
       </div>
 
@@ -506,10 +485,7 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
 
       {formSuccess && (
         <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{formSuccess}</span>
-          </div>
+          <span>{formSuccess}</span>
           <button
             type="button"
             onClick={() => setFormSuccess(null)}
@@ -521,9 +497,8 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
       )}
 
       {formError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-          <span>{formError}</span>
+        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+          {formError}
         </div>
       )}
 
@@ -553,10 +528,9 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             <button
               type="button"
               onClick={() => setCurrentStep(2)}
-              className="btn-white w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="btn-white w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center cursor-pointer"
             >
-              <span>{fotoKtpUrl ? 'Lanjut ke Tahap 2' : 'Isi Manual Tanpa Foto KTP'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              {fotoKtpUrl ? 'Lanjut ke Tahap 2' : 'Isi Manual Tanpa Foto KTP'}
             </button>
           </div>
         </div>
@@ -565,9 +539,8 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
       {currentStep === 2 && (
         <div className="space-y-4 animate-in fade-in duration-150">
           {ocrNotice && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>{ocrNotice}</span>
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs">
+              {ocrNotice}
             </div>
           )}
 
@@ -604,19 +577,17 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             <button
               type="button"
               onClick={() => setCurrentStep(1)}
-              className="btn-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="btn-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali</span>
+              Kembali
             </button>
 
             <button
               type="button"
               onClick={() => handleGoToStep(3)}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-colors"
+              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center shadow-2xs cursor-pointer transition-colors"
             >
-              <span>Lanjut ke Tahap 3</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              Lanjut ke Tahap 3
             </button>
           </div>
         </div>
@@ -659,19 +630,17 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             <button
               type="button"
               onClick={() => setCurrentStep(2)}
-              className="btn-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="btn-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali</span>
+              Kembali
             </button>
 
             <button
               type="button"
               onClick={() => handleGoToStep(4)}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-colors"
+              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center shadow-2xs cursor-pointer transition-colors"
             >
-              <span>Lanjut ke Konfirmasi</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              Lanjut ke Konfirmasi
             </button>
           </div>
         </div>
@@ -682,9 +651,8 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
           {delegatedKetua?.kodeReferral && (
             <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300/80 dark:border-amber-800 space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-amber-600" />
-                  <span>Pilih Atribusi Kode Referral Pendaftaran</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  Pilih Atribusi Kode Referral Pendaftaran
                 </span>
                 <span className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">
                   Kode referral tetap terpisah antara Anda &amp; Ketua
@@ -755,21 +723,17 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             <button
               type="button"
               onClick={() => setCurrentStep(3)}
-              className="btn-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="btn-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali</span>
+              Kembali
             </button>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-colors disabled:opacity-60"
+              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold text-xs flex items-center justify-center shadow-2xs cursor-pointer transition-colors disabled:opacity-60"
             >
-              <UserPlus className="w-4 h-4" />
-              <span>
-                {isSubmitting ? 'Menyimpan Data...' : 'Simpan & Daftarkan Anggota'}
-              </span>
+              {isSubmitting ? 'Menyimpan Data...' : 'Simpan & Daftarkan Anggota'}
             </button>
           </div>
         </form>

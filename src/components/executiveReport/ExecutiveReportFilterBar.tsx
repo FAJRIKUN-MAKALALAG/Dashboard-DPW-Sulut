@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search } from 'lucide-react';
 import { ExportScopeMode } from './executiveReportTypes';
 
 interface ExecutiveReportFilterBarProps {
@@ -158,16 +157,13 @@ export const ExecutiveReportFilterBar: React.FC<ExecutiveReportFilterBarProps> =
         <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-0.5">
           Cari Nama / Jabatan
         </label>
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Ketik nama..."
-            className="w-full bg-white text-slate-900 text-xs rounded-lg pl-8 pr-2 py-1.5 border border-slate-300 focus:outline-none focus:border-slate-600"
-          />
-        </div>
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Ketik nama..."
+          className="w-full bg-white text-slate-900 text-xs rounded-lg px-3.5 py-1.5 border border-slate-300 focus:outline-none focus:border-slate-600"
+        />
       </div>
 
       {/* Grouping & Page Break Options */}

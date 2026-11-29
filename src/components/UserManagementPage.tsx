@@ -13,22 +13,7 @@ import {
   isPengurusRole,
 } from '../utils/permissionUtils';
 import { useDialog } from './ui/AppDialogProvider';
-import {
-  ShieldCheck,
-  RefreshCw,
-  Lock,
-  UserPlus,
-  Users,
-  Crown,
-  UserCheck,
-  Settings2,
-  Search,
-  Info,
-  ChevronDown,
-  ChevronRight,
-  ArrowLeft,
-  Shield,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { UserFormModal } from './userManagement/UserFormModal';
 import { UserDesktopTable } from './userManagement/UserDesktopTable';
 import { UserMobileCards } from './userManagement/UserMobileCards';
@@ -477,14 +462,12 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               <button
                 type="button"
                 onClick={onBackToDashboard}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
-                <ArrowLeft className="w-3 h-3" />
                 <span>Dashboard</span>
               </button>
             )}
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1A3282] text-white uppercase tracking-wider font-mono">
-              <ShieldCheck className="w-3 h-3 text-[#FFDD00]" />
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1A3282] text-white uppercase tracking-wider font-mono">
               SUPER ADMIN
             </span>
             <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">&bull;</span>
@@ -511,7 +494,6 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
-            <Info className="w-3.5 h-3.5 text-slate-500" />
             <span>Panduan Role</span>
             {showRoleGuide ? (
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -524,18 +506,16 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
             type="button"
             onClick={fetchUsers}
             title="Muat ulang daftar akun"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-2xs"
+            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-2xs"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${isLoading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Refresh</span>
+            <span>Refresh</span>
           </button>
 
           <button
             type="button"
             onClick={handleOpenCreateForm}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center px-4 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer"
           >
-            <UserPlus className="w-3.5 h-3.5 text-[#FFDD00]" />
             <span>Buat Akun Baru</span>
           </button>
         </div>
@@ -545,8 +525,7 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
       {showRoleGuide && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xs animate-in fade-in duration-150">
           <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#1A3282] dark:text-blue-400" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               <span>Ringkasan Batasan Hak Akses 3-Lapis</span>
             </h2>
             <span className="text-[11px] text-slate-400">Berlaku seragam di Frontend &amp; API Backend</span>
@@ -605,13 +584,10 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between mb-2">
+          <div className="mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Akun
             </span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <Users className="w-3.5 h-3.5" />
-            </div>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
@@ -638,13 +614,10 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between mb-2">
+          <div className="mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Ketua &amp; Delegasi
             </span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <Crown className="w-3.5 h-3.5" />
-            </div>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
@@ -669,13 +642,10 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between mb-2">
+          <div className="mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Pengurus Struktural
             </span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <UserCheck className="w-3.5 h-3.5" />
-            </div>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
@@ -698,13 +668,10 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
               : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between mb-2">
+          <div className="mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Sistem &amp; Kantor DPW
             </span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-              <Settings2 className="w-3.5 h-3.5" />
-            </div>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
@@ -796,13 +763,12 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
             {/* Search & Level Filter */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 xl:max-w-lg">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama, NIK, username, jabatan, atau wilayah..."
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-[#1A3282] dark:focus:border-blue-500 outline-none transition-colors"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-[#1A3282] dark:focus:border-blue-500 outline-none transition-colors"
                 />
               </div>
 
@@ -840,12 +806,9 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
 
         {/* Clean Footer */}
         <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-[#1A3282] dark:text-blue-400 shrink-0" />
-            <span>
-              Hanya Super Admin yang berwenang menerbitkan dan mengubah otoritas akun. Seluruh perubahan tercatat di log audit.
-            </span>
-          </div>
+          <span>
+            Hanya Super Admin yang berwenang menerbitkan dan mengubah otoritas akun. Seluruh perubahan tercatat di log audit.
+          </span>
           <span className="font-mono font-semibold text-slate-700 dark:text-slate-300 shrink-0">
             Menampilkan {filteredUsers.length} dari {users.length} akun
           </span>

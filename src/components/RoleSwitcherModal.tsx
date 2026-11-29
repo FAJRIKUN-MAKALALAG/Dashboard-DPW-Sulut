@@ -1,18 +1,7 @@
 import React, { useState } from 'react';
 import { UserSession } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
-import {
-  X,
-  Shield,
-  Building2,
-  Building,
-  MapPin,
-  Home,
-  CheckCircle2,
-  UserCheck,
-  Crown,
-  Search,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface RoleSwitcherModalProps {
   isOpen: boolean;
@@ -237,18 +226,13 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
         <div className="w-full sm:w-screen sm:max-w-xl md:max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header (Clean basic style) */}
           <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 sticky top-0 z-10 shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-slate-700 dark:text-slate-300" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                  Simulasi Peran &amp; Hak Akses
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Uji hak akses: Super Admin, Ketua Wilayah, dan Pengurus (DPW s/d DPRt)
-                </p>
-              </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                Simulasi Peran &amp; Hak Akses
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Uji hak akses: Super Admin, Ketua Wilayah, dan Pengurus (DPW s/d DPRt)
+              </p>
             </div>
             <button
               onClick={onClose}
@@ -263,49 +247,45 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
           <div className="grid grid-cols-4 border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-xs font-semibold">
             <button
               onClick={() => setActiveTab('DPW')}
-              className={`py-3 px-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-b-2 ${
+              className={`py-3 px-2 flex items-center justify-center transition-colors cursor-pointer border-b-2 ${
                 activeTab === 'DPW'
                   ? 'border-blue-700 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Shield className="w-3.5 h-3.5" />
               <span>1. DPW Sulut</span>
             </button>
 
             <button
               onClick={() => setActiveTab('DPD')}
-              className={`py-3 px-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-b-2 ${
+              className={`py-3 px-2 flex items-center justify-center transition-colors cursor-pointer border-b-2 ${
                 activeTab === 'DPD'
                   ? 'border-blue-700 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Building2 className="w-3.5 h-3.5" />
               <span>2. DPD Kab/Kota</span>
             </button>
 
             <button
               onClick={() => setActiveTab('DPC')}
-              className={`py-3 px-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-b-2 ${
+              className={`py-3 px-2 flex items-center justify-center transition-colors cursor-pointer border-b-2 ${
                 activeTab === 'DPC'
                   ? 'border-blue-700 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <MapPin className="w-3.5 h-3.5" />
               <span>3. DPC Kecamatan</span>
             </button>
 
             <button
               onClick={() => setActiveTab('DPRT')}
-              className={`py-3 px-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-b-2 ${
+              className={`py-3 px-2 flex items-center justify-center transition-colors cursor-pointer border-b-2 ${
                 activeTab === 'DPRT'
                   ? 'border-blue-700 text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Home className="w-3.5 h-3.5" />
               <span>4. DPRt Ranting</span>
             </button>
           </div>
@@ -343,9 +323,8 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectSuperAdmin}
-                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
                     <span>Aktifkan Peran Super Admin DPW</span>
                   </button>
                 </div>
@@ -361,8 +340,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                         PUNYA REFERRAL
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Ketua DPW Partai NasDem Sulut</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -374,16 +352,14 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectKetuaDpw}
-                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
                     <span>Aktifkan Peran Ketua DPW Sulut</span>
                   </button>
                   <button
                     onClick={handleSelectAdminDelegasiDpw}
-                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
+                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
                   >
-                    <Shield className="w-4 h-4" />
                     <span>Aktifkan Admin Delegasi Ketua DPW (Referral Terpisah)</span>
                   </button>
                 </div>
@@ -399,8 +375,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                         DASHBOARD DIHAPUS
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Pengurus DPW Partai NasDem Sulut</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -412,9 +387,8 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectPengurusDpw}
-                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <Search className="w-4 h-4" />
                     <span>Aktifkan Peran Pengurus DPW (Portal &amp; Pencarian Se-Sulut)</span>
                   </button>
                 </div>
@@ -447,8 +421,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 block">
                       Pimpinan Wilayah Kabupaten/Kota
                     </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Ketua DPD {selectedDpdOnly}</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -459,16 +432,14 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={() => handleSelectKetuaDpd(selectedDpdOnly)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
                     <span>Masuk sebagai Ketua DPD {selectedDpdOnly} (Ada Dashboard)</span>
                   </button>
                   <button
                     onClick={() => handleSelectAdminDelegasiDpd(selectedDpdOnly)}
-                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
+                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
                   >
-                    <Shield className="w-4 h-4" />
                     <span>Admin Delegasi DPD {selectedDpdOnly}</span>
                   </button>
                 </div>
@@ -479,8 +450,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                       Pengurus Struktural DPD
                     </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Pengurus DPD {selectedDpdOnly}</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -491,9 +461,8 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={() => handleSelectPengurusDpd(selectedDpdOnly)}
-                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <Search className="w-4 h-4" />
                     <span>Masuk sebagai Pengurus DPD {selectedDpdOnly} (Hanya Fitur Search)</span>
                   </button>
                 </div>
@@ -552,8 +521,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 block">
                       Pimpinan Wilayah Kecamatan
                     </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Ketua DPC Kec. {selectedDpc}</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -564,16 +532,14 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectKetuaDpc}
-                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
                     <span>Masuk sebagai Ketua DPC Kec. {selectedDpc} (Ada Dashboard)</span>
                   </button>
                   <button
                     onClick={handleSelectAdminDelegasiDpc}
-                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
+                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
                   >
-                    <Shield className="w-4 h-4" />
                     <span>Admin Delegasi DPC Kec. {selectedDpc}</span>
                   </button>
                 </div>
@@ -584,8 +550,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                       Pengurus Struktural DPC
                     </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Pengurus DPC Kec. {selectedDpc}</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -596,9 +561,8 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectPengurusDpc}
-                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <Search className="w-4 h-4" />
                     <span>Masuk sebagai Pengurus DPC Kec. {selectedDpc} (Pencarian Tiap DPRt)</span>
                   </button>
                 </div>
@@ -687,8 +651,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                         MINI DASHBOARD DPRT
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Ketua DPRt {selectedDprt}</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -699,16 +662,14 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectKetuaDprt}
-                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
                     <span>Masuk sebagai Ketua DPRt {selectedDprt} (Mini Dashboard)</span>
                   </button>
                   <button
                     onClick={handleSelectAdminDelegasiDprt}
-                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
+                    className="w-full py-2 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer border border-amber-300 dark:border-amber-800"
                   >
-                    <Shield className="w-4 h-4" />
                     <span>Admin Delegasi DPRt {selectedDprt}</span>
                   </button>
                 </div>
@@ -724,8 +685,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                         DASHBOARD DIHAPUS
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-                      <UserCheck className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                       <span>Pengurus DPRt {selectedDprt}</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
@@ -736,9 +696,8 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                   </div>
                   <button
                     onClick={handleSelectPengurusDprt}
-                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
-                    <Search className="w-4 h-4" />
                     <span>Masuk sebagai Pengurus DPRt {selectedDprt} (Pencarian Khusus DPRt)</span>
                   </button>
                 </div>

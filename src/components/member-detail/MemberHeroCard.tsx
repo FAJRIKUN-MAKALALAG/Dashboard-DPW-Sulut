@@ -1,15 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Camera,
-  CheckCircle2,
-  ShieldAlert,
-  ShieldCheck,
-  Award,
-  MapPin,
-  Edit3,
-  IdCard,
-  Phone,
-} from 'lucide-react';
 import { Member } from '../../types';
 import { STATUS_BADGE_CONFIG } from '../../data/sulutRegions';
 import { getInitials, getAvatarColor, resolveImageUrl, markImageUrlFailed } from '../../utils/imageUtils';
@@ -91,23 +80,8 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
                   className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-white text-[10px] font-medium cursor-pointer"
                   title="Unggah / Ubah Foto Profil"
                 >
-                  <Camera className="w-5 h-5 text-amber-400" />
                   <span>{member.fotoProfilUrl ? 'Ubah' : 'Unggah'}</span>
                 </button>
-              )}
-            </div>
-
-            {/* Status dot badge */}
-            <div
-              className={`absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center border-2 border-slate-900 ${
-                member.status === 'Aktif' ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
-              }`}
-              title={`Status: ${member.status}`}
-            >
-              {member.status === 'Aktif' ? (
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              ) : (
-                <ShieldAlert className="w-3.5 h-3.5" />
               )}
             </div>
           </div>
@@ -141,11 +115,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
                           : 'bg-purple-500 text-white border-purple-400'
                       }`}
                     >
-                      {dewanInfo.category === 'PERTIMBANGAN' ? (
-                        <ShieldCheck className="w-3.5 h-3.5 text-slate-950 shrink-0" />
-                      ) : (
-                        <Award className="w-3.5 h-3.5 text-white shrink-0" />
-                      )}
                       <span>{dewanInfo.councilName}</span>
                       <span>·</span>
                       <span className="font-extrabold">{dewanInfo.shortLocationLabel}</span>
@@ -164,8 +133,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
             })()}
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-blue-400" />
+              <span>
                 {member.dpd} · Kec. {member.dpc}
               </span>
               <span>·</span>
@@ -184,7 +152,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
             className="btn-white flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shadow-sm disabled:opacity-50"
             title="Ubah Status Keanggotaan"
           >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
             <span>Ubah Status</span>
           </button>
 
@@ -196,7 +163,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
             className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-400 cursor-pointer shadow-sm transition-colors disabled:opacity-50"
             title="Edit Data Lengkap Kader"
           >
-            <Edit3 className="w-3.5 h-3.5" />
             <span>Edit Data</span>
           </button>
 
@@ -207,7 +173,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
             className="btn-white flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
             title="Lihat Kartu e-KTA Digital"
           >
-            <IdCard className="w-3.5 h-3.5 text-blue-500" />
             <span>e-KTA Digital</span>
           </button>
 
@@ -219,7 +184,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               className="btn-white flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
               title="Hubungi Kader via WhatsApp"
             >
-              <Phone className="w-3.5 h-3.5 text-emerald-500" />
               <span>WhatsApp</span>
             </button>
           )}

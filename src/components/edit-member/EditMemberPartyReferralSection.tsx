@@ -1,12 +1,4 @@
 import React from 'react';
-import {
-  ShieldCheck,
-  Sparkles,
-  Loader2,
-  CheckCircle2,
-  Shield,
-  AlertCircle,
-} from 'lucide-react';
 import { MemberStatus } from '../../types';
 import { SULUT_REGIONS, LEVEL_PARTY_ROLES, STATUS_OPTIONS } from '../../data/sulutRegions';
 
@@ -86,9 +78,8 @@ export const EditMemberPartyReferralSection: React.FC<EditMemberPartyReferralSec
       {/* Status Kepengurusan & SK Resmi */}
       <div className="p-3.5 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-xl space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span>Status SK Kepengurusan & Kode Referral</span>
+          <span className="text-xs font-bold text-blue-900 dark:text-blue-200">
+            Status SK Kepengurusan & Kode Referral
           </span>
           <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-blue-900 dark:text-blue-200">
             <input
@@ -286,15 +277,13 @@ export const EditMemberPartyReferralSection: React.FC<EditMemberPartyReferralSec
       {/* Kader Pengusung / Perekrut (Sistem Referral Berjenjang) */}
       <div className="p-4 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-2xl space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Kader Perekrut (Referral Pengurus Berjenjang)</span>
+          <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
+            Kader Perekrut (Referral Pengurus Berjenjang)
           </span>
 
           {refValidation?.loading && (
-            <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
-              <Loader2 className="w-3 h-3 animate-spin" />
-              <span>Memvalidasi kode...</span>
+            <span className="text-[11px] text-amber-600 dark:text-amber-400">
+              Memvalidasi kode...
             </span>
           )}
         </div>
@@ -340,24 +329,19 @@ export const EditMemberPartyReferralSection: React.FC<EditMemberPartyReferralSec
 
         {refValidation?.valid && (
           <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-1.5 animate-in fade-in">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Kode Sah: {kaderPerekrutNama} ({kaderPerekrutJabatan})</span>
+            <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              Kode Sah: {kaderPerekrutNama} ({kaderPerekrutJabatan})
             </div>
             {ketuaLangsungInfo && (
-              <div className="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 pl-5 font-medium">
-                <Shield className="w-3.5 h-3.5 text-amber-500" />
-                <span>
-                  Ketua Langsung Terkait: <strong>{ketuaLangsungInfo.nama}</strong> ({ketuaLangsungInfo.jabatan}) — Perekrutan otomatis diatribusikan ke perekrut & dilaporkan ke pimpinan.
-                </span>
+              <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                Ketua Langsung Terkait: <strong>{ketuaLangsungInfo.nama}</strong> ({ketuaLangsungInfo.jabatan}) — Perekrutan otomatis diatribusikan ke perekrut & dilaporkan ke pimpinan.
               </div>
             )}
           </div>
         )}
 
         {refValidation?.valid === false && (
-          <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2 animate-in fade-in">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+          <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-xs text-rose-700 dark:text-rose-300 animate-in fade-in">
             <span>{refValidation.error || 'Kode referral tidak ditemukan di database resmi.'}</span>
           </div>
         )}

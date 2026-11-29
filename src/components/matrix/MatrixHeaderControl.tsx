@@ -1,6 +1,6 @@
 import React from 'react';
 import { SULUT_REGIONS } from '../../data/sulutRegions';
-import { Building, MapPin, Layers, Edit3, Save, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface MatrixHeaderControlProps {
   tingkat: 'DPW' | 'DPD' | 'DPC' | 'DPRt';
@@ -59,7 +59,6 @@ export const MatrixHeaderControl: React.FC<MatrixHeaderControlProps> = ({
       <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 text-xs w-full lg:w-auto">
         {tingkat !== 'DPW' && (
           <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2.5 py-2 sm:py-1 rounded-lg border border-slate-200 dark:border-slate-800 min-w-0">
-            <Building className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <select
               value={selectedDpd}
               onChange={(e) => {
@@ -84,7 +83,6 @@ export const MatrixHeaderControl: React.FC<MatrixHeaderControlProps> = ({
 
         {(tingkat === 'DPC' || tingkat === 'DPRt') && (
           <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2.5 py-2 sm:py-1 rounded-lg border border-slate-200 dark:border-slate-800 min-w-0">
-            <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <select
               value={selectedDpc}
               onChange={(e) => {
@@ -108,7 +106,6 @@ export const MatrixHeaderControl: React.FC<MatrixHeaderControlProps> = ({
 
         {tingkat === 'DPRt' && (
           <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2.5 py-2 sm:py-1 rounded-lg border border-slate-200 dark:border-slate-800 min-w-0">
-            <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
             <select
               value={selectedDprt}
               onChange={(e) => setSelectedDprt(e.target.value)}
@@ -134,7 +131,6 @@ export const MatrixHeaderControl: React.FC<MatrixHeaderControlProps> = ({
               : 'btn-white text-slate-700 dark:text-slate-300'
           }`}
         >
-          <Edit3 className="w-3.5 h-3.5 shrink-0" />
           <span className="whitespace-nowrap">{isEditMode ? 'Mode Edit Aktif' : 'Edit Tabel'}</span>
         </button>
 
@@ -142,7 +138,6 @@ export const MatrixHeaderControl: React.FC<MatrixHeaderControlProps> = ({
           onClick={onSaveToDatabase}
           className="flex-1 lg:flex-initial justify-center flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer transition-colors"
         >
-          <Save className="w-3.5 h-3.5 shrink-0" />
           <span className="whitespace-nowrap">
             Simpan<span className="hidden sm:inline"> ke Database</span>
           </span>

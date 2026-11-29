@@ -6,13 +6,7 @@ import { InventoryItemCard } from './InventoryItemCard';
 import { InventoryDetailModal } from './InventoryDetailModal';
 import { InventoryFormModal } from './InventoryFormModal';
 import { InventoryCameraModal } from './InventoryCameraModal';
-import {
-  Plus,
-  Search,
-  Package,
-  X,
-  LayoutGrid,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface InventoryPageProps {
   session?: UserSession;
@@ -194,13 +188,12 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ session, showToast
         <div className="w-[100%] md:w-[48%] lg:w-[52%] flex items-center justify-between md:justify-end gap-[1.5%]">
           {/* Compact Search Input */}
           <div className="flex-1 relative min-w-0">
-            <Search className="w-[0.8rem] h-[0.8rem] text-slate-400 absolute left-[0.65rem] top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Cari barang Lantai ${selectedFloor}...`}
-              className="w-[100%] pl-[1.85rem] pr-[1.6rem] py-[0.42rem] rounded-[10px] text-[0.725rem] bg-slate-50 dark:bg-slate-800/70 border-[1px] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-[#1A3282]"
+              className="w-[100%] pl-3.5 pr-[1.6rem] py-[0.42rem] rounded-[10px] text-[0.725rem] bg-slate-50 dark:bg-slate-800/70 border-[1px] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-[#1A3282]"
             />
             {searchQuery && (
               <button
@@ -219,39 +212,36 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ session, showToast
               type="button"
               onClick={() => setMobileGridCols(2)}
               title="Tampilan 2 Kolom Besar (Lebar 49%)"
-              className={`text-[0.65rem] sm:text-[0.7rem] font-semibold px-[0.55em] py-[0.38em] rounded-[7px] flex items-center gap-[0.2rem] cursor-pointer whitespace-nowrap transition-all ${
+              className={`text-[0.65rem] sm:text-[0.7rem] font-semibold px-[0.55em] py-[0.38em] rounded-[7px] flex items-center cursor-pointer whitespace-nowrap transition-all ${
                 mobileGridCols === 2
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              <LayoutGrid className="w-[0.68rem] h-[0.68rem] hidden lg:inline" />
               <span>2 Grid</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileGridCols(3)}
               title="Tampilan 3 Kolom Sejajar (Lebar 32.4%)"
-              className={`text-[0.65rem] sm:text-[0.7rem] font-semibold px-[0.55em] py-[0.38em] rounded-[7px] flex items-center gap-[0.2rem] cursor-pointer whitespace-nowrap transition-all ${
+              className={`text-[0.65rem] sm:text-[0.7rem] font-semibold px-[0.55em] py-[0.38em] rounded-[7px] flex items-center cursor-pointer whitespace-nowrap transition-all ${
                 mobileGridCols === 3
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              <LayoutGrid className="w-[0.68rem] h-[0.68rem] hidden lg:inline" />
               <span>3 Grid</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileGridCols(4)}
               title="Tampilan 4 Kolom Sejajar (Lebar 24.1%)"
-              className={`text-[0.65rem] sm:text-[0.7rem] font-semibold px-[0.55em] py-[0.38em] rounded-[7px] flex items-center gap-[0.2rem] cursor-pointer whitespace-nowrap transition-all ${
+              className={`text-[0.65rem] sm:text-[0.7rem] font-semibold px-[0.55em] py-[0.38em] rounded-[7px] flex items-center cursor-pointer whitespace-nowrap transition-all ${
                 mobileGridCols === 4
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              <LayoutGrid className="w-[0.68rem] h-[0.68rem] hidden lg:inline" />
               <span>4 Grid</span>
             </button>
           </div>
@@ -261,9 +251,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ session, showToast
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="text-[0.7rem] sm:text-[0.75rem] font-semibold px-[0.9em] py-[0.5em] rounded-[10px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white flex items-center gap-[0.25rem] whitespace-nowrap cursor-pointer shadow-2xs transition-colors shrink-0"
+              className="text-[0.7rem] sm:text-[0.75rem] font-semibold px-[0.9em] py-[0.5em] rounded-[10px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white flex items-center whitespace-nowrap cursor-pointer shadow-2xs transition-colors shrink-0"
             >
-              <Plus className="w-[0.8rem] h-[0.8rem]" />
               <span>Tambah</span>
             </button>
           )}
@@ -312,9 +301,6 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ session, showToast
           </div>
         ) : (
           <div className="w-[100%] bg-white dark:bg-slate-900 border-[1px] border-slate-200/90 dark:border-slate-800 rounded-[14px] py-[2.75rem] px-[5%] text-center shadow-2xs">
-            <div className="w-[2.6rem] h-[2.6rem] rounded-[12px] bg-slate-100 dark:bg-slate-800 border-[1px] border-slate-200/70 dark:border-slate-700 flex items-center justify-center mx-auto mb-[0.6rem] text-slate-400 dark:text-slate-500">
-              <Package className="w-[1.2rem] h-[1.2rem]" />
-            </div>
             <h3 className="text-[0.825rem] sm:text-[0.9rem] font-bold text-slate-900 dark:text-white">
               {searchQuery.trim()
                 ? `Tidak ada "${searchQuery}" di Lantai ${selectedFloor}`
@@ -324,9 +310,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({ session, showToast
               <button
                 type="button"
                 onClick={handleOpenAddModal}
-                className="mt-[0.75rem] text-[0.725rem] font-semibold px-[1.1em] py-[0.55em] rounded-[10px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white inline-flex items-center gap-[0.3rem] cursor-pointer shadow-2xs transition-colors"
+                className="mt-[0.75rem] text-[0.725rem] font-semibold px-[1.1em] py-[0.55em] rounded-[10px] border-[1px] border-[#1A3282] bg-[#1A3282] hover:bg-[#21409A] text-white inline-flex items-center cursor-pointer shadow-2xs transition-colors"
               >
-                <Plus className="w-[0.8rem] h-[0.8rem]" />
                 <span>Tambah Barang</span>
               </button>
             )}

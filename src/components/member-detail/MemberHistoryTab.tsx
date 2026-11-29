@@ -1,5 +1,4 @@
 import React from 'react';
-import { Clock, CheckCircle2 } from 'lucide-react';
 import { Member } from '../../types';
 
 interface MemberHistoryTabProps {
@@ -19,10 +18,7 @@ export const MemberHistoryTab: React.FC<MemberHistoryTabProps> = ({ member }) =>
       </div>
 
       <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-        <div className="p-4 bg-white dark:bg-slate-900 flex items-start gap-3">
-          <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-            <Clock className="w-4 h-4" />
-          </div>
+        <div className="p-4 bg-white dark:bg-slate-900">
           <div className="space-y-1 flex-1">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-900 dark:text-white">
@@ -43,10 +39,7 @@ export const MemberHistoryTab: React.FC<MemberHistoryTabProps> = ({ member }) =>
           </div>
         </div>
 
-        <div className="p-4 bg-white dark:bg-slate-900 flex items-start gap-3">
-          <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-            <CheckCircle2 className="w-4 h-4" />
-          </div>
+        <div className="p-4 bg-white dark:bg-slate-900">
           <div className="space-y-1 flex-1">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-900 dark:text-white">

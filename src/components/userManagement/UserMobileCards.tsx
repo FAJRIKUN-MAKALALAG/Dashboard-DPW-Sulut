@@ -1,7 +1,6 @@
 import React from 'react';
 import { AppUser } from '../../types';
 import { MASTER_SUPER_ADMIN } from '../../services/userService';
-import { MapPin, Edit3, Trash2, RefreshCw } from 'lucide-react';
 import { getRoleDisplayLabel } from '../../utils/permissionUtils';
 
 interface UserMobileCardsProps {
@@ -42,7 +41,6 @@ export const UserMobileCards: React.FC<UserMobileCardsProps> = ({
     <div className="block md:hidden">
       {isLoading ? (
         <div className="py-12 text-center text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#1A3282] dark:text-blue-400" />
           <span className="text-xs">Memuat daftar akun dari server...</span>
         </div>
       ) : users.length === 0 ? (
@@ -108,8 +106,7 @@ export const UserMobileCards: React.FC<UserMobileCardsProps> = ({
                       {user.memberNik || user.nomorEkta || '-'}
                     </span>
                   </div>
-                  <div className="col-span-2 pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60 flex items-start gap-1.5 text-slate-600 dark:text-slate-300">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                  <div className="col-span-2 pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
                     <div className="min-w-0 flex-1">
                       {user.role === 'ADMIN_INVENTORY' ? (
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">
@@ -162,18 +159,16 @@ export const UserMobileCards: React.FC<UserMobileCardsProps> = ({
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => onEditUser(user)}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 flex items-center gap-1 cursor-pointer transition-colors"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 flex items-center cursor-pointer transition-colors"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit</span>
                     </button>
 
                     {!isMaster && (
                       <button
                         onClick={() => onDeleteUser(user)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 flex items-center gap-1 cursor-pointer transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 flex items-center cursor-pointer transition-colors"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
                         <span>Hapus</span>
                       </button>
                     )}

@@ -1,6 +1,5 @@
 import React from 'react';
 import { AnalyticsData, AnalyticsScreenId } from '../types';
-import { Maximize2, ExternalLink } from 'lucide-react';
 
 interface Column15ChartProps {
   analyticsData: AnalyticsData;
@@ -75,20 +74,18 @@ export const Column15Chart: React.FC<Column15ChartProps> = ({
           {!isSolo && (
             <button
               onClick={onOpenFullscreen}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-800 transition-colors cursor-pointer"
+              className="flex items-center px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-800 transition-colors cursor-pointer"
               title="Perbesar Chart ke Layar Tunggal"
             >
-              <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
-              <span className="hidden sm:inline">Layar Tunggal</span>
+              <span>Layar Tunggal</span>
             </button>
           )}
           <button
             onClick={() => onOpenStandalone('column15')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-blue-400 text-xs font-semibold border border-zinc-800 transition-colors cursor-pointer"
+            className="flex items-center px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-blue-400 text-xs font-semibold border border-zinc-800 transition-colors cursor-pointer"
             title="Buka di Jendela / Monitor Eksternal"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Layar Baru</span>
+            <span>Layar Baru</span>
           </button>
         </div>
       </div>

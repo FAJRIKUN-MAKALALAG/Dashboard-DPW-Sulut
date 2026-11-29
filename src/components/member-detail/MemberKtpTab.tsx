@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  IdCard,
-  Upload,
-  Sparkles,
-  Trash2,
-  ZoomIn,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { Member } from '../../types';
 
 interface MemberKtpTabProps {
@@ -35,9 +27,8 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
         <div>
-          <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <IdCard className="w-4 h-4 text-blue-500" />
-            <span>Arsip Dokumen KTP Elektronik Anggota</span>
+          <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+            Arsip Dokumen KTP Elektronik Anggota
           </h4>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Dokumen KTP digunakan oleh Admin DPW &amp; Bappilu untuk verifikasi NIK faktual dan pencocokan data pemilih.
@@ -51,7 +42,6 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
             disabled={isUploadingKtp || !canEdit}
             className="btn-white flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-40"
           >
-            <Upload className="w-3.5 h-3.5 text-blue-500" />
             <span>{member.fotoKtpUrl ? 'Ganti Foto KTP' : 'Unggah Foto KTP'}</span>
           </button>
 
@@ -62,7 +52,6 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
             className="btn-white flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer disabled:opacity-40"
             title="Hasilkan simulasi e-KTP resmi berdasarkan NIK dan identitas kader"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span>Hasilkan e-KTP Otomatis</span>
           </button>
 
@@ -100,32 +89,24 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
                 onClick={() => setIsKtpZoomed(true)}
                 className="btn-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shadow-lg"
               >
-                <ZoomIn className="w-4 h-4 text-blue-500" />
                 <span>Perbesar Layar Penuh</span>
               </button>
             </div>
           </div>
 
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-2">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>Arsip KTP Terverifikasi untuk NIK {member.nik}</span>
-            </span>
+            <span>Arsip KTP Terverifikasi untuk NIK {member.nik}</span>
             <button
               type="button"
               onClick={() => setIsKtpZoomed(true)}
               className="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
             >
-              <ZoomIn className="w-3.5 h-3.5" />
               <span>Buka Tampilan Zoom</span>
             </button>
           </div>
         </div>
       ) : (
         <div className="p-10 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-center space-y-4 bg-slate-50/50 dark:bg-slate-950/50">
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
-            <IdCard className="w-8 h-8" />
-          </div>
           <div className="max-w-md mx-auto space-y-1">
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
               Belum Ada Dokumen KTP untuk Kader Ini
@@ -142,7 +123,6 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
               disabled={!canEdit}
               className="btn-white flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-40"
             >
-              <Upload className="w-4 h-4 text-blue-500" />
               <span>Pilih Berkas Foto KTP</span>
             </button>
             <button
@@ -151,7 +131,6 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
               disabled={!canEdit}
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer shadow-sm transition-colors disabled:opacity-40"
             >
-              <Sparkles className="w-4 h-4" />
               <span>Hasilkan e-KTP Otomatis</span>
             </button>
           </div>
@@ -169,12 +148,9 @@ export const MemberKtpTab: React.FC<MemberKtpTabProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-3 border-b border-slate-800 text-white">
-              <div className="flex items-center gap-2">
-                <IdCard className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-bold">
-                  Arsip Dokumen KTP: {member.namaLengkap} ({member.nik})
-                </span>
-              </div>
+              <span className="text-xs font-bold">
+                Arsip Dokumen KTP: {member.namaLengkap} ({member.nik})
+              </span>
               <button
                 type="button"
                 onClick={() => setIsKtpZoomed(false)}

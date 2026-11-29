@@ -1,8 +1,6 @@
 import React from 'react';
-import { Lock } from 'lucide-react';
 import { SULUT_REGIONS } from '../../data/sulutRegions';
 import { isDpdMatch, isDpcMatch, isDprtMatch } from '../../utils/structureReadinessUtils';
-import { DPP_SAYAP_OPTIONS } from '../dppEktaService';
 
 interface DppEktaDomicileSectionProps {
   dpd: string;
@@ -17,8 +15,6 @@ interface DppEktaDomicileSectionProps {
   setRwNumber: (v: string) => void;
   alamatLengkap: string;
   setAlamatLengkap: (v: string) => void;
-  sayap: string;
-  setSayap: (v: string) => void;
   nomorHP: string;
   setNomorHP: (v: string) => void;
   email: string;
@@ -44,8 +40,6 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
   setRwNumber,
   alamatLengkap,
   setAlamatLengkap,
-  sayap,
-  setSayap,
   nomorHP,
   setNomorHP,
   email,
@@ -62,20 +56,24 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
   const hasLockedDprtInList = availableVillages.some((v) => isDprtMatch(v, dprt));
 
   return (
-    <div className="xl:col-span-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-          3. Wilayah Domisili Sulawesi Utara &amp; Kontak
-        </h4>
+    <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+            Wilayah Domisili Sulawesi Utara &amp; Kontak
+          </h4>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Tentukan wilayah kepengurusan DPD/DPC/DPRt serta alamat domisili dan kontak anggota.
+          </p>
+        </div>
         {isAnyLocked && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/90 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800 text-[10px] font-bold">
-            <Lock className="w-3 h-3" />
-            <span>Wilayah Dibatasi Sesuai Tingkatan Akun</span>
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[10px] font-bold">
+            Wilayah Dibatasi Sesuai Tingkatan Akun
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-1">
             <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
@@ -177,8 +175,8 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <div className="sm:col-span-6 space-y-1">
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+        <div className="sm:col-span-8 space-y-1">
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
             Alamat Domisili Lengkap *
           </label>
@@ -191,7 +189,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
           />
         </div>
 
-        <div className="sm:col-span-3 space-y-1">
+        <div className="sm:col-span-4 space-y-1">
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
             RT / RW <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">(Opsional)</span>
           </label>
@@ -203,7 +201,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
               value={rtNumber}
               onChange={(e) => setRtNumber(e.target.value)}
               placeholder="RT"
-              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-center"
+              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-center text-slate-900 dark:text-white"
             />
             <span className="text-xs text-slate-400">/</span>
             <input
@@ -213,30 +211,13 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
               value={rwNumber}
               onChange={(e) => setRwNumber(e.target.value)}
               placeholder="RW"
-              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-center"
+              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-center text-slate-900 dark:text-white"
             />
           </div>
         </div>
-
-        <div className="sm:col-span-3 space-y-1">
-          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
-            Sayap <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
-          </label>
-          <select
-            value={sayap}
-            onChange={(e) => setSayap(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
-          >
-            {DPP_SAYAP_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1">
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
             Nomor HP / WhatsApp <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">(Opsional)</span>

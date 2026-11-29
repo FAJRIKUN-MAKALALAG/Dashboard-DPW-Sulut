@@ -18,7 +18,6 @@ export const VALID_MAIN_TABS: MainNavTab[] = [
   'dashboard',
   'analytics',
   'portal',
-  'rekrutmen',
   'ekta_dpp',
   'dpw',
   'dpd',
@@ -60,7 +59,9 @@ export function parseCurrentRoute(): ParsedRouteParams {
   const isClean = params.get('clean') === 'true';
 
   let tab: MainNavTab | null = null;
-  if (rawTab && (VALID_MAIN_TABS as string[]).includes(rawTab)) {
+  if (rawTab === 'rekrutmen') {
+    tab = 'ekta_dpp';
+  } else if (rawTab && (VALID_MAIN_TABS as string[]).includes(rawTab)) {
     tab = rawTab as MainNavTab;
   }
 
@@ -116,7 +117,6 @@ export function isTabPermitted(tab: MainNavTab, session?: UserSession): boolean 
     case 'portal':
     case 'members':
       return true;
-    case 'rekrutmen':
     case 'ekta_dpp':
       return true;
     case 'inventory':
@@ -213,6 +213,8 @@ export function formatDocumentTitle(
       return `Executive Analytics — ${baseSuffix}`;
     case 'portal':
       return `Profil Saya — ${baseSuffix}`;
+    case 'ekta_dpp':
+      return `Pendaftaran Anggota — ${baseSuffix}`;
     case 'dpw':
       return `Struktur DPW Sulawesi Utara — ${baseSuffix}`;
     case 'dpd':

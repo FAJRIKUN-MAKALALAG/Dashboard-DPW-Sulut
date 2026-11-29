@@ -1,12 +1,8 @@
 import React from 'react';
 import {
-  Printer,
   X,
-  FileSpreadsheet,
   ChevronDown,
   ChevronUp,
-  PenTool,
-  SlidersHorizontal,
 } from 'lucide-react';
 
 interface TerritorialPrintToolbarProps {
@@ -114,7 +110,6 @@ export const TerritorialPrintToolbar: React.FC<TerritorialPrintToolbarProps> = (
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
-            <PenTool className="w-3.5 h-3.5" />
             <span>Atur Tanda Tangan</span>
             {showSettings ? (
               <ChevronUp className="w-3.5 h-3.5" />
@@ -137,7 +132,6 @@ export const TerritorialPrintToolbar: React.FC<TerritorialPrintToolbarProps> = (
           }`}
           title="Tampilkan atau sembunyikan filter & pengaturan cetak"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">
             {showControlsPanel ? 'Sembunyikan Filter' : 'Filter & Atur'}
           </span>
@@ -180,7 +174,6 @@ export const TerritorialPrintToolbar: React.FC<TerritorialPrintToolbarProps> = (
             onClick={onExportExcel}
             className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1 cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
             <span>Excel</span>
           </button>
         </div>
@@ -190,7 +183,6 @@ export const TerritorialPrintToolbar: React.FC<TerritorialPrintToolbarProps> = (
           onClick={onPrint}
           className="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs"
         >
-          <Printer className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Cetak / Simpan PDF ({selectedPrintCount})</span>
           <span className="sm:hidden">PDF</span>
         </button>

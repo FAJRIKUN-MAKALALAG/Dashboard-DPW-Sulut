@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  ArrowLeft,
-  Building2,
-  Building,
-  MapPin,
-  Home,
-  CheckCircle2,
-  Users,
-  AlertCircle,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { SulutRegion } from '../../types';
 
 interface TerritorySelectorBarProps {
@@ -62,12 +53,8 @@ export const TerritorySelectorBar: React.FC<TerritorySelectorBarProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-[#1A3282]/10 dark:bg-slate-800 text-[#1A3282] dark:text-slate-200 border border-[#1A3282]/20 dark:border-slate-700 flex items-center gap-1 uppercase tracking-wider">
-              {level === 'DPW' && <Building2 className="w-3 h-3 text-[#1A3282] dark:text-[#FDB813]" />}
-              {level === 'DPD' && <Building className="w-3 h-3 text-[#1A3282] dark:text-[#FDB813]" />}
-              {level === 'DPC' && <MapPin className="w-3 h-3 text-[#1A3282] dark:text-[#FDB813]" />}
-              {level === 'DPRt' && <Home className="w-3 h-3 text-[#1A3282] dark:text-[#FDB813]" />}
-              <span>STRUKTUR {level}</span>
+            <span className="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-[#1A3282]/10 dark:bg-slate-800 text-[#1A3282] dark:text-slate-200 border border-[#1A3282]/20 dark:border-slate-700 uppercase tracking-wider">
+              STRUKTUR {level}
             </span>
             <span className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400">
               DPW Sulawesi Utara
@@ -94,8 +81,7 @@ export const TerritorySelectorBar: React.FC<TerritorySelectorBarProps> = ({
         {/* Territory Selectors - Responsive Grid on Mobile/Tablet, Flex on Desktop */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-stretch lg:items-center gap-2">
           {level !== 'DPW' && (
-            <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 min-w-0">
-              <Building className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 min-w-0">
               <div className="text-left min-w-0 flex-1">
                 <span className="block text-[9.5px] font-bold text-slate-400 uppercase tracking-wider">
                   Pilih DPD (Kab/Kota)
@@ -127,8 +113,7 @@ export const TerritorySelectorBar: React.FC<TerritorySelectorBarProps> = ({
           )}
 
           {(level === 'DPC' || level === 'DPRt') && (
-            <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 min-w-0">
-              <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 min-w-0">
               <div className="text-left min-w-0 flex-1">
                 <span className="block text-[9.5px] font-bold text-slate-400 uppercase tracking-wider">
                   Pilih DPC (Kecamatan)
@@ -159,8 +144,7 @@ export const TerritorySelectorBar: React.FC<TerritorySelectorBarProps> = ({
           )}
 
           {level === 'DPRt' && (
-            <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 min-w-0 sm:col-span-2 lg:col-span-1">
-              <Home className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 min-w-0 sm:col-span-2 lg:col-span-1">
               <div className="text-left min-w-0 flex-1">
                 <span className="block text-[9.5px] font-bold text-slate-400 uppercase tracking-wider">
                   Pilih DPRt (Desa/Kel.)
@@ -187,58 +171,49 @@ export const TerritorySelectorBar: React.FC<TerritorySelectorBarProps> = ({
 
       {/* Progress & Metrics KPI Cards (Compact 3-Col Grid even on Mobile/Tablet) */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-3.5 mt-3.5 border-t border-slate-100 dark:border-slate-800">
-        <div className="bg-slate-50/70 dark:bg-slate-950/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
-              Keterisian
+        <div className="bg-slate-50/70 dark:bg-slate-950/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
+            Keterisian
+          </span>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-base sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+              {completionPercentage}%
             </span>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span className="text-base sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-                {completionPercentage}%
-              </span>
-              <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    completionPercentage >= 100 ? 'bg-emerald-500' : 'bg-[#FDB813]'
-                  }`}
-                />
-                {completionPercentage >= 100 ? 'Lengkap' : 'Proses'}
-              </span>
-            </div>
+            <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  completionPercentage >= 100 ? 'bg-emerald-500' : 'bg-[#FDB813]'
+                }`}
+              />
+              {completionPercentage >= 100 ? 'Lengkap' : 'Proses'}
+            </span>
           </div>
-          <CheckCircle2 className="hidden sm:block w-4 h-4 text-slate-400 shrink-0" />
         </div>
 
-        <div className="bg-slate-50/70 dark:bg-slate-950/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
-              Terisi
+        <div className="bg-slate-50/70 dark:bg-slate-950/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
+            Terisi
+          </span>
+          <div className="flex items-baseline gap-1 mt-0.5">
+            <span className="text-base sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+              {filledCount}
             </span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-base sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-                {filledCount}
-              </span>
-              <span className="text-[10px] sm:text-xs text-slate-400 font-mono">
-                /{totalRows}
-              </span>
-            </div>
+            <span className="text-[10px] sm:text-xs text-slate-400 font-mono">
+              /{totalRows}
+            </span>
           </div>
-          <Users className="hidden sm:block w-4 h-4 text-slate-400 shrink-0" />
         </div>
 
-        <div className="bg-slate-50/70 dark:bg-slate-950/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
-              Lowong
+        <div className="bg-slate-50/70 dark:bg-slate-950/50 rounded-lg p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-800">
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block truncate">
+            Lowong
+          </span>
+          <div className="flex items-baseline gap-1 mt-0.5">
+            <span className="text-base sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+              {emptyCount}
             </span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-base sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-                {emptyCount}
-              </span>
-              <span className="hidden sm:inline text-xs text-slate-400">posisi</span>
-            </div>
+            <span className="hidden sm:inline text-xs text-slate-400">posisi</span>
           </div>
-          <AlertCircle className="hidden sm:block w-4 h-4 text-slate-400 shrink-0" />
         </div>
       </div>
 

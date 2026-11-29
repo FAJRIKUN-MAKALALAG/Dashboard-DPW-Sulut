@@ -2,14 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Member, MemberStatus, UserSession } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
 import { compressImageFile } from '../utils/imageUtils';
-import {
-  UserPlus,
-  X,
-  AlertCircle,
-  ChevronRight,
-  ChevronLeft,
-  Lock,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { referralService } from '../services/referralService';
 import { isDpdMatch, isDpcMatch, isDprtMatch } from '../utils/structureReadinessUtils';
 import {
@@ -538,18 +531,13 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
         {/* Header */}
         <div className="p-3.5 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-10 shrink-0 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1A3282] text-white flex items-center justify-center shrink-0">
-                <UserPlus className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                  Pendaftaran Anggota Baru
-                </h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                  DPW Partai NasDem Sulawesi Utara · Scan Kamera / Upload e-KTP
-                </p>
-              </div>
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                Pendaftaran Anggota Baru
+              </h3>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                DPW Partai NasDem Sulawesi Utara · Scan Kamera / Upload e-KTP
+              </p>
             </div>
             <button
               type="button"
@@ -576,15 +564,13 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
           <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 md:p-6 space-y-4 sm:space-y-5">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs">
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {ocrTerritoryNotice && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs flex items-center gap-2">
-                <Lock className="w-4 h-4 shrink-0 text-slate-500" />
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs">
                 <span>{ocrTerritoryNotice}</span>
               </div>
             )}
@@ -614,7 +600,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                     className="btn-white w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer shrink-0"
                   >
                     <span>Isi Manual Tanpa Foto KTP</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -763,7 +748,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                 onClick={handlePrevStep}
                 className="btn-white px-3.5 sm:px-4 py-2.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <ChevronLeft className="w-4 h-4" />
                 <span>Kembali</span>
               </button>
             ) : (
@@ -783,14 +767,12 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                 className="flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white shadow-2xs cursor-pointer transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>Lanjut ke Tahap {step + 1}</span>
-                <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="submit"
                 className="flex-1 sm:flex-initial px-6 py-2.5 text-xs font-bold rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white shadow-2xs cursor-pointer transition-colors flex items-center justify-center gap-2"
               >
-                <UserPlus className="w-4 h-4" />
                 <span>Simpan & Daftarkan Anggota</span>
               </button>
             )}

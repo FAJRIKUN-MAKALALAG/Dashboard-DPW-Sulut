@@ -1,17 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import {
-  ArrowLeftRight,
-  CheckCircle2,
-  AlertCircle,
-  AlertTriangle,
-  Search,
-  Filter,
-  Download,
-  Info,
-  Award,
-  Sparkles,
-  Building2,
-} from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { GridRowItem } from './MatrixTableSheet';
 import { Member } from '../../types';
@@ -178,8 +165,7 @@ export const StructureComparisonTable: React.FC<StructureComparisonTableProps> =
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] border border-indigo-200 dark:border-indigo-800 flex items-center gap-1.5">
-                <ArrowLeftRight className="w-3.5 h-3.5 text-indigo-600" />
+              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] border border-indigo-200 dark:border-indigo-800">
                 Mode Komparasi 1-to-1
               </span>
               <span className="text-xs text-slate-400 dark:text-slate-500">•</span>
@@ -200,7 +186,6 @@ export const StructureComparisonTable: React.FC<StructureComparisonTableProps> =
               onClick={handleExportComparison}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 shadow-xs cursor-pointer transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
               <span>Unduh Tabel Komparasi</span>
             </button>
           </div>
@@ -286,29 +271,20 @@ export const StructureComparisonTable: React.FC<StructureComparisonTableProps> =
             </button>
           </div>
 
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div>
             <input
               type="text"
               placeholder="Cari komparasi jabatan atau nama..."
               value={activeSearch}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full sm:w-72 pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+              className="w-full sm:w-72 px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
             />
           </div>
         </div>
       </div>
 
       {/* Comparison Tables per Section */}
-      {comparisonSections.map((sec, secIdx) => {
-        const icon = sec.isPertimbangan ? (
-          <Award className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-        ) : sec.isPakar ? (
-          <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-        ) : (
-          <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-        );
-
+      {comparisonSections.map((sec) => {
         return (
           <div
             key={sec.subOrg}
@@ -316,15 +292,12 @@ export const StructureComparisonTable: React.FC<StructureComparisonTableProps> =
           >
             {/* Header */}
             <div className="bg-slate-50 dark:bg-slate-800/90 px-4 py-3 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">{icon}</div>
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                    {sec.subOrg}
-                  </span>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Keterisian: {sec.filledCount} dari {sec.allRowsCount} slot baku
-                  </div>
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                  {sec.subOrg}
+                </span>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Keterisian: {sec.filledCount} dari {sec.allRowsCount} slot baku
                 </div>
               </div>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
@@ -384,12 +357,10 @@ export const StructureComparisonTable: React.FC<StructureComparisonTableProps> =
                           <td className="py-1.5 px-2 text-center">
                             {isFilled ? (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                                <CheckCircle2 className="w-2.5 h-2.5" />
                                 TERISI
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-                                <AlertTriangle className="w-2.5 h-2.5" />
                                 LOWONG
                               </span>
                             )}
@@ -439,14 +410,12 @@ export const StructureComparisonTable: React.FC<StructureComparisonTableProps> =
                           {/* Catatan Kesesuaian */}
                           <td className="py-2.5 px-4 text-[11px]">
                             {isFilled ? (
-                              <span className="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
-                                <span>Sesuai Dokumen SK</span>
+                              <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                                Sesuai Dokumen SK
                               </span>
                             ) : (
-                              <span className="text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                                <AlertCircle className="w-3 h-3 text-amber-500 shrink-0" />
-                                <span>Posisi lowong di SK</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-medium">
+                                Posisi lowong di SK
                               </span>
                             )}
                           </td>

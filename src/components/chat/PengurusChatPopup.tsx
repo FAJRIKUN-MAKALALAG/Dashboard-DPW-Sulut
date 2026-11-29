@@ -2,18 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Minus,
-  ShieldCheck,
-  Shield,
-  Sparkles,
-  Lock,
-  MessageSquare,
   MessageSquareText,
   RefreshCw,
   ArrowLeft,
   ChevronDown,
-  Users,
-  Check,
-  UserCheck,
 } from 'lucide-react';
 import { UserSession } from '../../types';
 import { SupportMessage, ChatCategory, AdminTargetOption } from './types';
@@ -258,13 +250,11 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
             </div>
 
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-white truncate flex items-center gap-1.5">
+              <div className="text-xs sm:text-sm font-bold text-white truncate">
                 <span className="sm:hidden">Chat Admin DPW</span>
                 <span className="hidden sm:inline">Pusat Bantuan &amp; Chat Admin DPW</span>
-                <Sparkles className="w-3.5 h-3.5 text-[#FFDD00] shrink-0" />
               </div>
-              <div className="text-[10px] text-blue-200 truncate flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3 h-3 text-emerald-300 shrink-0" />
+              <div className="text-[10px] text-blue-200 truncate mt-0.5">
                 <span className="truncate sm:hidden">
                   {selectedTarget?.isDefaultTeam
                     ? 'Respon Cepat DPW'
@@ -287,7 +277,6 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
               className="md:hidden flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40 text-[11px] font-bold cursor-pointer transition-colors"
               title="Ganti Admin Tujuan"
             >
-              <Users className="w-3.5 h-3.5 text-[#FFDD00]" />
               <span className="max-w-[110px] truncate">
                 {selectedTarget?.isDefaultTeam ? 'Tim DPW' : selectedTarget?.name}
               </span>
@@ -325,8 +314,7 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
           <div className="hidden md:flex flex-col w-72 lg:w-80 border-r border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/60 p-3.5 shrink-0 overflow-y-auto space-y-2.5">
             <div className="px-1 pt-0.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#1A3282] dark:text-amber-400" />
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   <span>Pilih Tujuan Admin</span>
                 </span>
                 <span className="text-[9px] px-1.5 py-0.2 rounded-full font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
@@ -400,10 +388,7 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
 
                     {isSelected && (
                       <div className="mt-2 pt-1.5 border-t border-white/20 flex items-center justify-between text-[10px] text-amber-300 font-bold">
-                        <span className="flex items-center gap-1">
-                          <Check className="w-3 h-3 text-[#FFDD00]" />
-                          <span>Admin Terpilih</span>
-                        </span>
+                        <span>Admin Terpilih</span>
                         <span className="text-[9px] text-emerald-300 flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           Siap Menerima
@@ -416,8 +401,7 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
             </div>
 
             {/* Footnote Keamanan & Info */}
-            <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/50 text-[10px] text-slate-600 dark:text-blue-300 flex items-start gap-2">
-              <Lock className="w-3.5 h-3.5 text-[#1A3282] dark:text-blue-400 shrink-0 mt-0.5" />
+            <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/50 text-[10px] text-slate-600 dark:text-blue-300">
               <div className="leading-snug">
                 <strong>Privasi Terjamin:</strong> Pesan Anda hanya dapat diakses oleh Anda dan admin DPW yang berwenang.
               </div>
@@ -450,9 +434,6 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
             <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-1.5 bg-slate-50/40 dark:bg-slate-950/40">
               {messages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 dark:text-slate-500 space-y-2.5">
-                  <div className="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-slate-800 flex items-center justify-center text-[#1A3282] dark:text-blue-300 shadow-xs">
-                    <MessageSquare className="w-7 h-7" />
-                  </div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
                     Belum ada percakapan
                   </h4>
@@ -502,12 +483,9 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
         <div className="md:hidden fixed inset-0 z-[10000] bg-slate-950/60 backdrop-blur-xs flex flex-col justify-end p-2 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[80vh] flex flex-col space-y-3 animate-in slide-in-from-bottom-5 duration-200">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#1A3282] dark:text-amber-400" />
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Pilih Admin Tujuan Chat
-                </h4>
-              </div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                Pilih Admin Tujuan Chat
+              </h4>
               <button
                 type="button"
                 onClick={() => setIsMobileAdminPickerOpen(false)}
@@ -557,9 +535,6 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
                         {adm.jabatan || 'Admin DPW'}
                       </div>
                     </div>
-                    {isSelected && (
-                      <Check className="w-4 h-4 text-[#FFDD00] shrink-0 mt-1" />
-                    )}
                   </button>
                 );
               })}

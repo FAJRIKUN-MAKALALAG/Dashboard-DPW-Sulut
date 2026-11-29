@@ -8,16 +8,6 @@ import {
   isDprtScopedRole,
   isDpwScopedRole,
 } from '../../utils/permissionUtils';
-import {
-  FileSpreadsheet,
-  Printer,
-  KeyRound,
-  Download,
-  ShieldCheck,
-  Building2,
-  Eye,
-  EyeOff,
-} from 'lucide-react';
 
 interface DashboardHeaderProps {
   session?: UserSession;
@@ -42,7 +32,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   const isDpwAdmin = isDpwScopedRole(session?.role);
   const isDprt = isDprtScopedRole(session?.role);
 
-  // Hitung jumlah DPC dan DPRt kontekstual sesuai wilayah akun
   const currentRegion = useMemo(() => {
     if (!session?.dpdAccess || session.dpdAccess === 'ALL') return null;
     return SULUT_REGIONS.find((r) => isDpdMatch(r.name, session.dpdAccess)) || null;
@@ -80,15 +69,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xs transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-      {/* ========================================================================= */}
-      {/* LEFT SECTION: BRANDING, TITLE & RESPONSIVE SUBTITLE                       */}
-      {/* ========================================================================= */}
       <div className="space-y-1 flex-1 min-w-0">
-        {/* Top Badges & Role Status */}
         <div className="flex items-center gap-2 flex-wrap">
           {isSuperAdmin ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1A3282] text-white dark:bg-[#21409A] uppercase tracking-wider font-mono">
-              <ShieldCheck className="w-3 h-3 text-[#FFDD00]" />
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1A3282] text-white dark:bg-[#21409A] uppercase tracking-wider font-mono">
               SUPER ADMIN
             </span>
           ) : (
@@ -113,9 +97,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               : 'Provinsi Sulawesi Utara'}
           </span>
 
-          {/* Quick Territorial Counts Pill (Tablet & PC Landscape) */}
-          <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 pl-2 border-l border-slate-200 dark:border-slate-800">
-            <Building2 className="w-3 h-3 text-slate-400" />
+          <span className="hidden md:inline-flex items-center text-[11px] font-mono text-slate-500 dark:text-slate-400 pl-2 border-l border-slate-200 dark:border-slate-800">
             {isDpc && session?.dpcAccess && session.dpcAccess !== 'ALL' ? (
               <span>1 DPC Kec. {session.dpcAccess} &bull; {dpcVillagesCount} DPRt (Desa/Kelurahan)</span>
             ) : isDprt && session?.dprtAccess && session.dprtAccess !== 'ALL' ? (
@@ -128,81 +110,64 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </span>
         </div>
 
-        {/* Responsive Heading */}
         <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug break-words">
           {dashboardTitle}
         </h2>
 
-        {/* Responsive Subtitle */}
         <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-4xl">
           {dashboardSubtitle}
         </p>
       </div>
 
-      {/* ========================================================================= */}
-      {/* RIGHT SECTION: ACTIONS WITH HIDE/SHOW TOGGLE                              */}
-      {/* ========================================================================= */}
       <div className="flex flex-wrap items-center gap-2 shrink-0">
-        {/* PRIMARY ACTIONS: ADMIN (Super Admin only) */}
         {session?.role === 'SUPER_ADMIN' && onOpenUserManagement && (
           <button
             onClick={onOpenUserManagement}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white dark:bg-[#21409A] dark:hover:bg-blue-700 cursor-pointer shadow-2xs transition-all"
+            className="flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white dark:bg-[#21409A] dark:hover:bg-blue-700 cursor-pointer shadow-2xs transition-all"
             title="Buka panel manajemen akun & hak akses admin se-Sulut"
           >
-            <KeyRound className="w-3.5 h-3.5 shrink-0" />
             <span className="whitespace-nowrap">Kelola Akun</span>
           </button>
         )}
 
-        {/* Hide / Show Toggle Button */}
         <button
           type="button"
           onClick={() => setShowActions(!showActions)}
-          className={`flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border cursor-pointer transition-colors shadow-2xs ${
+          className={`flex items-center justify-center px-3 py-1.5 text-xs font-semibold rounded-xl border cursor-pointer transition-colors shadow-2xs ${
             showActions
               ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white border-slate-300 dark:border-slate-600'
               : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
           }`}
           title={showActions ? 'Sembunyikan tombol ekspor dan aksi' : 'Tampilkan tombol ekspor dan dokumen'}
         >
-          {showActions ? (
-            <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
-          ) : (
-            <Eye className="w-3.5 h-3.5 text-slate-500" />
-          )}
           <span>{showActions ? 'Tutup Aksi' : 'Aksi & Ekspor'}</span>
         </button>
 
-        {/* Secondary Actions Collapsible */}
         {showActions && (
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 animate-in fade-in duration-150">
             {onOpenDownloadTemplate && (
               <button
                 onClick={onOpenDownloadTemplate}
-                className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shadow-2xs transition-colors"
+                className="flex items-center justify-center px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shadow-2xs transition-colors"
                 title="Unduh format template resmi Excel"
               >
-                <Download className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                 <span>Template</span>
               </button>
             )}
 
             <button
               onClick={onExportExcel}
-              className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shadow-2xs transition-colors"
+              className="flex items-center justify-center px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shadow-2xs transition-colors"
               title="Unduh data anggota aktif dalam format Excel"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
               <span>Ekspor Excel</span>
             </button>
 
             <button
               onClick={onOpenPrintReport}
-              className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shadow-2xs transition-colors"
+              className="flex items-center justify-center px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shadow-2xs transition-colors"
               title="Cetak laporan eksekutif resmi / PDF"
             >
-              <Printer className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
               <span>Cetak PDF</span>
             </button>
           </div>

@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { Upload, Trash2, AlertTriangle, Loader2 } from 'lucide-react';
 
 interface ExcelUploadZoneProps {
   selectedFile: File | null;
@@ -74,9 +73,6 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
           className="hidden"
         />
         <div className="flex flex-col items-center justify-center gap-2">
-          <div className="p-3 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400">
-            <Upload className="w-6 h-6" />
-          </div>
           <div>
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               {selectedFile ? selectedFile.name : 'Klik untuk memilih berkas atau seret ke sini'}
@@ -105,7 +101,6 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-rose-700 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900/60 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           title={`Hapus semua data ${existingCount} pengurus di ${territoryDisplayName} agar bersih sebelum import baru`}
         >
-          <Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
           <span>Hapus Semua Data Wilayah Ini ({existingCount})</span>
         </button>
       </div>
@@ -113,16 +108,13 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
       {/* Dialog Konfirmasi Hapus Bersih Data Wilayah */}
       {showConfirmClear && (
         <div className="mt-3 p-3.5 rounded-xl border border-rose-300 dark:border-rose-900/80 bg-rose-50/90 dark:bg-rose-950/50 space-y-2 animate-in fade-in duration-150">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-            <div className="text-xs text-rose-900 dark:text-rose-200">
-              <p className="font-bold">
-                Konfirmasi Hard Delete Seluruh Data Pengurus {territoryDisplayName}?
-              </p>
-              <p className="text-[11px] text-rose-800 dark:text-rose-300 mt-0.5">
-                Tindakan ini akan menghapus <strong>{existingCount} pengurus</strong> di {territoryDisplayName} dari database (melalui backend) dan layar matriks. Gunakan untuk memastikan tidak ada pengurus duplikat saat mengunggah file Excel baru.
-              </p>
-            </div>
+          <div className="text-xs text-rose-900 dark:text-rose-200">
+            <p className="font-bold">
+              Konfirmasi Hard Delete Seluruh Data Pengurus {territoryDisplayName}?
+            </p>
+            <p className="text-[11px] text-rose-800 dark:text-rose-300 mt-0.5">
+              Tindakan ini akan menghapus <strong>{existingCount} pengurus</strong> di {territoryDisplayName} dari database (melalui backend) dan layar matriks. Gunakan untuk memastikan tidak ada pengurus duplikat saat mengunggah file Excel baru.
+            </p>
           </div>
           <div className="flex items-center justify-end gap-2 pt-1">
             <button
@@ -143,15 +135,9 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs cursor-pointer disabled:opacity-50"
             >
               {isClearing ? (
-                <>
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>Menghapus...</span>
-                </>
+                <span>Menghapus...</span>
               ) : (
-                <>
-                  <Trash2 className="w-3 h-3" />
-                  <span>Ya, Hapus Semua Data Wilayah Ini</span>
-                </>
+                <span>Ya, Hapus Semua Data Wilayah Ini</span>
               )}
             </button>
           </div>

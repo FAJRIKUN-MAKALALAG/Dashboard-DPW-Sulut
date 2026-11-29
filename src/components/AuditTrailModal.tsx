@@ -1,28 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { AuditLog, UserSession } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
-import {
-  X,
-  History,
-  Clock,
-  ArrowRight,
-  Search,
-  Filter,
-  RotateCcw,
-  Download,
-  ShieldCheck,
-  User,
-  FileSpreadsheet,
-  AlertTriangle,
-  UserPlus,
-  RefreshCw,
-  FileEdit,
-  Trash2,
-  Calendar,
-  Building2,
-  CheckCircle2,
-  Loader2,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { AuditService } from '../services/auditService';
 import { saveAuditLogs } from '../utils/storage';
 
@@ -201,43 +180,36 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
         return {
           label: 'Mutasi Status',
           color: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-          icon: RefreshCw,
         };
       case 'CREATE':
         return {
           label: 'Kader Baru',
           color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-          icon: UserPlus,
         };
       case 'IMPORT_MASSAL':
         return {
           label: 'Import Excel',
           color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-          icon: FileSpreadsheet,
         };
       case 'UPDATE':
         return {
           label: 'Update Data',
           color: 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-          icon: FileEdit,
         };
       case 'DELETE':
         return {
           label: 'Hapus Data',
           color: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-          icon: Trash2,
         };
       case 'DELETE_REQUEST':
         return {
           label: 'Permohonan Hapus',
           color: 'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-          icon: AlertTriangle,
         };
       default:
         return {
           label: action,
           color: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700',
-          icon: ShieldCheck,
         };
     }
   };
@@ -256,18 +228,13 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
           {/* Header */}
           <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-                  <History className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                    Log Riwayat Audit & Mutasi Keanggotaan
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Rekam jejak setiap mutasi, soft-delete, operator, dan alasan operasional lapangan
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                  Log Riwayat Audit & Mutasi Keanggotaan
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Rekam jejak setiap mutasi, soft-delete, operator, dan alasan operasional lapangan
+                </p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -275,19 +242,19 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                   <button
                     onClick={() => setShowConfirmClear(true)}
                     disabled={isClearing}
-                    className="btn-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-rose-200 dark:border-rose-900"
+                    className="btn-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer shadow-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-rose-200 dark:border-rose-900"
                     title="Hapus Seluruh Riwayat Audit (Khusus Super Admin)"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                    <span className="sm:hidden">Hapus</span>
                     <span className="hidden sm:inline">Hapus Seluruh Riwayat</span>
                   </button>
                 )}
                 <button
                   onClick={handleExportCsv}
-                  className="btn-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs hover:border-emerald-400"
+                  className="btn-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer shadow-xs hover:border-emerald-400"
                   title="Ekspor Hasil Audit ke CSV/Excel"
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="sm:hidden">CSV</span>
                   <span className="hidden sm:inline">Ekspor CSV</span>
                 </button>
                 <button
@@ -303,18 +270,13 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
             {/* Dialog Konfirmasi Hapus Seluruh Riwayat Audit (Khusus Super Admin) */}
             {showConfirmClear && (
               <div className="mt-3 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 space-y-2.5 animate-in fade-in">
-                <div className="flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/60 flex items-center justify-center shrink-0 text-rose-600 dark:text-rose-400">
-                    <AlertTriangle className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-rose-900 dark:text-rose-100">
-                      Konfirmasi Penghapusan Seluruh Riwayat Audit
-                    </h4>
-                    <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5 leading-relaxed">
-                      Tindakan ini akan menghapus permanen <strong>{logs.length} catatan log audit mutasi</strong> dari server database. Apakah Anda yakin ingin membersihkan seluruh riwayat audit?
-                    </p>
-                  </div>
+                <div>
+                  <h4 className="text-xs font-bold text-rose-900 dark:text-rose-100">
+                    Konfirmasi Penghapusan Seluruh Riwayat Audit
+                  </h4>
+                  <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5 leading-relaxed">
+                    Tindakan ini akan menghapus permanen <strong>{logs.length} catatan log audit mutasi</strong> dari server database. Apakah Anda yakin ingin membersihkan seluruh riwayat audit?
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-1">
@@ -330,18 +292,12 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                     type="button"
                     disabled={isClearing}
                     onClick={handleExecuteClearAll}
-                    className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-xs"
                   >
                     {isClearing ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Menghapus...</span>
-                      </>
+                      <span>Menghapus...</span>
                     ) : (
-                      <>
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Hapus Seluruhnya</span>
-                      </>
+                      <span>Hapus Seluruhnya</span>
                     )}
                   </button>
                 </div>
@@ -349,15 +305,13 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
             )}
 
             {clearSuccessMsg && (
-              <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
                 <span>{clearSuccessMsg}</span>
               </div>
             )}
 
             {clearErrorMsg && (
-              <div className="mt-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <div className="mt-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold">
                 <span>{clearErrorMsg}</span>
               </div>
             )}
@@ -368,13 +322,12 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                 {/* Search Bar */}
                 <div className="sm:col-span-8 relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari nama kader, NIK, operator, DPD, atau alasan mutasi..."
-                    className="w-full pl-9 pr-8 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg placeholder-slate-400 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 pr-8 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg placeholder-slate-400 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   {searchQuery && (
                     <button
@@ -498,9 +451,8 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                 {hasActiveFilter && (
                   <button
                     onClick={resetAllFilters}
-                    className="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 flex items-center gap-1 font-semibold cursor-pointer hover:underline"
+                    className="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 font-semibold cursor-pointer hover:underline"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Semua Filter</span>
                   </button>
                 )}
@@ -512,9 +464,6 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
           <div className="p-5 sm:p-6 flex-1 overflow-y-auto space-y-3">
             {filteredLogs.length === 0 ? (
               <div className="text-center py-16 space-y-3 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                  <Filter className="w-6 h-6" />
-                </div>
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">
                     Tidak Ada Catatan Audit yang Cocok
@@ -535,7 +484,6 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
             ) : (
               filteredLogs.map((log) => {
                 const actionBadge = getActionBadge(log.action);
-                const ActionIcon = actionBadge.icon;
 
                 return (
                   <div
@@ -545,7 +493,6 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                     {/* Top Row: Timestamp, DPD, Operator, Action Badge */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/60 pb-2">
                       <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                        <Clock className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                         <span className="font-semibold text-slate-800 dark:text-slate-200">{log.timestamp}</span>
                         <span>·</span>
                         <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-blue-700 dark:text-blue-300">
@@ -556,9 +503,8 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                       <div className="flex items-center gap-2">
                         {/* Action Badge */}
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 ${actionBadge.color}`}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${actionBadge.color}`}
                         >
-                          <ActionIcon className="w-3 h-3" />
                           <span>{actionBadge.label}</span>
                         </span>
 
@@ -585,7 +531,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                           <span className="text-emerald-700 dark:text-emerald-400 line-through opacity-75">
                             {log.previousStatus}
                           </span>
-                          <ArrowRight className="w-3 h-3 text-slate-400" />
+                          <span className="text-slate-400">→</span>
                           <span className="text-rose-600 dark:text-rose-400 font-bold">
                             {log.newStatus}
                           </span>

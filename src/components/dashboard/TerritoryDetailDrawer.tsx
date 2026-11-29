@@ -11,7 +11,6 @@ import {
   getMemberSubOrgCategory,
 } from '../../utils/structureReadinessUtils';
 import { isJobTitleMatch } from '../../utils/jobMatchingUtils';
-import { ShieldCheck, MapPin, Layers } from 'lucide-react';
 import {
   DrawerHeader,
   DpdSlotsTab,
@@ -305,7 +304,6 @@ export const TerritoryDetailDrawer: React.FC<TerritoryDetailDrawerProps> = ({
                     : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   <span className="hidden xs:inline">Formasi </span>36 DPD
                 </span>
@@ -322,14 +320,13 @@ export const TerritoryDetailDrawer: React.FC<TerritoryDetailDrawerProps> = ({
                   setSelectedDpcForDrilldown(null);
                   setActiveTab('dpc');
                 }}
-                className={`pb-2.5 transition-colors cursor-pointer flex items-center gap-1.5 border-b-2 font-semibold shrink-0 ${
+                className={`pb-2.5 transition-colors cursor-pointer border-b-2 font-semibold shrink-0 ${
                   activeTab === 'dpc'
                     ? 'border-blue-600 text-blue-600 dark:text-blue-400'
                     : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span>DPC Kecamatan ({regionInfo.subdistricts.length})</span>
+                DPC Kecamatan ({regionInfo.subdistricts.length})
               </button>
             )}
 
@@ -341,16 +338,13 @@ export const TerritoryDetailDrawer: React.FC<TerritoryDetailDrawerProps> = ({
                 }
                 setActiveTab('dprt');
               }}
-              className={`pb-2.5 transition-colors cursor-pointer flex items-center gap-1.5 border-b-2 font-semibold shrink-0 ${
+              className={`pb-2.5 transition-colors cursor-pointer border-b-2 font-semibold shrink-0 ${
                 activeTab === 'dprt'
                   ? 'border-blue-600 text-blue-600 dark:text-blue-400'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {isDpcScoped ? `DPRt Desa Kec. ${validSessionDpc}` : `Basis Ranting DPRt (${totalDprtTarget})`}
-              </span>
+              {isDpcScoped ? `DPRt Desa Kec. ${validSessionDpc}` : `Basis Ranting DPRt (${totalDprtTarget})`}
             </button>
           </div>
 
