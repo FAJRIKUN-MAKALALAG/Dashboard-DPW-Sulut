@@ -23,6 +23,7 @@ export interface AdminPanelOnlineUser {
   subTerritory: string;
   lastSeenAt: string;
   secondsAgo: number;
+  isOnline?: boolean;
 }
 
 export interface AdminPanelOnlineTerritoryGroup {
@@ -59,6 +60,8 @@ export interface AdminPanelTelemetry {
     accountsByCategory: AdminPanelRoleCategoryCounts;
     onlineUsers?: AdminPanelOnlineUser[];
     onlineByTerritory?: AdminPanelOnlineTerritoryGroup[];
+    activeTodayUsers?: AdminPanelOnlineUser[];
+    activeTodayByTerritory?: AdminPanelOnlineTerritoryGroup[];
   };
   members: {
     total: number;

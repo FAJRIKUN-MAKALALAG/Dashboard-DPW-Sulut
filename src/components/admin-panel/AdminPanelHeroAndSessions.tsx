@@ -15,7 +15,7 @@ interface AdminPanelHeroAndSessionsProps {
 
 export const AdminPanelHeroAndSessions: React.FC<AdminPanelHeroAndSessionsProps> = ({ data }) => {
   const [isDbInfoOpen, setIsDbInfoOpen] = useState(false);
-  const [isOnlineModalOpen, setIsOnlineModalOpen] = useState(false);
+  const [sessionModalMode, setSessionModalMode] = useState<'online' | 'today' | null>(null);
   const sessions = data?.sessions;
   const members = data?.members;
   const database = data?.database;
@@ -74,11 +74,11 @@ export const AdminPanelHeroAndSessions: React.FC<AdminPanelHeroAndSessionsProps>
         <div
           role="button"
           tabIndex={0}
-          onClick={() => setIsOnlineModalOpen(true)}
+          onClick={() => setSessionModalMode('online')}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              setIsOnlineModalOpen(true);
+              setSessionModalMode('online');
             }
           }}
           className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-emerald-500 hover:border-emerald-500/60 dark:hover:border-emerald-400/60 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between cursor-pointer transition-colors text-left"
@@ -221,28 +221,76 @@ export const AdminPanelHeroAndSessions: React.FC<AdminPanelHeroAndSessionsProps>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          {[
-            { label: 'Online Sekarang', val: sessions?.onlineNow, accent: 'text-emerald-600 dark:text-emerald-400' },
-            { label: 'Aktif Hari Ini', val: sessions?.activeToday },
-            { label: 'Total Akun', val: sessions?.totalAccounts },
-            { label: 'Akun Aktif', val: sessions?.activeAccounts },
-            { label: 'Akun Non-Aktif', val: sessions?.inactiveAccounts },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5"
-            >
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                {item.label}
-              </div>
+          {(
+            [
+              {
+                label: 'Online Sekarang',
+                val: sessions?.onlineNow,
+                accent: 'text-emerald-600 dark:text-emerald-400',
+                modalMode: 'online' as const,
+                hoverClass: 'hover:border-emerald-500/60 dark:hover:border-emerald-400/60',
+                cueClass: 'text-emerald-700 dark:text-emerald-400',
+              },
+              {
+                label: 'Aktif Hari Ini',
+                val: sessions?.activeToday,
+                accent: 'text-[#1A3282] dark:text-blue-400',
+                modalMode: 'today' as const,
+                hoverClass: 'hover:border-[#1A3282]/50 dark:hover:border-blue-500/50',
+                cueClass: 'text-[#1A3282] dark:text-blue-400',
+              },
+              { label: 'Total Akun', val: sessions?.totalAccounts },
+              { label: 'Akun Aktif', val: sessions?.activeAccounts },
+              { label: 'Akun Non-Aktif', val: sessions?.inactiveAccounts },
+            ] as Array<{
+              label: string;
+              val: number | undefined;
+              accent?: string;
+              modalMode?: 'online' | 'today';
+              hoverClass?: string;
+              cueClass?: string;
+            }>
+          ).map((item) => {
+            const clickable = Boolean(item.modalMode);
+            return (
               <div
-                className={`mt-0.5 text-base sm:text-lg font-bold font-mono tracking-tight ${item.accent || 'text-slate-900 dark:text-white'}`}
-                data-tabular="true"
+                key={item.label}
+                role={clickable ? 'button' : undefined}
+                tabIndex={clickable ? 0 : undefined}
+                onClick={item.modalMode ? () => setSessionModalMode(item.modalMode!) : undefined}
+                onKeyDown={
+                  item.modalMode
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSessionModalMode(item.modalMode!);
+                        }
+                      }
+                    : undefined
+                }
+                className={`rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 ${
+                  clickable ? `cursor-pointer transition-colors ${item.hoverClass || ''}` : ''
+                }`}
               >
-                {fmtNum(item.val)}
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    {item.label}
+                  </span>
+                  {clickable && (
+                    <span className={`text-[10px] font-semibold underline underline-offset-2 ${item.cueClass || ''}`}>
+                      Lihat
+                    </span>
+                  )}
+                </div>
+                <div
+                  className={`mt-0.5 text-base sm:text-lg font-bold font-mono tracking-tight ${item.accent || 'text-slate-900 dark:text-white'}`}
+                  data-tabular="true"
+                >
+                  {fmtNum(item.val)}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="pt-1">
@@ -420,11 +468,16 @@ export const AdminPanelHeroAndSessions: React.FC<AdminPanelHeroAndSessionsProps>
       )}
 
       <AdminPanelOnlineUsersModal
-        isOpen={isOnlineModalOpen}
-        onClose={() => setIsOnlineModalOpen(false)}
-        onlineNow={sessions?.onlineNow ?? 0}
+        isOpen={sessionModalMode !== null}
+        mode={sessionModalMode ?? 'online'}
+        onClose={() => setSessionModalMode(null)}
+        totalCount={sessionModalMode === 'today' ? (sessions?.activeToday ?? 0) : (sessions?.onlineNow ?? 0)}
         onlineWindowMinutes={sessions?.onlineWindowMinutes ?? 3}
-        onlineByTerritory={sessions?.onlineByTerritory ?? []}
+        groups={
+          sessionModalMode === 'today'
+            ? (sessions?.activeTodayByTerritory ?? [])
+            : (sessions?.onlineByTerritory ?? [])
+        }
       />
     </>
   );
