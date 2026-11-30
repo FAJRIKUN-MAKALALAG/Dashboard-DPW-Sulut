@@ -30,49 +30,61 @@ const formatRoleLabel = (role: string): string => {
 const formatSecondsAgo = (secondsAgo: number): string => {
   if (secondsAgo < 30) return 'Baru saja';
   if (secondsAgo < 60) return `${secondsAgo} dtk lalu`;
-  return `${Math.max(1, Math.floor(secondsAgo / 60))} mnt lalu`;
+  if (secondsAgo < 3600) return `${Math.max(1, Math.floor(secondsAgo / 60))} mnt lalu`;
+  return `${Math.floor(secondsAgo / 3600)} jam lalu`;
+};
+
+const formatClockTime = (iso: string): string => {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 };
 
 interface AdminPanelOnlineUsersModalProps {
   isOpen: boolean;
+  mode?: 'online' | 'today';
   onClose: () => void;
-  onlineNow: number;
+  totalCount: number;
   onlineWindowMinutes: number;
-  onlineByTerritory: AdminPanelOnlineTerritoryGroup[];
+  groups: AdminPanelOnlineTerritoryGroup[];
 }
 
 export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProps> = ({
   isOpen,
+  mode = 'online',
   onClose,
-  onlineNow,
+  totalCount,
   onlineWindowMinutes,
-  onlineByTerritory,
+  groups,
 }) => {
   const [selectedTerritory, setSelectedTerritory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const isToday = mode === 'today';
 
   useEffect(() => {
-    if (!isOpen) {
-      setSelectedTerritory('ALL');
-      setSearchQuery('');
-      return;
-    }
+    setSelectedTerritory('ALL');
+    setSearchQuery('');
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, mode, onClose]);
 
   useEffect(() => {
     if (selectedTerritory === 'ALL') return;
-    const stillExists = onlineByTerritory.some((g) => g.territory === selectedTerritory);
+    const stillExists = groups.some((g) => g.territory === selectedTerritory);
     if (!stillExists) setSelectedTerritory('ALL');
-  }, [onlineByTerritory, selectedTerritory]);
+  }, [groups, selectedTerritory]);
 
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return onlineByTerritory
+    return groups
       .filter((group) => selectedTerritory === 'ALL' || group.territory === selectedTerritory)
       .map((group) => {
         if (!q) return group;
@@ -93,7 +105,7 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
         };
       })
       .filter((group) => group.users.length > 0);
-  }, [onlineByTerritory, selectedTerritory, searchQuery]);
+  }, [groups, selectedTerritory, searchQuery]);
 
   if (!isOpen) return null;
 
@@ -117,18 +129,29 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                 id="online-users-modal-title"
                 className="text-base font-heading font-bold text-slate-900 dark:text-white tracking-tight"
               >
-                Pengguna Sedang Online
+                {isToday ? 'Pengguna Aktif Hari Ini' : 'Pengguna Sedang Online'}
               </h3>
-              <span
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
-                data-tabular="true"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {fmtNum(onlineNow)} online · ≤ {onlineWindowMinutes} mnt
-              </span>
+              {isToday ? (
+                <span
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider font-mono bg-[#1A3282]/10 dark:bg-blue-500/20 text-[#1A3282] dark:text-blue-300 border border-[#1A3282]/20 dark:border-blue-500/30"
+                  data-tabular="true"
+                >
+                  {fmtNum(totalCount)} aktif hari ini
+                </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                  data-tabular="true"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  {fmtNum(totalCount)} online · ≤ {onlineWindowMinutes} mnt
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Dikelompokkan berdasarkan wilayah DPW &amp; DPD · otomatis ter-refresh
+              {isToday
+                ? 'Pengguna yang tercatat login/aktif sejak 00:00 hari ini · per wilayah DPW & DPD'
+                : 'Dikelompokkan berdasarkan wilayah DPW & DPD · otomatis ter-refresh'}
             </p>
           </div>
           <button
@@ -142,7 +165,7 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
         </div>
 
         {/* Filter Bar */}
-        {onlineByTerritory.length > 0 && (
+        {groups.length > 0 && (
           <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2.5 bg-slate-50/60 dark:bg-slate-900/60 shrink-0">
             <input
               type="text"
@@ -161,9 +184,9 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300'
                 }`}
               >
-                Semua Wilayah ({fmtNum(onlineNow)})
+                Semua Wilayah ({fmtNum(totalCount)})
               </button>
-              {onlineByTerritory.map((group) => (
+              {groups.map((group) => (
                 <button
                   key={group.territory}
                   type="button"
@@ -183,10 +206,12 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
 
         {/* Scrollable Body */}
         <div className="overflow-y-auto p-5 space-y-4 flex-1">
-          {onlineByTerritory.length === 0 ? (
+          {groups.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-1">
               <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Belum ada pengguna aktif dalam {onlineWindowMinutes} menit terakhir
+                {isToday
+                  ? 'Belum ada pengguna yang tercatat aktif hari ini'
+                  : `Belum ada pengguna aktif dalam ${onlineWindowMinutes} menit terakhir`}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Daftar akan terisi otomatis saat ada pengguna yang membuka atau beraktivitas di sistem.
@@ -198,7 +223,7 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                 Tidak ada pengguna yang cocok dengan filter
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Ubah kata kunci pencarian atau pilih Semua Wilayah untuk melihat seluruh pengguna online.
+                Ubah kata kunci pencarian atau pilih Semua Wilayah untuk melihat seluruh daftar pengguna.
               </p>
             </div>
           ) : (
@@ -219,10 +244,12 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                     )}
                   </div>
                   <span
-                    className="text-[11px] font-bold font-mono text-emerald-700 dark:text-emerald-400 shrink-0"
+                    className={`text-[11px] font-bold font-mono shrink-0 ${
+                      isToday ? 'text-[#1A3282] dark:text-blue-400' : 'text-emerald-700 dark:text-emerald-400'
+                    }`}
                     data-tabular="true"
                   >
-                    {fmtNum(group.users.length)} online
+                    {fmtNum(group.users.length)} {isToday ? 'aktif' : 'online'}
                   </span>
                 </div>
 
@@ -231,11 +258,20 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                     const roleLabel = formatRoleLabel(user.role);
                     const showJabatan =
                       Boolean(user.jabatan) && user.jabatan.toLowerCase() !== roleLabel.toLowerCase();
+                    const userIsOnline = !isToday || Boolean(user.isOnline);
+                    const clockLabel = formatClockTime(user.lastSeenAt);
+
                     return (
                       <div key={user.id} className="px-4 py-2.5 flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                            <span
+                              className={`w-2 h-2 rounded-full shrink-0 ${
+                                userIsOnline
+                                  ? 'bg-emerald-500 animate-pulse'
+                                  : 'bg-slate-400 dark:bg-slate-500'
+                              }`}
+                            />
                             <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                               {user.fullName}
                             </span>
@@ -249,6 +285,11 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                               {roleLabel}
                             </span>
+                            {isToday && userIsOnline && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                                Online
+                              </span>
+                            )}
                             {showJabatan && (
                               <span className="text-slate-500 dark:text-slate-400">{user.jabatan}</span>
                             )}
@@ -259,12 +300,34 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
                             )}
                           </div>
                         </div>
-                        <span
-                          className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 shrink-0 pt-0.5"
-                          data-tabular="true"
-                        >
-                          {formatSecondsAgo(user.secondsAgo)}
-                        </span>
+
+                        <div className="text-right shrink-0 pt-0.5">
+                          {userIsOnline ? (
+                            <span
+                              className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400"
+                              data-tabular="true"
+                            >
+                              {formatSecondsAgo(user.secondsAgo)}
+                            </span>
+                          ) : (
+                            <>
+                              {clockLabel && (
+                                <div
+                                  className="text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200"
+                                  data-tabular="true"
+                                >
+                                  {clockLabel}
+                                </div>
+                              )}
+                              <div
+                                className="text-[10px] font-mono text-slate-400 dark:text-slate-500"
+                                data-tabular="true"
+                              >
+                                {formatSecondsAgo(user.secondsAgo)}
+                              </div>
+                            </>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -277,7 +340,9 @@ export const AdminPanelOnlineUsersModal: React.FC<AdminPanelOnlineUsersModalProp
         {/* Sticky Footer */}
         <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-slate-900 shrink-0">
           <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            Status online berdasarkan aktivitas {onlineWindowMinutes} menit terakhir.
+            {isToday
+              ? 'Daftar pengguna dengan aktivitas tercatat sejak 00:00 hari ini.'
+              : `Status online berdasarkan aktivitas ${onlineWindowMinutes} menit terakhir.`}
           </span>
           <button
             type="button"
