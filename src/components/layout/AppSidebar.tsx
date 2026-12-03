@@ -141,7 +141,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-dvh pt-safe pl-safe w-72 ${
+        className={`fixed inset-y-0 left-0 z-50 h-dvh pt-safe-ios pl-safe w-72 ${
           isCollapsed ? 'lg:w-20' : 'lg:w-64'
         } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-all duration-200 ease-in-out lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'

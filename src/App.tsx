@@ -569,8 +569,8 @@ export default function App() {
         } flex flex-col min-w-0 min-h-dvh transition-all duration-200`}
       >
         {/* Minimalist Top Bar: Mobile Hamburger + Breadcrumb + Quick Tools */}
-        <header className="no-print sticky top-0 z-30 pt-safe pl-safe pr-safe bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-          <div className="px-3 sm:px-5 lg:px-7 2xl:px-8 h-14 sm:h-15 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="no-print sticky top-0 z-30 pt-safe-ios pl-safe pr-safe bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+          <div className="px-4 sm:px-5 lg:px-7 2xl:px-8 h-15 flex items-center justify-between gap-2.5 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
@@ -698,7 +698,7 @@ export default function App() {
 
         {/* Main Content Area: Full-Width Desktop Workspace */}
         <main
-          className={`flex-1 w-full max-w-none pb-safe-page pl-safe pr-safe ${
+          className={`flex-1 w-full max-w-none pb-safe-page ${
             activeTab === 'analytics'
               ? 'px-2 sm:px-4 lg:px-6 py-4'
               : 'px-3 sm:px-5 lg:px-6 2xl:px-8 py-4 sm:py-6'

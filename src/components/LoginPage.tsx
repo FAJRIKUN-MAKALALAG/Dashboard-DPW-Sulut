@@ -183,7 +183,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const cleanNikDigits = actNik.replace(/[^0-9]/g, '').length;
 
   return (
-    <div className="min-h-dvh bg-white text-slate-900 flex flex-col justify-between items-center px-5 sm:px-10 lg:px-16 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pl-safe pr-safe font-sans antialiased selection:bg-[#1A3282]/15 selection:text-[#1A3282]">
+    <div className="min-h-dvh bg-white text-slate-900 flex flex-col justify-between items-center px-5 sm:px-10 lg:px-16 pt-safe-ios pb-safe-page font-sans antialiased selection:bg-[#1A3282]/15 selection:text-[#1A3282]">
       <div className="w-full" />
 
       {/* Samping Kiri: Logo | Samping Kanan: Kartu Login & Aktivasi */}

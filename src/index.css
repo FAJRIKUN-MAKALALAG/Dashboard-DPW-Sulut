@@ -351,30 +351,58 @@
 /* ==========================================================================
    iOS / iPhone Safe-Area Utilities (Notch, Dynamic Island & Home Indicator)
    ========================================================================== */
-.pt-safe {
-  padding-top: env(safe-area-inset-top, 0px);
-}
+@layer utilities {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
 
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
+  .pt-safe-ios {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
 
-.pl-safe {
-  padding-left: env(safe-area-inset-left, 0px);
-}
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
-.pr-safe {
-  padding-right: env(safe-area-inset-right, 0px);
-}
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
 
-.pb-safe-page {
-  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-}
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
 
-.pb-safe-footer {
-  padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
-}
+  .pb-safe-page {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
 
-.bottom-safe-toast {
-  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  .pb-safe-footer {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-safe-toast {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Tambahan ruang turun khusus iPhone / iPhone Pro Max (iOS 18+) agar ikon
+     menu & header jauh dari lekukan layar dan Dynamic Island */
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 1023px) {
+      .pt-safe-ios {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+      }
+    }
+
+    @media (max-width: 1023px) and (display-mode: standalone) {
+      .pt-safe-ios {
+        padding-top: max(1.75rem, calc(env(safe-area-inset-top, 0px) + 1.5rem));
+      }
+    }
+
+    @media (max-width: 1023px) and (min-height: 850px) and (display-mode: standalone) {
+      .pt-safe-ios {
+        padding-top: max(2.25rem, calc(env(safe-area-inset-top, 0px) + 1.75rem));
+      }
+    }
+  }
 }
