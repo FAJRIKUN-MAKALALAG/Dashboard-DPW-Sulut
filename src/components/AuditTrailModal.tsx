@@ -224,7 +224,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
 
       {/* Slide-over Right Drawer Container */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
+        <div className="w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-dvh pt-safe-ios pb-safe transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header */}
           <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
             <div className="flex items-center justify-between">
@@ -461,7 +461,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
           </div>
 
           {/* Content List of Audit Logs */}
-          <div className="p-5 sm:p-6 flex-1 overflow-y-auto space-y-3">
+          <div className="p-5 sm:p-6 flex-1 min-h-0 overflow-y-auto space-y-3">
             {filteredLogs.length === 0 ? (
               <div className="text-center py-16 space-y-3 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                 <div className="space-y-1">

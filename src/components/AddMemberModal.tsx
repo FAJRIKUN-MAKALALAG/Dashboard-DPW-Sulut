@@ -527,8 +527,9 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 md:p-5 animate-in fade-in">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full h-dvh sm:h-auto sm:max-h-[92vh] sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col overflow-hidden z-10 animate-in zoom-in-95 duration-200">
+      <div className="relative w-full h-dvh pb-safe sm:pb-0 sm:h-auto sm:max-h-[92vh] sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col overflow-hidden z-10 animate-in zoom-in-95 duration-200">
         {/* Header */}
+        <div className="pt-safe-ios sm:hidden bg-white dark:bg-slate-900 shrink-0" />
         <div className="p-3.5 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-10 shrink-0 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -561,8 +562,8 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 md:p-6 space-y-4 sm:space-y-5">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 md:p-6 space-y-4 sm:space-y-5">
             {errorMsg && (
               <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs">
                 <span>{errorMsg}</span>

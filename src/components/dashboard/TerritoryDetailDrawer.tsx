@@ -349,7 +349,7 @@ export const TerritoryDetailDrawer: React.FC<TerritoryDetailDrawerProps> = ({
           </div>
 
           {/* 3. Tab Contents with Micro-animation */}
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5">
             <div key={activeTab} className="animate-tab-enter space-y-4">
               {activeTab === 'dpd' && (
                 <DpdSlotsTab

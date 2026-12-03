@@ -225,11 +225,13 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="w-full max-w-5xl h-full sm:h-[86vh] bg-white dark:bg-slate-900 rounded-none sm:rounded-3xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+        className="w-full max-w-5xl h-dvh sm:h-[86vh] pb-safe sm:pb-0 bg-white dark:bg-slate-900 rounded-none sm:rounded-3xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white p-3.5 sm:p-5 flex items-center justify-between border-b-2 border-b-[#FDB813] shrink-0">
+        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white border-b-2 border-b-[#FDB813] shrink-0">
+          <div className="pt-safe-ios sm:hidden" />
+          <div className="p-3.5 sm:p-5 flex items-center justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0">
               <img
@@ -273,6 +275,7 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
             >
               <X className="w-4 h-4" />
             </button>
+          </div>
           </div>
         </div>
 

@@ -375,7 +375,7 @@ export const TerritorialStructurePrintModal: React.FC<TerritorialStructurePrintM
   };
 
   const modalContent = (
-    <div className="print-portal-root fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col print:static print:block print:bg-white print:h-auto print:overflow-visible">
+    <div className="print-portal-root fixed inset-0 h-dvh z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col print:static print:block print:bg-white print:h-auto print:overflow-visible">
       <style>
         {`
           @media print {
@@ -388,7 +388,8 @@ export const TerritorialStructurePrintModal: React.FC<TerritorialStructurePrintM
       </style>
 
       {/* 1. TOP BAR WITH CONTROLS */}
-      <div className="no-print shrink-0 bg-white border-b border-slate-200 px-2.5 sm:px-4 py-2 shadow-xs z-20">
+      <div className="no-print shrink-0 pt-safe-ios pl-safe pr-safe bg-white border-b border-slate-200 shadow-xs z-20">
+        <div className="px-2.5 sm:px-4 py-2">
         <div className="max-w-6xl mx-auto flex flex-col gap-2">
           {/* Row 1: Compact Toolbar */}
           <TerritorialPrintToolbar
@@ -559,6 +560,7 @@ export const TerritorialStructurePrintModal: React.FC<TerritorialStructurePrintM
               </button>
             </div>
           )}
+        </div>
         </div>
       </div>
 

@@ -332,7 +332,7 @@ export const ExecutiveReportPrintModal: React.FC<ExecutiveReportPrintModalProps>
   );
 
   const modalContent = (
-    <div className="print-portal-root fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col print:static print:block print:bg-white print:h-auto print:overflow-visible">
+    <div className="print-portal-root fixed inset-0 h-dvh z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col print:static print:block print:bg-white print:h-auto print:overflow-visible">
       <style>
         {`
           @media print {
@@ -345,7 +345,8 @@ export const ExecutiveReportPrintModal: React.FC<ExecutiveReportPrintModalProps>
       </style>
 
       {/* 1. TOP BAR WITH CONTROLS */}
-      <div className="no-print shrink-0 bg-white border-b border-slate-200 px-2.5 sm:px-4 py-2 shadow-xs z-20">
+      <div className="no-print shrink-0 pt-safe-ios pl-safe pr-safe bg-white border-b border-slate-200 shadow-xs z-20">
+        <div className="px-2.5 sm:px-4 py-2">
         <div className="max-w-6xl mx-auto flex flex-col gap-2">
           {/* Row 1: Compact Actions */}
           <ExecutiveReportToolbar
@@ -539,10 +540,11 @@ export const ExecutiveReportPrintModal: React.FC<ExecutiveReportPrintModalProps>
             </div>
           )}
         </div>
+        </div>
       </div>
 
       {/* 2. SCROLLABLE PRINTABLE DOCUMENT */}
-      <div className="flex-1 min-h-0 overflow-y-auto bg-slate-100 p-2 sm:p-6 print:p-0 print:bg-white print:overflow-visible">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-slate-100 p-2 sm:p-6 pb-safe-page print:p-0 print:bg-white print:overflow-visible">
         <div className="max-w-5xl mx-auto bg-white text-slate-900 border border-slate-200 shadow-sm rounded-xl p-3 sm:p-10 print:border-none print:shadow-none print:rounded-none print:p-0 print:max-w-none">
           {/* Formal Letterhead */}
           <div className="border-b-2 border-slate-900 pb-4 mb-5 flex flex-col sm:flex-row print:flex-row items-center justify-between gap-4 text-center sm:text-left print:text-left">

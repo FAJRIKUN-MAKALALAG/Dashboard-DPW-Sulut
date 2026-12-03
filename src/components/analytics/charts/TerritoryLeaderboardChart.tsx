@@ -54,7 +54,7 @@ export const TerritoryLeaderboardChart: React.FC<TerritoryLeaderboardChartProps>
       </div>
 
       {/* Leaderboard rows */}
-      <div className={`space-y-2 my-2 ${isSolo ? 'overflow-y-visible' : 'max-h-[420px] overflow-y-auto pr-2'}`}>
+      <div className={`space-y-2 my-2 ${isSolo ? 'overflow-y-visible' : 'lg:max-h-[420px] lg:overflow-y-auto lg:pr-2'}`}>
         {leaderboard.map((item, idx) => {
           const barW = highestCount > 0 ? (item.total / highestCount) * 100 : 0;
           const isRank1 = idx === 0 && item.total > 0;
