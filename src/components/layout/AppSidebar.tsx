@@ -141,13 +141,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 ${
+        className={`fixed inset-y-0 left-0 z-50 h-dvh pt-safe pl-safe w-72 ${
           isCollapsed ? 'lg:w-20' : 'lg:w-64'
         } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-all duration-200 ease-in-out lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
-        <div>
+        <div className="shrink-0">
           <div className={`p-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center ${isCollapsed ? 'lg:justify-center' : 'justify-between'}`}>
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-[#1A3282] p-1.5 flex items-center justify-center shadow-xs shrink-0 border border-[#FDB813]/40">
@@ -171,8 +171,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             )}
 
             <button
+              type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Tutup Navigasi Menu"
+              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -190,8 +192,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               </button>
             </div>
           )}
+        </div>
 
-          <div className="px-2.5 py-3 space-y-3 overflow-y-auto max-h-[calc(100vh-170px)]">
+        <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3 space-y-3">
             {!perms.isOperationalOnlyRole && (
               <div>
                 <span className={`px-3 text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase block mb-1.5 ${textHiddenIfCollapsed}`}>
@@ -262,7 +265,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               onLogout={onLogout}
             />
           </div>
-        </div>
 
         <SidebarFooterProfile
           session={session}

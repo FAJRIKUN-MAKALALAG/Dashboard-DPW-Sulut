@@ -220,11 +220,11 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
       {/* Container Dialog Chat */}
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-slate-900 w-full sm:max-w-4xl lg:w-[860px] h-full sm:h-[640px] sm:max-h-[88vh] rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-out animate-in zoom-in-95"
+        className="bg-white dark:bg-slate-900 w-full sm:max-w-4xl lg:w-[860px] h-dvh sm:h-[640px] sm:max-h-[88vh] rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col pb-safe sm:pb-0 transition-all duration-300 ease-out animate-in zoom-in-95"
       >
         
         {/* HEADER UTAMA */}
-        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between border-b-2 border-b-[#FDB813] shrink-0 shadow-xs">
+        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white px-3.5 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 sm:px-4 sm:py-3.5 flex items-center justify-between border-b-2 border-b-[#FDB813] shrink-0 shadow-xs">
           <div className="flex items-center gap-2.5 min-w-0">
             {/* Tombol kembali khusus layar HP */}
             <button
