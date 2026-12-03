@@ -27,7 +27,7 @@ export const KecamatanDrilldownChart: React.FC<KecamatanDrilldownChartProps> = (
 }) => {
   const { dpdName, totalCount, pengurusCount, anggotaCount, subdistricts, maxSubCount, officialDpcCount, officialDprtCount } = drilldownData;
   const barHeightClass = isSolo ? 'h-7 sm:h-8' : 'h-6 sm:h-7';
-  const maxListHeight = isSolo ? 'max-h-[calc(100vh-270px)]' : 'max-h-[520px]';
+  const maxListHeight = isSolo ? 'lg:max-h-[calc(100vh-270px)] lg:overflow-y-auto' : 'lg:max-h-[520px] lg:overflow-y-auto';
   const listSpacingClass = isSolo ? 'space-y-2' : 'space-y-1.5';
 
   return (
@@ -101,7 +101,7 @@ export const KecamatanDrilldownChart: React.FC<KecamatanDrilldownChartProps> = (
       </div>
 
       {/* Subdistrict Bars List with Compact Pure Color Bars */}
-      <div className={`${listSpacingClass} my-2 ${maxListHeight} overflow-y-auto pr-2`}>
+      <div className={`${listSpacingClass} my-2 ${maxListHeight} lg:pr-2`}>
         {subdistricts.length === 0 ? (
           <div className="py-12 text-center text-zinc-500 text-xs">
             Belum ada data kader yang terpetakan untuk kecamatan di wilayah {dpdName}.

@@ -12,6 +12,7 @@ interface AnalyticsCommandCenterHeaderProps {
   onRefreshCloud?: () => Promise<void>;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  isCleanMode?: boolean;
 }
 
 export const AnalyticsCommandCenterHeader: React.FC<AnalyticsCommandCenterHeaderProps> = ({
@@ -24,9 +25,17 @@ export const AnalyticsCommandCenterHeader: React.FC<AnalyticsCommandCenterHeader
   onRefreshCloud,
   isFullscreen,
   onToggleFullscreen,
+  isCleanMode = false,
 }) => {
   return (
-    <div className="bg-black border-b border-zinc-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <div
+      className={
+        isCleanMode
+          ? 'bg-black border-b border-zinc-800 sticky top-0 z-30 pt-safe-ios pl-safe pr-safe'
+          : 'bg-black border-b border-zinc-800'
+      }
+    >
+      <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4">
       {/* Left Branding & Live Status */}
       <div className="flex items-center gap-3">
         <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -154,6 +163,7 @@ export const AnalyticsCommandCenterHeader: React.FC<AnalyticsCommandCenterHeader
         >
           {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
         </button>
+      </div>
       </div>
     </div>
   );

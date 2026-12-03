@@ -223,7 +223,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
 
       {/* Slide-over Right Drawer Container */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-full sm:w-screen sm:max-w-xl md:max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
+        <div className="w-full sm:w-screen sm:max-w-xl md:max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-dvh pt-safe-ios pb-safe transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header (Clean basic style) */}
           <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 sticky top-0 z-10 shrink-0">
             <div>
@@ -291,7 +291,7 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
           </div>
 
           {/* Tab Content */}
-          <div className="p-6 flex-1 overflow-y-auto space-y-5">
+          <div className="p-6 flex-1 min-h-0 overflow-y-auto space-y-5">
             {/* TAB 1: DPW */}
             {activeTab === 'DPW' && (
               <div className="space-y-4 animate-in fade-in duration-150">

@@ -144,7 +144,11 @@ export const SulutAnalyticsPage: React.FC<SulutAnalyticsPageProps> = ({
   // MAIN BODY RENDER (GRID vs SINGLE SCREEN)
   // ============================================================================
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
+    <div
+      className={`${
+        isCleanMode ? 'min-h-dvh pb-safe-page rounded-none' : 'rounded-none sm:rounded-xl overflow-hidden'
+      } bg-black text-zinc-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white`}
+    >
       {/* 1. Command Center Top Navigation Bar */}
       {!isTvCleanBar && (
         <AnalyticsCommandCenterHeader
@@ -157,6 +161,7 @@ export const SulutAnalyticsPage: React.FC<SulutAnalyticsPageProps> = ({
           onRefreshCloud={onRefreshCloud}
           isFullscreen={isFullscreen}
           onToggleFullscreen={handleToggleFullscreen}
+          isCleanMode={isCleanMode}
         />
       )}
 
@@ -164,7 +169,7 @@ export const SulutAnalyticsPage: React.FC<SulutAnalyticsPageProps> = ({
       {isCleanMode && (
         <button
           onClick={() => setIsTvCleanBar(!isTvCleanBar)}
-          className="fixed top-2 right-2 z-50 p-1.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 text-xs opacity-60 hover:opacity-100 transition-opacity border border-zinc-800 cursor-pointer"
+          className="fixed top-[calc(0.5rem+env(safe-area-inset-top,0px))] right-2 z-50 p-1.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 text-xs opacity-60 hover:opacity-100 transition-opacity border border-zinc-800 cursor-pointer"
           title={isTvCleanBar ? 'Tampilkan Bar Kontrol' : 'Sembunyikan Bar Kontrol untuk Layar Bersih'}
         >
           {isTvCleanBar ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}

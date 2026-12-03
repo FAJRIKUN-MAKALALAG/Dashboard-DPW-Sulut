@@ -106,7 +106,7 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
 
       {/* Slide-over Right Drawer Container */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-full sm:w-screen sm:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-full transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
+        <div className="w-full sm:w-screen sm:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-dvh pt-safe-ios pb-safe transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
           {/* Header */}
           <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
             <div className="min-w-0 pr-2">
@@ -179,7 +179,7 @@ export const DeletionApprovalModal: React.FC<DeletionApprovalModalProps> = ({
           </div>
 
           {/* Content Body */}
-          <div className="p-3.5 sm:p-5 flex-1 overflow-y-auto space-y-3.5 sm:space-y-4 overscroll-contain">
+          <div className="p-3.5 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5 sm:space-y-4 overscroll-contain">
             {displayedRequests.length === 0 ? (
               <div className="text-center py-12 px-4 space-y-2">
                 <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">

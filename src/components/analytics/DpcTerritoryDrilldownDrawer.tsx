@@ -145,10 +145,10 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
 
       {/* Slide-over Right Drawer Container - Mentok ke pojok kanan layar */}
       <div className="fixed inset-y-0 right-0 max-w-full flex justify-end pl-0 sm:pl-10 pointer-events-none z-10">
-        <div className="pointer-events-auto w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-zinc-950 border-l border-zinc-800 text-zinc-100 shadow-2xl flex flex-col h-full animate-drawer-slide">
+        <div className="pointer-events-auto w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-zinc-950 border-l border-zinc-800 text-zinc-100 shadow-2xl flex flex-col h-dvh pt-safe-ios pb-safe animate-drawer-slide">
           
           {/* 1. Header */}
-          <div className="p-4 sm:p-5 border-b border-zinc-800 bg-zinc-900/90 flex items-start justify-between gap-3 sticky top-0 z-10">
+          <div className="p-4 sm:p-5 border-b border-zinc-800 bg-zinc-900/90 flex items-start justify-between gap-3 shrink-0 z-10">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 bg-amber-950/70 px-2 py-0.5 rounded border border-amber-800/60">
@@ -177,7 +177,7 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
           </div>
 
           {/* 2. Quick Stat Counters */}
-          <div className="p-4 sm:p-5 bg-zinc-900/50 border-b border-zinc-800 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div className="p-4 sm:p-5 bg-zinc-900/50 border-b border-zinc-800 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs shrink-0">
             <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
               <span className="text-[10px] font-bold text-zinc-400 uppercase block">Total DPRt</span>
               <span className="text-base font-bold font-mono text-white mt-0.5 block">
@@ -214,7 +214,7 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
           </div>
 
           {/* 3. Search & Filter Bar */}
-          <div className="p-4 border-b border-zinc-800 bg-zinc-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-4 border-b border-zinc-800 bg-zinc-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
             <div className="flex items-center gap-1 p-0.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs">
               <button
                 onClick={() => setFilterMode('ALL')}
@@ -260,7 +260,7 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
           </div>
 
           {/* 4. Villages List with Micro-animation */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
             <div key={filterMode} className="animate-tab-enter space-y-2">
               {filteredVillages.length === 0 ? (
               <div className="p-8 text-center text-xs text-zinc-500">
@@ -389,7 +389,7 @@ export const DpcTerritoryDrilldownDrawer: React.FC<DpcTerritoryDrilldownDrawerPr
           </div>
 
           {/* 5. Footer */}
-          <div className="p-4 border-t border-zinc-800 bg-zinc-950 flex items-center justify-between text-xs">
+          <div className="p-4 border-t border-zinc-800 bg-zinc-950 flex items-center justify-between text-xs shrink-0">
             <span className="text-zinc-500 text-[11px]">
               Menekan <kbd className="font-mono bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800 text-[10px]">ESC</kbd> untuk menutup
             </span>

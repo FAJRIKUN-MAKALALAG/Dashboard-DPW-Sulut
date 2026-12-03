@@ -73,7 +73,7 @@ export const TerritorialPrintDocument: React.FC<TerritorialPrintDocumentProps> =
   setKetuaKta,
 }) => {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-slate-100 p-2 sm:p-6 print:p-0 print:bg-white print:overflow-visible">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-slate-100 p-2 sm:p-6 pb-safe-page print:p-0 print:bg-white print:overflow-visible">
       <div className="max-w-5xl mx-auto bg-white text-slate-900 border border-slate-200 shadow-sm rounded-xl p-3 sm:p-10 print:border-none print:shadow-none print:rounded-none print:p-0 print:max-w-none">
         {/* CLEAN FORMAL LETTERHEAD */}
         <div className="border-b-2 border-slate-900 pb-4 mb-5 flex flex-col sm:flex-row print:flex-row items-center justify-between gap-4 text-center sm:text-left print:text-left">

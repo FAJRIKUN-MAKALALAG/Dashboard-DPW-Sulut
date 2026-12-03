@@ -366,8 +366,9 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/85 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150">
-      <div className="w-[100vw] h-[100dvh] sm:w-[95%] sm:max-w-[54rem] sm:h-auto sm:max-h-[94vh] bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-[100vw] h-[100dvh] pb-safe sm:pb-0 sm:w-[95%] sm:max-w-[54rem] sm:h-auto sm:max-h-[94vh] bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
         {/* Header Modal */}
+        <div className="pt-safe-ios sm:hidden bg-white dark:bg-slate-900 shrink-0" />
         <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1A3282] text-white flex items-center justify-center shrink-0">
