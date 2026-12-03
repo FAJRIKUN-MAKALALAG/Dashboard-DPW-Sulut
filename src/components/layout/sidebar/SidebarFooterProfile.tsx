@@ -17,7 +17,7 @@ export const SidebarFooterProfile: React.FC<SidebarFooterProfileProps> = ({
   const textHiddenIfCollapsed = isCollapsed ? 'lg:hidden' : '';
 
   return (
-    <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
+    <div className="p-2.5 pb-safe-footer shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
       <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <div className={`flex items-center ${isCollapsed ? 'lg:justify-center' : 'justify-between'} gap-2`}>
           <div className="flex items-center gap-2.5 min-w-0">

@@ -315,6 +315,10 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    const themeMeta = document.getElementById('app-theme-color');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#ffffff');
+    }
     localStorage.setItem('sulut_ekta_theme', theme);
   }, [theme]);
 
@@ -521,10 +525,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex font-sans transition-colors duration-150">
+    <div className="min-h-dvh bg-slate-100/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex font-sans transition-colors duration-150">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-slate-900 border border-amber-500/80 text-slate-900 dark:text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-safe-toast right-4 sm:right-6 left-4 sm:left-auto z-50 bg-white dark:bg-slate-900 border border-amber-500/80 text-slate-900 dark:text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200">
           <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -562,14 +566,17 @@ export default function App() {
       <div
         className={`flex-1 ${
           isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'
-        } flex flex-col min-w-0 min-h-screen transition-all duration-200`}
+        } flex flex-col min-w-0 min-h-dvh transition-all duration-200`}
       >
         {/* Minimalist Top Bar: Mobile Hamburger + Breadcrumb + Quick Tools */}
-        <header className="no-print sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 lg:px-7 2xl:px-8 h-14 sm:h-15 flex items-center justify-between gap-2 sm:gap-4 transition-colors">
+        <header className="no-print sticky top-0 z-30 pt-safe pl-safe pr-safe bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+          <div className="px-3 sm:px-5 lg:px-7 2xl:px-8 h-14 sm:h-15 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
+              type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              aria-label="Buka Navigasi Menu"
+              className="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
               title="Buka Navigasi Menu"
             >
               <Menu className="w-5 h-5" />
@@ -686,11 +693,12 @@ export default function App() {
               </button>
             )}
           </div>
+          </div>
         </header>
 
         {/* Main Content Area: Full-Width Desktop Workspace */}
         <main
-          className={`flex-1 w-full max-w-none ${
+          className={`flex-1 w-full max-w-none pb-safe-page pl-safe pr-safe ${
             activeTab === 'analytics'
               ? 'px-2 sm:px-4 lg:px-6 py-4'
               : 'px-3 sm:px-5 lg:px-6 2xl:px-8 py-4 sm:py-6'
