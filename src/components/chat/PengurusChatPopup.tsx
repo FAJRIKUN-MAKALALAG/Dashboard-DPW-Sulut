@@ -224,7 +224,9 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
       >
         
         {/* HEADER UTAMA */}
-        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white px-3.5 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 sm:px-4 sm:py-3.5 flex items-center justify-between border-b-2 border-b-[#FDB813] shrink-0 shadow-xs">
+        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white border-b-2 border-b-[#FDB813] shrink-0 shadow-xs">
+          <div className="pt-safe-ios sm:hidden" />
+          <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             {/* Tombol kembali khusus layar HP */}
             <button
@@ -304,6 +306,7 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
             >
               <X className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
+          </div>
           </div>
         </div>
 
