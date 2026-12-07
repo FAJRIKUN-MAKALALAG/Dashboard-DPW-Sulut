@@ -239,7 +239,12 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
           ? 'Admin Inventaris Kantor DPW Sulut'
           : formRole === 'WAKIL_BENDAHARA'
           ? 'Wakil Bendahara DPW Sulut'
+          : formRole === 'KSN'
+          ? 'Pengurus Komisi Saksi NasDem (KSN)'
           : `Pengurus ${formRole}`;
+      const ksnDpd = formRole === 'KSN' ? (formDpdAccess || 'ALL') : formDpdAccess;
+      const ksnDpc = formRole === 'KSN' ? (ksnDpd === 'ALL' ? 'ALL' : formDpcAccess || 'ALL') : (isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL');
+      const ksnDprt = formRole === 'KSN' ? (ksnDpd === 'ALL' || ksnDpc === 'ALL' ? 'ALL' : formDprtAccess || 'ALL') : (isDprtScopedRole(formRole) ? formDprtAccess : 'ALL');
       const cleanDelegatedNik = isDelegatedAdminRole(formRole)
         ? formDelegatedForKetuaNik.trim() || undefined
         : undefined;
@@ -252,9 +257,9 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
           password: formPassword.trim() || undefined,
           fullName: formFullName.trim(),
           role: formRole,
-          dpdAccess: isGlobalRole ? 'ALL' : formDpdAccess,
-          dpcAccess: isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL',
-          dprtAccess: isDprtScopedRole(formRole) ? formDprtAccess : 'ALL',
+          dpdAccess: isGlobalRole ? 'ALL' : ksnDpd,
+          dpcAccess: ksnDpc,
+          dprtAccess: ksnDprt,
           jabatan: formJabatan.trim() || defaultJabatanForRole,
           delegatedForKetuaNik: cleanDelegatedNik ?? '',
           isActive: formIsActive,
@@ -278,9 +283,9 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
           password: formPassword.trim(),
           fullName: formFullName.trim(),
           role: formRole,
-          dpdAccess: isGlobalRole ? 'ALL' : formDpdAccess,
-          dpcAccess: isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL',
-          dprtAccess: isDprtScopedRole(formRole) ? formDprtAccess : 'ALL',
+          dpdAccess: isGlobalRole ? 'ALL' : ksnDpd,
+          dpcAccess: ksnDpc,
+          dprtAccess: ksnDprt,
           jabatan: formJabatan.trim() || defaultJabatanForRole,
           delegatedForKetuaNik: cleanDelegatedNik,
           isActive: true,
@@ -399,7 +404,8 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
       (u) =>
         u.role === 'SUPER_ADMIN' ||
         u.role === 'WAKIL_BENDAHARA' ||
-        u.role === 'ADMIN_INVENTORY'
+        u.role === 'ADMIN_INVENTORY' ||
+        u.role === 'KSN'
     ).length;
     return {
       total: users.length,
@@ -427,12 +433,13 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
         categoryTab === 'SISTEM' &&
         u.role !== 'SUPER_ADMIN' &&
         u.role !== 'WAKIL_BENDAHARA' &&
-        u.role !== 'ADMIN_INVENTORY'
+        u.role !== 'ADMIN_INVENTORY' &&
+        u.role !== 'KSN'
       ) {
         return false;
       }
 
-      if (levelFilter === 'DPW' && !isDpwScopedRole(u.role) && u.role !== 'SUPER_ADMIN' && u.role !== 'WAKIL_BENDAHARA' && u.role !== 'ADMIN_INVENTORY') return false;
+      if (levelFilter === 'DPW' && !isDpwScopedRole(u.role) && u.role !== 'SUPER_ADMIN' && u.role !== 'WAKIL_BENDAHARA' && u.role !== 'ADMIN_INVENTORY' && u.role !== 'KSN') return false;
       if (levelFilter === 'DPD' && !isDpdScopedRole(u.role)) return false;
       if (levelFilter === 'DPC' && !isDpcScopedRole(u.role)) return false;
       if (levelFilter === 'DPRT' && !isDprtScopedRole(u.role)) return false;

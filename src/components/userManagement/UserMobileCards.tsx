@@ -15,6 +15,7 @@ const roleBadgeColor: Record<string, string> = {
   SUPER_ADMIN: 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700',
   WAKIL_BENDAHARA: 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-700',
   ADMIN_INVENTORY: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700',
+  KSN: 'bg-blue-50 dark:bg-blue-950/70 text-[#1A3282] dark:text-blue-300 border-blue-300 dark:border-blue-700',
   KETUA_DPW: 'bg-blue-700 text-white border-blue-800',
   KETUA_DPD: 'bg-indigo-700 text-white border-indigo-800',
   KETUA_DPC: 'bg-teal-700 text-white border-teal-800',

@@ -89,6 +89,7 @@ export type UserRole =
   | 'PENGURUS_DPRT'
   | 'ADMIN_INVENTORY'
   | 'WAKIL_BENDAHARA'
+  | 'KSN'
   | 'ANGGOTA';
 
 export interface UserSession {

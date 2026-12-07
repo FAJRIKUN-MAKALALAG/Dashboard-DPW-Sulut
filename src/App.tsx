@@ -28,6 +28,7 @@ import { SulutAnalyticsPage } from './components/analytics/SulutAnalyticsPage';
 import { PendaftaranEktaDppPage } from './components/PendaftaranEktaDppPage';
 import { InventoryPage } from './components/inventory';
 import { FinancePage } from './components/finance';
+import { KsnPage } from './components/ksn';
 import { UserManagementPage } from './components/UserManagementPage';
 import { AdminPanelPage } from './components/AdminPanelPage';
 import { UserService } from './services/userService';
@@ -39,6 +40,7 @@ import {
   canAccessAnalytics,
   canAccessInventory,
   canAccessFinance,
+  canAccessKsn,
   canManageUsers,
   canApproveDeletionRequest,
   isGlobalTerritoryRole,
@@ -451,6 +453,12 @@ export default function App() {
       }
       return;
     }
+    if (session?.role === 'KSN') {
+      if (activeTab !== 'ksn') {
+        setActiveTab('ksn');
+      }
+      return;
+    }
     if (!canAccessDashboard(session) && activeTab === 'dashboard') {
       setActiveTab('portal');
       return;
@@ -484,6 +492,10 @@ export default function App() {
       return;
     }
     if (activeTab === 'finance' && !canAccessFinance(session)) {
+      setActiveTab(getDefaultActiveTab(session));
+      return;
+    }
+    if (activeTab === 'ksn' && !canAccessKsn(session)) {
       setActiveTab(getDefaultActiveTab(session));
       return;
     }
@@ -630,6 +642,8 @@ export default function App() {
                     ? 'Inventaris & Aset Kantor DPW Sulut (5 Lantai)'
                     : activeTab === 'finance'
                     ? 'Keuangan DPW Sulut: Iuran Fraksi, DPP & Kas Kantor'
+                    : activeTab === 'ksn'
+                    ? 'Komisi Saksi NasDem (KSN): TPS, Surat Suara & Tracking'
                     : activeTab === 'users'
                     ? 'Manajemen Akun Admin & Hak Akses'
                     : activeTab === 'admin_panel'
@@ -647,6 +661,7 @@ export default function App() {
                 {activeTab === 'dprt' && 'Susunan Pengurus DPRt Desa'}
                 {activeTab === 'inventory' && 'Inventaris Kantor DPW Sulut (5 Lantai)'}
                 {activeTab === 'finance' && 'Keuangan DPW Sulut'}
+                {activeTab === 'ksn' && 'Komisi Saksi NasDem (KSN)'}
                 {activeTab === 'users' && 'Manajemen Akun Admin & Hak Akses'}
                 {activeTab === 'admin_panel' && 'Panel Admin (Real-Time)'}
                 {activeTab === 'members' && (
@@ -888,6 +903,11 @@ export default function App() {
           {/* Tab 8: Modul Keuangan DPW (Iuran Fraksi, DPP & Kas) - SUPER ADMIN & WAKIL BENDAHARA */}
           {activeTab === 'finance' && canAccessFinance(session) && (
             <FinancePage session={session} showToast={showToast} />
+          )}
+
+          {/* Tab KSN: Komisi Saksi NasDem - HANYA SUPER ADMIN & ROLE KSN */}
+          {activeTab === 'ksn' && canAccessKsn(session) && session && (
+            <KsnPage session={session} showToast={showToast} />
           )}
 
           {/* Tab 9: Manajemen Akun Admin & Hak Akses (1 Halaman Penuh - SUPER ADMIN) */}

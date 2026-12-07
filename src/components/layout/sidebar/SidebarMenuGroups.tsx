@@ -21,6 +21,7 @@ import {
   Smartphone,
   UserPlus,
   Users,
+  Vote,
   Wallet,
 } from 'lucide-react';
 import { SidebarAccordionGroup } from './SidebarAccordionGroup';
@@ -219,6 +220,18 @@ export const SidebarMenuGroups: React.FC<SidebarMenuGroupsProps> = ({
               isCollapsed={isCollapsed}
               badge={<span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${activeTab === 'inventory' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>5 LT</span>}
               onClick={() => onNavClick('inventory')}
+            />
+          )}
+          {perms.showKsn && (
+            <SidebarNavItem
+              icon={<Vote className="w-4 h-4" />}
+              label="Komisi Saksi (KSN)"
+              subtitle="TPS, Surat Suara & Tracking"
+              title="Komisi Saksi NasDem: TPS, Surat Suara & Real Count"
+              isActive={activeTab === 'ksn'}
+              isCollapsed={isCollapsed}
+              badge={<span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${activeTab === 'ksn' ? 'bg-white/20 text-white' : 'bg-blue-100/80 dark:bg-blue-950/80 text-[#1A3282] dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/50'}`}>KSN</span>}
+              onClick={() => onNavClick('ksn')}
             />
           )}
           {perms.showAuditHistory && (

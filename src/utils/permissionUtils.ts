@@ -94,6 +94,8 @@ export function getRoleDisplayLabel(role?: UserRole): string {
       return 'Wakil Bendahara';
     case 'ADMIN_INVENTORY':
       return 'Admin Inventory';
+    case 'KSN':
+      return 'Komisi Saksi NasDem (KSN)';
     case 'ANGGOTA':
       return 'Anggota Biasa';
     default:
@@ -157,6 +159,15 @@ export function canAccessFinance(session?: UserSession): boolean {
 }
 
 /**
+ * Hak Akses Modul Komisi Saksi NasDem (KSN):
+ * HANYA untuk SUPER_ADMIN dan role khusus KSN.
+ */
+export function canAccessKsn(session?: UserSession): boolean {
+  if (!session) return false;
+  return session.role === 'SUPER_ADMIN' || session.role === 'KSN';
+}
+
+/**
  * Hak Akses Pusat Visualisasi & Analisis Monitoring (Command Center Multi-Layar):
  * HANYA untuk SUPER_ADMIN, KETUA_DPW, dan ADMIN_DPW (Delegasi Ketua DPW).
  */
@@ -176,6 +187,7 @@ export function isReferralApplicable(session?: UserSession): boolean {
     session.role !== 'SUPER_ADMIN' &&
     session.role !== 'ADMIN_INVENTORY' &&
     session.role !== 'WAKIL_BENDAHARA' &&
+    session.role !== 'KSN' &&
     session.role !== 'ANGGOTA'
   );
 }
@@ -197,7 +209,8 @@ export function canAccessMemberDatabase(session?: UserSession): boolean {
   return (
     session?.role !== 'ANGGOTA' &&
     session?.role !== 'ADMIN_INVENTORY' &&
-    session?.role !== 'WAKIL_BENDAHARA'
+    session?.role !== 'WAKIL_BENDAHARA' &&
+    session?.role !== 'KSN'
   );
 }
 
@@ -214,9 +227,10 @@ export function isAnggotaBiasa(session?: UserSession): boolean {
  */
 export function getDefaultActiveTab(
   session?: UserSession
-): 'dashboard' | 'portal' | 'inventory' | 'finance' {
+): 'dashboard' | 'portal' | 'inventory' | 'finance' | 'ksn' {
   if (session?.role === 'ADMIN_INVENTORY') return 'inventory';
   if (session?.role === 'WAKIL_BENDAHARA') return 'finance';
+  if (session?.role === 'KSN') return 'ksn';
   return canAccessDashboard(session) ? 'dashboard' : 'portal';
 }
 
@@ -253,7 +267,8 @@ export function canAddMembers(session?: UserSession): boolean {
   if (
     session.role === 'ANGGOTA' ||
     session.role === 'ADMIN_INVENTORY' ||
-    session.role === 'WAKIL_BENDAHARA'
+    session.role === 'WAKIL_BENDAHARA' ||
+    session.role === 'KSN'
   ) {
     return false;
   }
@@ -277,6 +292,12 @@ export function getUserTerritoryLabel(session?: UserSession): string {
   if (session.role === 'SUPER_ADMIN') return 'Seluruh Sulawesi Utara (Super Admin)';
   if (session.role === 'ADMIN_INVENTORY') return 'Gedung Kantor DPW Sulut (Admin Inventaris)';
   if (session.role === 'WAKIL_BENDAHARA') return 'Keuangan DPW & Inventaris Kantor Sulut';
+  if (session.role === 'KSN') {
+    if (!session.dpdAccess || session.dpdAccess === 'ALL') return 'Komisi Saksi NasDem (Se-Sulut)';
+    if (session.dprtAccess && session.dprtAccess !== 'ALL') return `KSN Desa/Kel. ${session.dprtAccess}`;
+    if (session.dpcAccess && session.dpcAccess !== 'ALL') return `KSN Kec. ${session.dpcAccess} (${session.dpdAccess})`;
+    return `KSN ${session.dpdAccess}`;
+  }
   if (isDpwScopedRole(session.role)) return 'Tingkat DPW Sulawesi Utara';
   if (isDpdScopedRole(session.role)) return `DPD ${session.dpdAccess}`;
   if (isDpcScopedRole(session.role)) return `DPC Kec. ${session.dpcAccess} (${session.dpdAccess})`;

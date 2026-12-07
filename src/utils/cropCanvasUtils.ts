@@ -7,7 +7,7 @@ export interface CropRect {
   h: number;
 }
 
-export type CropModalMode = 'ktp' | 'profile';
+export type CropModalMode = 'ktp' | 'profile' | 'logo';
 
 export const MIN_CROP_SIZE = 64;
 
@@ -77,7 +77,8 @@ export function renderCropStageCanvas(
   stageSize: { w: number; h: number },
   zoom: number,
   pan: { x: number; y: number },
-  totalRotationDeg: number
+  totalRotationDeg: number,
+  mode: CropModalMode = 'ktp'
 ): void {
   if (!imgSize.w || !imgSize.h) return;
   canvas.width = stageSize.w;
@@ -85,8 +86,22 @@ export function renderCropStageCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(0, 0, stageSize.w, stageSize.h);
+  if (mode === 'logo') {
+    const tileSize = 16;
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, stageSize.w, stageSize.h);
+    ctx.fillStyle = '#e2e8f0';
+    for (let row = 0; row * tileSize < stageSize.h; row++) {
+      for (let col = 0; col * tileSize < stageSize.w; col++) {
+        if ((row + col) % 2 === 1) {
+          ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+        }
+      }
+    }
+  } else {
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, stageSize.w, stageSize.h);
+  }
 
   const bScale = getCropBaseScale(
     imgSize.w,
@@ -134,7 +149,16 @@ export function exportCroppedImageDataUrls(params: {
   let outW: number;
   let outH: number;
 
-  if (mode === 'profile') {
+  if (mode === 'logo') {
+    const maxDim = 512;
+    if (cropAspect >= 1) {
+      outW = maxDim;
+      outH = Math.max(128, Math.round(maxDim / cropAspect));
+    } else {
+      outH = maxDim;
+      outW = Math.max(128, Math.round(maxDim * cropAspect));
+    }
+  } else if (mode === 'profile') {
     const maxDim = 720;
     if (cropAspect >= 1) {
       outW = maxDim;
@@ -155,8 +179,10 @@ export function exportCroppedImageDataUrls(params: {
   const outCtx = outCanvas.getContext('2d');
   if (!outCtx) return { croppedDataUrl: '', croppedFaceDataUrl: '' };
 
-  outCtx.fillStyle = mode === 'profile' ? '#ffffff' : '#0f172a';
-  outCtx.fillRect(0, 0, outW, outH);
+  if (mode !== 'logo') {
+    outCtx.fillStyle = mode === 'profile' ? '#ffffff' : '#0f172a';
+    outCtx.fillRect(0, 0, outW, outH);
+  }
 
   outCtx.save();
   outCtx.scale(outScale, outScale);
@@ -168,7 +194,10 @@ export function exportCroppedImageDataUrls(params: {
   outCtx.drawImage(img, -imgSize.w / 2, -imgSize.h / 2);
   outCtx.restore();
 
-  const croppedDataUrl = outCanvas.toDataURL('image/jpeg', 0.91);
+  const croppedDataUrl =
+    mode === 'logo'
+      ? outCanvas.toDataURL('image/png')
+      : outCanvas.toDataURL('image/jpeg', 0.91);
 
   // Khusus mode KTP, ekstrak otomatis area pasfoto dari sisi kanan kartu e-KTP
   let croppedFaceDataUrl = '';

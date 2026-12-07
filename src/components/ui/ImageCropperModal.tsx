@@ -80,7 +80,9 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [baseRotation, setBaseRotation] = useState<number>(0);
   const [fineAngle, setFineAngle] = useState<number>(0);
-  const [aspectMode, setAspectMode] = useState<AspectLock>(mode === 'profile' ? '3:4' : 'free');
+  const defaultAspectMode: AspectLock =
+    mode === 'profile' ? '3:4' : mode === 'logo' ? '1:1' : 'free';
+  const [aspectMode, setAspectMode] = useState<AspectLock>(defaultAspectMode);
   const [showGuideOverlay, setShowGuideOverlay] = useState<boolean>(true);
   const [cropRect, setCropRect] = useState<CropRect>({ x: 80, y: 50, w: 320, h: 320 });
 
@@ -101,15 +103,25 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   const totalRotationDeg = baseRotation + fineAngle;
   const resolvedTitle =
     title ||
-    (mode === 'profile' ? 'Potong & Sesuaikan Pasfoto Profil' : 'Potong & Paskan Foto e-KTP');
+    (mode === 'logo'
+      ? 'Pratinjau & Potong Logo Partai'
+      : mode === 'profile'
+      ? 'Potong & Sesuaikan Pasfoto Profil'
+      : 'Potong & Paskan Foto e-KTP');
   const resolvedSubtitle =
     subtitle ||
-    (mode === 'profile'
+    (mode === 'logo'
+      ? 'Sesuaikan posisi, perbesar, atau potong bingkai logo agar tampil proporsional di kartu partai & kertas suara.'
+      : mode === 'profile'
       ? 'Perbesar (zoom) atau posisikan wajah tepat di tengah bingkai agar pasfoto tercetak rapi pada kartu e-KTA.'
       : 'Perbesar atau tarik sudut kotak potong tepat pada ke-4 sudut kartu e-KTP.');
   const resolvedPrimaryBtn =
     primaryButtonText ||
-    (mode === 'profile' ? 'Simpan Pasfoto Profil' : 'Potong & Gunakan Foto KTP');
+    (mode === 'logo'
+      ? 'Simpan Logo Partai'
+      : mode === 'profile'
+      ? 'Simpan Pasfoto Profil'
+      : 'Potong & Gunakan Foto KTP');
 
   const initCropBox = useCallback(
     (stgW: number, stgH: number, imgW: number, imgH: number, rotDeg: number, aspect?: AspectLock) => {
@@ -120,6 +132,8 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           ? 3 / 4
           : aspect === 'ktp'
           ? KTP_SCANNER_CONFIG.ID1_ASPECT_RATIO
+          : mode === 'logo'
+          ? 1
           : mode === 'profile'
           ? 3 / 4
           : KTP_SCANNER_CONFIG.ID1_ASPECT_RATIO;
@@ -130,8 +144,8 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    setAspectMode(mode === 'profile' ? '3:4' : 'free');
-  }, [isOpen, mode]);
+    setAspectMode(defaultAspectMode);
+  }, [isOpen, defaultAspectMode]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -180,7 +194,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
         const stgW = el ? Math.max(280, Math.floor(el.clientWidth)) : stageSize.w;
         const stgH = el ? Math.max(240, Math.floor(el.clientHeight)) : stageSize.h;
         setStageSize({ w: stgW, h: stgH });
-        initCropBox(stgW, stgH, nw, nh, 0, mode === 'profile' ? '3:4' : 'free');
+        initCropBox(stgW, stgH, nw, nh, 0, defaultAspectMode);
       };
       img.onerror = () => {
         if (isCancelled) return;
@@ -209,15 +223,15 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
     return () => {
       isCancelled = true;
     };
-  }, [isOpen, imageSource, mode, initCropBox]);
+  }, [isOpen, imageSource, mode, defaultAspectMode, initCropBox]);
 
   useEffect(() => {
     if (!isOpen) return;
     const canvas = stageCanvasRef.current;
     const img = loadedImageRef.current;
     if (!canvas || !img) return;
-    renderCropStageCanvas(canvas, img, imgNaturalSize, stageSize, zoom, pan, totalRotationDeg);
-  }, [isOpen, stageSize, imgNaturalSize, zoom, pan, totalRotationDeg]);
+    renderCropStageCanvas(canvas, img, imgNaturalSize, stageSize, zoom, pan, totalRotationDeg, mode);
+  }, [isOpen, stageSize, imgNaturalSize, zoom, pan, totalRotationDeg, mode]);
 
   const applyAspectPreset = (nextAspect: AspectLock) => {
     setAspectMode(nextAspect);
@@ -254,14 +268,13 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   };
 
   const handleResetAll = () => {
-    const defaultAspect: AspectLock = mode === 'profile' ? '3:4' : 'free';
     setBaseRotation(0);
     setFineAngle(0);
     setZoom(1);
     setPan({ x: 0, y: 0 });
-    setAspectMode(defaultAspect);
+    setAspectMode(defaultAspectMode);
     if (imgNaturalSize.w > 0) {
-      initCropBox(stageSize.w, stageSize.h, imgNaturalSize.w, imgNaturalSize.h, 0, defaultAspect);
+      initCropBox(stageSize.w, stageSize.h, imgNaturalSize.w, imgNaturalSize.h, 0, defaultAspectMode);
     }
   };
 
@@ -344,22 +357,26 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   const handleConfirm = (triggerOcr: boolean) => {
     const img = loadedImageRef.current;
     if (!img || !imgNaturalSize.w) return;
-    const { croppedDataUrl, croppedFaceDataUrl } = exportCroppedImageDataUrls({
-      img,
-      imgSize: imgNaturalSize,
-      stageSize,
-      cropRect,
-      zoom,
-      pan,
-      totalRotationDeg,
-      mode,
-    });
-    onConfirmCrop({
-      croppedDataUrl,
-      croppedKtpDataUrl: croppedDataUrl,
-      croppedFaceDataUrl,
-      triggerOcr,
-    });
+    try {
+      const { croppedDataUrl, croppedFaceDataUrl } = exportCroppedImageDataUrls({
+        img,
+        imgSize: imgNaturalSize,
+        stageSize,
+        cropRect,
+        zoom,
+        pan,
+        totalRotationDeg,
+        mode,
+      });
+      onConfirmCrop({
+        croppedDataUrl,
+        croppedKtpDataUrl: croppedDataUrl,
+        croppedFaceDataUrl,
+        triggerOcr,
+      });
+    } catch {
+      setImageError('Gagal mengekspor potongan gambar. Silakan pilih ulang berkas gambar dari perangkat.');
+    }
   };
 
   if (!isOpen || !imageSource) return null;
@@ -437,17 +454,19 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                 style={{ left: `${cropRect.x}px`, top: `${cropRect.y}px`, width: `${cropRect.w}px`, height: `${cropRect.h}px` }}
                 className="absolute border-[2px] border-amber-400 shadow-[0_0_0_1px_rgba(15,23,42,0.8)] cursor-move touch-none"
               >
-                <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none">
-                  <div className="border-r border-b border-white/25" />
-                  <div className="border-r border-b border-white/25" />
-                  <div className="border-b border-white/25" />
-                  <div className="border-r border-b border-white/25" />
-                  <div className="border-r border-b border-white/25" />
-                  <div className="border-b border-white/25" />
-                  <div className="border-r border-white/25" />
-                  <div className="border-r border-white/25" />
-                  <div />
-                </div>
+                {(mode !== 'logo' || showGuideOverlay) && (
+                  <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none">
+                    <div className={`border-r border-b ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-r border-b ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-b ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-r border-b ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-r border-b ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-b ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-r ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div className={`border-r ${mode === 'logo' ? 'border-slate-500/35' : 'border-white/25'}`} />
+                    <div />
+                  </div>
+                )}
 
                 {/* Panduan Visual Sesuai Mode (KTP vs Pasfoto Profil) */}
                 {showGuideOverlay && mode === 'ktp' && cropRect.w > 160 && cropRect.h > 100 && (
@@ -622,6 +641,31 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                   <Maximize2 className="w-3.5 h-3.5" />
                   <span>{aspectMode === 'ktp' ? 'Rasio KTP Terkunci' : 'Pas Rasio KTP'}</span>
                 </button>
+              ) : mode === 'logo' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => applyAspectPreset('1:1')}
+                    className={`px-2.5 py-1.5 rounded-lg border text-[0.72rem] font-semibold cursor-pointer ${
+                      aspectMode === '1:1'
+                        ? 'bg-[#1A3282] text-white border-[#1A3282]'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    Persegi 1:1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAspectMode('free')}
+                    className={`px-2.5 py-1.5 rounded-lg border text-[0.72rem] font-semibold cursor-pointer ${
+                      aspectMode === 'free'
+                        ? 'bg-[#1A3282] text-white border-[#1A3282]'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    Bebas
+                  </button>
+                </>
               ) : (
                 <>
                   <button
@@ -669,7 +713,11 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
                     : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
                 }`}
               >
-                {mode === 'profile' ? 'Panduan Wajah' : 'Panduan Zona KTP'}
+                {mode === 'logo'
+                  ? 'Garis Bantu'
+                  : mode === 'profile'
+                  ? 'Panduan Wajah'
+                  : 'Panduan Zona KTP'}
               </button>
             </div>
 

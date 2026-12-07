@@ -53,7 +53,8 @@ export function compressImageFile(
   file: File,
   maxWidth = 800,
   maxHeight = 600,
-  quality = 0.75
+  quality = 0.75,
+  preserveTransparency = false
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -85,8 +86,15 @@ export function compressImageFile(
           return;
         }
 
+        if (!preserveTransparency) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+        }
+
         ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const dataUrl = preserveTransparency
+          ? canvas.toDataURL('image/png')
+          : canvas.toDataURL('image/jpeg', quality);
         resolve(dataUrl);
       };
       img.onerror = () => reject(new Error('Gagal memproses gambar.'));
