@@ -43,6 +43,8 @@ interface AppModalsContainerProps {
   isInstalled?: boolean;
   isIos?: boolean;
   isAndroid?: boolean;
+  isInAppBrowser?: boolean;
+  isQrInstallMode?: boolean;
   onTriggerInstall?: () => Promise<'accepted' | 'dismissed' | 'manual'>;
   isSuperAdminInboxOpen?: boolean;
   onCloseSuperAdminInbox?: () => void;
@@ -72,6 +74,8 @@ export const AppModalsContainer: React.FC<AppModalsContainerProps> = ({
   isInstalled,
   isIos,
   isAndroid,
+  isInAppBrowser,
+  isQrInstallMode,
   onTriggerInstall,
   isSuperAdminInboxOpen,
   onCloseSuperAdminInbox,
@@ -230,6 +234,8 @@ export const AppModalsContainer: React.FC<AppModalsContainerProps> = ({
           isInstalled={Boolean(isInstalled)}
           isIos={Boolean(isIos)}
           isAndroid={Boolean(isAndroid)}
+          isInAppBrowser={Boolean(isInAppBrowser)}
+          isQrInstallMode={Boolean(isQrInstallMode)}
           onTriggerInstall={onTriggerInstall}
         />
       )}

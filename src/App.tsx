@@ -20,7 +20,7 @@ import {
 } from './utils/backendClient';
 import { ExecutiveDashboard } from './components/ExecutiveDashboard';
 import { MemberManagement } from './components/MemberManagement';
-import { AppModalsContainer } from './components/modals';
+import { AppModalsContainer, InstallPwaModal } from './components/modals';
 import { AppSidebar, MainNavTab } from './components/layout/AppSidebar';
 import { TerritorialStructurePage } from './components/TerritorialStructurePage';
 import { PengurusPortalPage } from './components/PengurusPortalPage';
@@ -505,9 +505,24 @@ export default function App() {
     showToast(`Beralih ke peran: ${newSession.jabatan}`);
   };
 
-  // If not logged in, display full LoginPage
+  // If not logged in, display full LoginPage (plus auto-open Install PWA if accessed via QR ?install=1)
   if (!isAuthenticated) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+    return (
+      <>
+        <LoginPage onLoginSuccess={handleLoginSuccess} />
+        <InstallPwaModal
+          isOpen={pwa.isInstallModalOpen}
+          onClose={pwa.closeInstallModal}
+          isInstallable={pwa.isInstallable}
+          isInstalled={pwa.isInstalled}
+          isIos={pwa.isIos}
+          isAndroid={pwa.isAndroid}
+          isInAppBrowser={pwa.isInAppBrowser}
+          isQrInstallMode={pwa.isQrInstallMode}
+          onTriggerInstall={pwa.triggerInstall}
+        />
+      </>
+    );
   }
 
   // Standalone Clean Video Wall Mode (khusus monitor layar terpisah)
@@ -934,6 +949,8 @@ export default function App() {
         isInstalled={pwa.isInstalled}
         isIos={pwa.isIos}
         isAndroid={pwa.isAndroid}
+        isInAppBrowser={pwa.isInAppBrowser}
+        isQrInstallMode={pwa.isQrInstallMode}
         onTriggerInstall={pwa.triggerInstall}
         isSuperAdminInboxOpen={isSuperAdminInboxOpen}
         onCloseSuperAdminInbox={() => setIsSuperAdminInboxOpen(false)}

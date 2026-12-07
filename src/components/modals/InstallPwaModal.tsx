@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import { PwaQrCodeTab } from './PwaQrCodeTab';
 
 interface InstallPwaModalProps {
   isOpen: boolean;
@@ -8,8 +9,12 @@ interface InstallPwaModalProps {
   isInstalled: boolean;
   isIos: boolean;
   isAndroid: boolean;
+  isInAppBrowser?: boolean;
+  isQrInstallMode?: boolean;
   onTriggerInstall: () => Promise<'accepted' | 'dismissed' | 'manual'>;
 }
+
+type InstallTabKey = 'android' | 'ios' | 'desktop' | 'qr';
 
 export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
   isOpen,
@@ -18,14 +23,16 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
   isInstalled,
   isIos,
   isAndroid,
+  isInAppBrowser = false,
+  isQrInstallMode = false,
   onTriggerInstall,
 }) => {
-  // Tab aktif: prioritaskan platform yang terdeteksi
-  const [activeTab, setActiveTab] = useState<'android' | 'ios' | 'desktop'>('android');
+  const [activeTab, setActiveTab] = useState<InstallTabKey>('android');
   const [installSuccess, setInstallSuccess] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) return;
     if (isIos) {
       setActiveTab('ios');
     } else if (isAndroid) {
@@ -33,7 +40,17 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
     } else {
       setActiveTab('desktop');
     }
+    setInstallSuccess(false);
   }, [isIos, isAndroid, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -45,341 +62,250 @@ export const InstallPwaModal: React.FC<InstallPwaModalProps> = ({
         setInstallSuccess(true);
         setTimeout(() => {
           onClose();
-        }, 2500);
+        }, 2000);
       }
     } finally {
       setIsInstalling(false);
     }
   };
 
+  const tabs: Array<{ key: InstallTabKey; label: string }> = [
+    { key: 'android', label: 'Android' },
+    { key: 'ios', label: 'iPhone' },
+    { key: 'desktop', label: 'Desktop' },
+    { key: 'qr', label: 'QR Code' },
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/55 backdrop-blur-[1px] animate-in fade-in duration-150"
+      onClick={onClose}
+    >
       <div
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="install-pwa-modal-title"
+        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-[#1A3282] dark:border-t-[#21409A] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] pb-safe sm:pb-0 animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Modal */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white p-4 sm:p-5 border-b-2 border-b-[#FDB813]">
-          {/* Ornamen Latar */}
-          <div className="absolute top-0 right-0 -mt-6 -mr-6 w-32 h-32 rounded-full bg-white/10 pointer-events-none" />
-          <div className="absolute bottom-0 right-16 -mb-6 w-20 h-20 rounded-full bg-[#FDB813]/20 pointer-events-none" />
-
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center shrink-0">
-                <img
-                  src="/icons/apple-touch-icon.png"
-                  alt="Logo NasDem Sulut"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
-                <div className="text-[#FFDD00] text-[10px] font-extrabold uppercase tracking-wider">
-                  <span>Aplikasi Resmi Web (PWA)</span>
-                </div>
-                <h3 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
-                  Pasang di Layar Utama HP
-                </h3>
-                <p className="text-xs text-blue-100/90 mt-0.5">
-                  Akses 1-klik untuk Pengurus Partai NasDem Sulut
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer shrink-0"
-              title="Tutup dialog"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Tab Pemilihan Perangkat */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1.5 gap-1.5">
-          <button
-            onClick={() => setActiveTab('android')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              activeTab === 'android'
-                ? 'bg-white dark:bg-slate-800 text-[#1A3282] dark:text-blue-300 shadow-xs border border-slate-200 dark:border-slate-700'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <span>Android</span>
-            {isAndroid && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Perangkat Anda" />
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('ios')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              activeTab === 'ios'
-                ? 'bg-white dark:bg-slate-800 text-[#1A3282] dark:text-blue-300 shadow-xs border border-slate-200 dark:border-slate-700'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <span>iPhone / iPad</span>
-            {isIos && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Perangkat Anda" />
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('desktop')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
-              activeTab === 'desktop'
-                ? 'bg-white dark:bg-slate-800 text-[#1A3282] dark:text-blue-300 shadow-xs border border-slate-200 dark:border-slate-700'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <span>Laptop / PC</span>
-          </button>
-        </div>
-
-        {/* Content Body */}
-        <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
-          {/* Preview Tampilan Ikon di HP */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-900 p-2 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+        {/* Clean White Header (Dashboard Theme) */}
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 flex items-center justify-center shrink-0">
               <img
                 src="/icons/apple-touch-icon.png"
-                alt="Shortcut Preview"
+                alt="Logo NasDem Sulut"
                 className="w-full h-full object-contain"
               />
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                NasDem Sulut
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                NasDem Digital Sulut (DPW)
-              </div>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300">
-                  <span>Gratis &amp; Hemat Kuota</span>
-                </span>
-                {isInstalled && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3
+                  id="install-pwa-modal-title"
+                  className="text-sm sm:text-base font-heading font-bold text-slate-900 dark:text-white tracking-tight truncate"
+                >
+                  Pasang Aplikasi NasDem Sulut
+                </h3>
+                {isInstalled ? (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                     Terpasang
                   </span>
-                )}
+                ) : isInstallable ? (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1A3282]/10 dark:bg-blue-500/20 text-[#1A3282] dark:text-blue-300 border border-[#1A3282]/20 dark:border-blue-500/30">
+                    Siap Pasang
+                  </span>
+                ) : null}
               </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                Aplikasi Web Resmi (PWA) · DPW Partai NasDem Sulut
+              </p>
             </div>
           </div>
 
-          {/* Sukses Notifikasi */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Clean Segmented Tabs */}
+        <div className="px-5 pt-3.5 shrink-0">
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === tab.key
+                    ? 'bg-[#1A3282] text-white shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Scrollable Content Body */}
+        <div className="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
           {installSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold animate-in fade-in">
-              <span>Aplikasi berhasil dipasang! Cek layar utama HP Anda sekarang.</span>
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
+              Aplikasi berhasil dipasang. Ikon NasDem Sulut kini tersedia di layar utama perangkat Anda.
+            </div>
+          )}
+
+          {isInstalled && activeTab !== 'qr' && !installSuccess && (
+            <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-300">
+              Aplikasi <strong>NasDem Sulut</strong> sudah terpasang dan berjalan di perangkat ini. Anda tetap bisa membagikan QR Code melalui tab <strong>QR Code</strong>.
+            </div>
+          )}
+
+          {isInAppBrowser && (activeTab === 'android' || activeTab === 'ios') && (
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <strong>Buka di Browser Utama:</strong> Tautan ini sedang terbuka di browser internal aplikasi (WhatsApp/Scanner). Ketuk menu <strong>⋮</strong> atau ikon Bagikan lalu pilih{' '}
+              <strong>{isIos ? 'Buka di Safari' : 'Buka di Chrome'}</strong> agar tombol pemasangan muncul.
             </div>
           )}
 
           {/* TAB 1: ANDROID */}
           {activeTab === 'android' && (
             <div className="space-y-3.5 animate-in fade-in duration-150">
-              {/* Tombol Install Otomatis Jika Browser Mendukung */}
-              {isInstallable && (
+              {isInstallable && !isInstalled && (
                 <button
                   type="button"
                   onClick={handleNativeInstall}
                   disabled={isInstalling}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center shadow-md cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-semibold shadow-2xs cursor-pointer transition-colors disabled:opacity-60"
                 >
-                  <span>{isInstalling ? 'Menyiapkan pemasangan...' : 'Install Aplikasi Sekarang'}</span>
+                  {isInstalling ? 'Menyiapkan Pemasangan...' : 'Download & Pasang Aplikasi Sekarang'}
                 </button>
               )}
 
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <span>Petunjuk Pasang di HP Android (Google Chrome):</span>
-                </h4>
+                <div className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Panduan Pasang di Android (Chrome)
+                </div>
                 <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      1
+                  {[
+                    <>Pastikan tautan terbuka di browser <strong>Google Chrome</strong>.</>,
+                    <>Ketuk tombol <strong>Download &amp; Pasang</strong> di atas, atau ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas Chrome.</>,
+                    <>Pilih menu <strong>&ldquo;Instal aplikasi&rdquo;</strong> atau <strong>&ldquo;Tambahkan ke Layar Utama&rdquo;</strong>.</>,
+                    <>Ketuk <strong>&ldquo;Instal&rdquo;</strong> untuk menambahkan ikon <strong>NasDem Sulut</strong> ke HP Anda.</>,
+                  ].map((stepText, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold font-mono flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <div className="leading-relaxed">{stepText}</div>
                     </div>
-                    <div>
-                      Buka situs web ini di browser <strong>Google Chrome</strong> di HP Anda.
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      2
-                    </div>
-                    <div>
-                      Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas layar Chrome.
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      3
-                    </div>
-                    <div>
-                      Pilih menu <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar Utama"</strong> (<em>Add to Home Screen</em>).
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      4
-                    </div>
-                    <div>
-                      Ketuk <strong>"Instal"</strong>. Ikon resmi <strong>NasDem Sulut</strong> langsung tampil di menu aplikasi HP Anda!
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* TAB 2: IPHONE (iOS SAFARI) */}
+          {/* TAB 2: IPHONE */}
           {activeTab === 'ios' && (
             <div className="space-y-3.5 animate-in fade-in duration-150">
-              <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-xs text-blue-900 dark:text-blue-200">
-                <strong>Catatan iPhone:</strong> Pastikan Anda membuka web ini menggunakan browser bawaan <strong>Safari</strong> (bukan dari browser dalam WhatsApp).
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                <strong>Khusus iPhone / iPad:</strong> Pastikan halaman dibuka lewat browser bawaan <strong>Safari</strong> (jika dari WhatsApp/Kamera, pilih buka di Safari).
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <span>Cara Pasang di iPhone / iPad (Safari):</span>
-                </h4>
+                <div className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Panduan Pasang di iPhone (Safari)
+                </div>
                 <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      1
+                  {[
+                    <>Ketuk tombol <strong>Bagikan / Share</strong> (ikon kotak panah ke atas <span className="font-mono font-bold bg-slate-200 dark:bg-slate-700 px-1 py-0.5 rounded text-[11px]">⎋</span> di bawah layar Safari).</>,
+                    <>Gulir ke bawah lalu ketuk <strong>&ldquo;Tambah ke Layar Utama&rdquo;</strong> (<em>Add to Home Screen</em>).</>,
+                    <>Pastikan nama shortcut <strong>&ldquo;NasDem Sulut&rdquo;</strong>, lalu ketuk <strong>&ldquo;Tambah&rdquo;</strong> di pojok kanan atas.</>,
+                    <>Ikon aplikasi <strong>NasDem Sulut</strong> langsung tampil di layar utama iPhone Anda.</>,
+                  ].map((stepText, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold font-mono flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <div className="leading-relaxed">{stepText}</div>
                     </div>
-                    <div>
-                      Ketuk tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah ke atas <span className="font-mono font-bold bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded text-[11px]">⎋</span> di bilah bawah Safari).
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      2
-                    </div>
-                    <div>
-                      Gulir ke bawah dan ketuk opsi <strong>"Tambah ke Layar Utama"</strong> (<em>Add to Home Screen</em>).
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      3
-                    </div>
-                    <div>
-                      Pastikan namanya <strong>"NasDem Sulut"</strong>, lalu ketuk tombol <strong>"Tambah" (Add)</strong> di pojok kanan atas.
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      4
-                    </div>
-                    <div>
-                      Selesai! Ikon <strong>NasDem Sulut</strong> langsung tampil di layar depan iPhone layaknya aplikasi App Store.
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* TAB 3: DESKTOP / LAPTOP */}
+          {/* TAB 3: DESKTOP */}
           {activeTab === 'desktop' && (
             <div className="space-y-3.5 animate-in fade-in duration-150">
-              {isInstallable && (
+              {isInstallable && !isInstalled && (
                 <button
                   type="button"
                   onClick={handleNativeInstall}
                   disabled={isInstalling}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center shadow-md cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-semibold shadow-2xs cursor-pointer transition-colors disabled:opacity-60"
                 >
-                  <span>Install Aplikasi di Komputer / Laptop</span>
+                  {isInstalling ? 'Menyiapkan Pemasangan...' : 'Install Aplikasi di Komputer / Laptop'}
                 </button>
               )}
 
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  Cara Pasang di Laptop (Chrome / Edge):
-                </h4>
+                <div className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Panduan Pasang di Laptop / PC (Chrome / Edge)
+                </div>
                 <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      1
+                  {[
+                    <>Klik tombol <strong>Install Aplikasi</strong> di atas, atau klik ikon Install di ujung kanan bilah alamat URL browser.</>,
+                    <>Pilih <strong>&ldquo;Instal&rdquo;</strong> agar aplikasi terbuka dalam jendela mandiri dan tersimpan di Desktop / Start Menu.</>,
+                  ].map((stepText, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold font-mono flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <div className="leading-relaxed">{stepText}</div>
                     </div>
-                    <div>
-                      Lihat bilah alamat (URL bar) di atas, klik ikon <strong>Install Aplikasi</strong> di sebelah kanan ikon bintang bookmark.
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
-                    <div className="w-5 h-5 rounded-full bg-[#1A3282] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      2
-                    </div>
-                    <div>
-                      Klik <strong>"Instal"</strong>. Web ini akan terbuka di jendela tersendiri tanpa tab browser dan shortcut desktop akan dibuat otomatis.
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Keuntungan Memasang Aplikasi */}
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-            <h5 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-              Keuntungan Aplikasi Shortcut:
-            </h5>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
-                <div className="font-bold text-slate-900 dark:text-white">
-                  <span>Akses Cepat</span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  1-klik buka langsung dari layar HP tanpa ketik link.
-                </p>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
-                <div className="font-bold text-slate-900 dark:text-white">
-                  <span>Layar Penuh</span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  Tampilan fullscreen tanpa bilah alamat browser.
-                </p>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800">
-                <div className="font-bold text-slate-900 dark:text-white">
-                  <span>Sesi 30 Hari</span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  Login tetap tersimpan aman tanpa sering ter-logout.
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* TAB 4: QR CODE */}
+          {activeTab === 'qr' && <PwaQrCodeTab />}
         </div>
 
-        {/* Footer Modal */}
-        <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-          <div className="text-[11px] text-slate-500 truncate">
+        {/* Clean Footer */}
+        <div className="px-5 py-3 bg-slate-50/80 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
             DPW Partai NasDem Sulawesi Utara
-          </div>
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            className={
+              isQrInstallMode
+                ? 'px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#1A3282] hover:bg-[#21409A] text-white transition-colors cursor-pointer shrink-0'
+                : 'btn-white px-4 py-1.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0'
+            }
           >
-            Tutup
+            {isQrInstallMode ? 'Lanjut ke Login' : 'Tutup'}
           </button>
         </div>
       </div>
     </div>
   );
 };
-
