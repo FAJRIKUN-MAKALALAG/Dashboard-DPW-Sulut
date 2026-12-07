@@ -30,9 +30,6 @@ export const DppEktaRegistrationPanel: React.FC<DppEktaRegistrationPanelProps> =
   return (
     <div className="space-y-4">
       <DppEktaConnectionBanner
-        connStatus={reg.connStatus}
-        checkingConn={reg.checkingConn}
-        onCheckStatus={reg.checkDppStatus}
         activeSubTab={reg.activeSubTab}
         setActiveSubTab={reg.setActiveSubTab}
         unregisteredCount={reg.stats.unregistered}

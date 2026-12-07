@@ -5,7 +5,7 @@ import { isDpdMatch } from '../utils/structureReadinessUtils';
 import { compressImageFile } from '../utils/imageUtils';
 import { MemberService } from '../services/memberService';
 import { decodeIndonesianNik } from '../ktp-scanner';
-import { dppEktaService, DppConnectionStatus, DppCreateKtaResult } from './dppEktaService';
+import { dppEktaService, DppCreateKtaResult } from './dppEktaService';
 import { useDppTerritoryScope } from './useDppTerritoryScope';
 import { useDppReferralPreview } from './useDppReferralPreview';
 import {
@@ -31,8 +31,6 @@ export function useDppEktaRegistration({
   const referral = useDppReferralPreview(session);
 
   const [activeSubTab, setActiveSubTab] = useState<'form' | 'pick_member' | 'card_viewer'>('form');
-  const [connStatus, setConnStatus] = useState<DppConnectionStatus | null>(null);
-  const [checkingConn, setCheckingConn] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [ektaFilter, setEktaFilter] = useState<'ALL' | 'UNREGISTERED' | 'REGISTERED'>('UNREGISTERED');
@@ -76,25 +74,6 @@ export function useDppEktaRegistration({
   const [viewingNokta, setViewingNokta] = useState<string>('');
   const [viewingMemberName, setViewingMemberName] = useState<string>('');
   const [copiedEkta, setCopiedEkta] = useState(false);
-
-  const checkDppStatus = async () => {
-    setCheckingConn(true);
-    try {
-      setConnStatus(await dppEktaService.getStatus());
-    } catch {
-      setConnStatus({
-        configured: false,
-        connected: false,
-        message: 'Gagal memeriksa koneksi ke server backend.',
-      });
-    } finally {
-      setCheckingConn(false);
-    }
-  };
-
-  useEffect(() => {
-    checkDppStatus();
-  }, []);
 
   const populateFromMember = async (m: Member) => {
     setLoadingMemberNik(m.nik);
@@ -285,10 +264,6 @@ export function useDppEktaRegistration({
       setErrorMessage('Nama Lengkap sesuai KTP wajib diisi.');
       return;
     }
-    if (!jenisKelamin || !statusPerkawinan || !agama || !pekerjaan.trim()) {
-      setErrorMessage('Lengkapi seluruh biodata wajib (Jenis Kelamin, Status Perkawinan, Agama, Pekerjaan).');
-      return;
-    }
 
     const effectiveDpd = (territory.isDpdLocked ? territory.lockedDpdName : territory.dpd).trim();
     const effectiveDpc = (territory.isDpcLocked ? territory.lockedDpcName : territory.dpc).trim();
@@ -310,12 +285,12 @@ export function useDppEktaRegistration({
         namaLengkap: namaLengkap.trim(),
         tempatLahir: tempatLahir.trim() || 'MANADO',
         tanggalLahir: tanggalLahir || '1990-01-01',
-        jenisKelamin,
+        jenisKelamin: jenisKelamin || 'Laki-laki',
         golonganDarah: golonganDarah || 'O',
-        statusPerkawinan,
-        agama,
-        pendidikan,
-        pekerjaan: pekerjaan.trim(),
+        statusPerkawinan: statusPerkawinan || 'B',
+        agama: agama || 'Kristen Protestan',
+        pendidikan: pendidikan || '4',
+        pekerjaan: pekerjaan.trim() || 'Wiraswasta',
         sayap,
         dpd: effectiveDpd,
         dpc: effectiveDpc,
@@ -356,7 +331,6 @@ export function useDppEktaRegistration({
 
   return {
     activeSubTab, setActiveSubTab,
-    connStatus, checkingConn, checkDppStatus,
     searchQuery, setSearchQuery, ektaFilter, setEktaFilter,
     loadingMemberNik, populateFromMember, stats, filteredMembers,
     handleUploadFile,

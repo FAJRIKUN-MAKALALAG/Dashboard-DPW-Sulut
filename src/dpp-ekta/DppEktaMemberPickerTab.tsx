@@ -48,7 +48,7 @@ export const DppEktaMemberPickerTab: React.FC<DppEktaMemberPickerTabProps> = ({
                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
-            Belum e-KTA DPP ({stats.unregistered})
+            Belum Ada e-KTA ({stats.unregistered})
           </button>
           <button
             type="button"
