@@ -49,13 +49,10 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
 }) => {
   return (
     <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-      <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800">
+      <div className="pb-2 border-b border-slate-100 dark:border-slate-800">
         <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-          Biodata Pribadi Kader (Sesuai Portal Digital NasDem DPP)
+          Biodata Tambahan
         </h4>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-          Lengkapi informasi kelahiran, status kependudukan, pekerjaan, serta sayap partai bila ada.
-        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -85,7 +82,7 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">Jenis Kelamin *</label>
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Jenis Kelamin</label>
           <select
             value={jenisKelamin}
             onChange={(e) => setJenisKelamin(e.target.value as 'Laki-laki' | 'Perempuan')}
@@ -117,7 +114,7 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div className="space-y-1">
-          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">Status Perkawinan *</label>
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Status Perkawinan</label>
           <select
             value={statusPerkawinan}
             onChange={(e) => setStatusPerkawinan(e.target.value)}
@@ -132,7 +129,7 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">Agama *</label>
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Agama</label>
           <select
             value={agama}
             onChange={(e) => setAgama(e.target.value)}
@@ -163,7 +160,7 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">Pekerjaan *</label>
+          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Pekerjaan</label>
           <input
             type="text"
             value={pekerjaan}

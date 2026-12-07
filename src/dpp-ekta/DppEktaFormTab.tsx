@@ -1,19 +1,10 @@
 import React, { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { DirectLeaderInfo } from '../types';
 import { DppEktaDocumentsSection } from './form/DppEktaDocumentsSection';
 import { DppEktaStep1IdentityFields } from './form/DppEktaStep1IdentityFields';
 import { DppEktaIdentitySection } from './form/DppEktaIdentitySection';
 import { DppEktaDomicileSection } from './form/DppEktaDomicileSection';
-import { DppEktaStep4ReviewReferral } from './form/DppEktaStep4ReviewReferral';
-
-type RegistrationStep = 1 | 2 | 3 | 4;
-
-const STEPS: { id: RegistrationStep; shortLabel: string; title: string }[] = [
-  { id: 1, shortLabel: 'Tahap 1', title: 'Foto & Identitas KTP' },
-  { id: 2, shortLabel: 'Tahap 2', title: 'Biodata Pribadi' },
-  { id: 3, shortLabel: 'Tahap 3', title: 'Domisili & Kontak' },
-  { id: 4, shortLabel: 'Tahap 4', title: 'Perekrut & Konfirmasi' },
-];
 
 interface DppEktaFormTabProps {
   nik: string;
@@ -98,358 +89,212 @@ interface DppEktaFormTabProps {
 }
 
 export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
-  const [currentStep, setCurrentStep] = useState<RegistrationStep>(1);
-  const [stepError, setStepError] = useState<string | null>(null);
+  const [showOptionalData, setShowOptionalData] = useState(false);
 
-  const getStep1Missing = (): string[] => {
-    const missing: string[] = [];
-    if (!props.fotoProfilUrl) missing.push('Pasfoto Profil');
-    if (!props.fotoKtpUrl) missing.push('Foto e-KTP');
-    if (props.cleanNik.length !== 16) missing.push('NIK 16 digit');
-    if (!props.namaLengkap.trim()) missing.push('Nama Lengkap sesuai KTP');
-    return missing;
-  };
+  const missingRequired: string[] = [];
+  if (!props.fotoProfilUrl) missingRequired.push('Pasfoto Profil');
+  if (!props.fotoKtpUrl) missingRequired.push('Foto KTP');
+  if (props.cleanNik.length !== 16) missingRequired.push('NIK 16 digit');
+  if (!props.namaLengkap.trim()) missingRequired.push('Nama Lengkap');
+  if (!props.dpd.trim()) missingRequired.push('Kabupaten/Kota');
+  if (!props.dpc.trim()) missingRequired.push('Kecamatan');
+  if (!props.dprt.trim()) missingRequired.push('Kelurahan/Desa');
+  if (!props.alamatLengkap.trim()) missingRequired.push('Alamat Lengkap');
 
-  const getStep2Missing = (): string[] => {
-    const missing: string[] = [];
-    if (!props.jenisKelamin) missing.push('Jenis Kelamin');
-    if (!props.statusPerkawinan) missing.push('Status Perkawinan');
-    if (!props.agama) missing.push('Agama');
-    if (!props.pekerjaan.trim()) missing.push('Pekerjaan');
-    return missing;
-  };
-
-  const getStep3Missing = (): string[] => {
-    const missing: string[] = [];
-    if (!props.dpd.trim()) missing.push('Kabupaten/Kota (DPD)');
-    if (!props.dpc.trim()) missing.push('Kecamatan (DPC)');
-    if (!props.dprt.trim()) missing.push('Kelurahan/Desa (DPRt)');
-    if (!props.alamatLengkap.trim()) missing.push('Alamat Domisili Lengkap');
-    return missing;
-  };
-
-  const step1Missing = getStep1Missing();
-  const step2Missing = getStep2Missing();
-  const step3Missing = getStep3Missing();
-
-  const step1Valid = step1Missing.length === 0;
-  const step2Valid = step2Missing.length === 0;
-  const step3Valid = step3Missing.length === 0;
-
-  const isStepUnlocked = (step: RegistrationStep): boolean => {
-    if (step === 1) return true;
-    if (step === 2) return step1Valid;
-    if (step === 3) return step1Valid && step2Valid;
-    return step1Valid && step2Valid && step3Valid;
-  };
-
-  const getMissingForStep = (step: RegistrationStep): string[] => {
-    if (step === 1) return step1Missing;
-    if (step === 2) return step2Missing;
-    if (step === 3) return step3Missing;
-    return [];
-  };
-
-  const findFirstIncompletePrerequisite = (targetStep: RegistrationStep): { step: RegistrationStep; missing: string[] } | null => {
-    if (targetStep > 1 && !step1Valid) return { step: 1, missing: step1Missing };
-    if (targetStep > 2 && !step2Valid) return { step: 2, missing: step2Missing };
-    if (targetStep > 3 && !step3Valid) return { step: 3, missing: step3Missing };
-    return null;
-  };
-
-  const goToStep = (targetStep: RegistrationStep) => {
-    if (targetStep <= currentStep) {
-      setStepError(null);
-      setCurrentStep(targetStep);
-      return;
-    }
-    const blocker = findFirstIncompletePrerequisite(targetStep);
-    if (blocker) {
-      setStepError(`Tahap ${blocker.step} belum lengkap. Wajib diisi: ${blocker.missing.join(', ')}.`);
-      setCurrentStep(blocker.step);
-      return;
-    }
-    setStepError(null);
-    setCurrentStep(targetStep);
-  };
-
-  const handleNextStep = () => {
-    if (currentStep < 4) {
-      goToStep((currentStep + 1) as RegistrationStep);
-    }
-  };
-
-  const handlePrevStep = () => {
-    setStepError(null);
-    if (currentStep > 1) {
-      setCurrentStep((currentStep - 1) as RegistrationStep);
-    }
-  };
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    if (currentStep < 4) {
-      e.preventDefault();
-      handleNextStep();
-      return;
-    }
-    const blocker = findFirstIncompletePrerequisite(4);
-    if (blocker && !props.nikDppCheckInfo?.existsInDpp) {
-      e.preventDefault();
-      setStepError(`Tahap ${blocker.step} belum lengkap. Wajib diisi: ${blocker.missing.join(', ')}.`);
-      setCurrentStep(blocker.step);
-      return;
-    }
-    props.onSubmit(e);
-  };
-
-  const currentMissing = getMissingForStep(currentStep);
+  const isReady = missingRequired.length === 0;
 
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-4">
-      {/* 4-Step Progress Stepper */}
-      <div className="p-2.5 sm:p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          {STEPS.map((step) => {
-            const unlocked = isStepUnlocked(step.id);
-            const isActive = currentStep === step.id;
-            const isCompleted =
-              (step.id === 1 && step1Valid) ||
-              (step.id === 2 && step1Valid && step2Valid) ||
-              (step.id === 3 && step1Valid && step2Valid && step3Valid) ||
-              (step.id === 4 && currentStep === 4 && step1Valid && step2Valid && step3Valid);
+    <form onSubmit={props.onSubmit} className="space-y-4">
+      <DppEktaDocumentsSection
+        fotoKtpUrl={props.fotoKtpUrl}
+        setFotoKtpUrl={props.setFotoKtpUrl}
+        fotoProfilUrl={props.fotoProfilUrl}
+        setFotoProfilUrl={props.setFotoProfilUrl}
+        onUploadFile={props.onUploadFile}
+      />
 
-            return (
-              <button
-                key={step.id}
-                type="button"
-                onClick={() => goToStep(step.id)}
-                className={`p-2.5 sm:px-3 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
-                  !unlocked
-                    ? 'bg-slate-50/70 dark:bg-slate-950/30 border-slate-200 dark:border-slate-800 opacity-60 cursor-not-allowed'
-                    : isActive
-                    ? 'bg-slate-50 dark:bg-slate-800/80 border-[#1A3282] dark:border-blue-500 ring-1 ring-[#1A3282]/15 cursor-pointer'
-                    : isCompleted
-                    ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-50/70 cursor-pointer'
-                    : 'bg-white dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer'
-                }`}
-              >
-                <span
-                  className={`w-6 h-6 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0 ${
-                    isActive
-                      ? 'bg-[#1A3282] text-white'
-                      : isCompleted
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {step.id}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      {step.shortLabel}
-                    </span>
-                    {!unlocked && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                        Terkunci
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                    {step.title}
-                  </div>
+      <DppEktaStep1IdentityFields
+        nik={props.nik}
+        setNik={props.setNik}
+        cleanNik={props.cleanNik}
+        namaLengkap={props.namaLengkap}
+        setNamaLengkap={props.setNamaLengkap}
+        nomorHP={props.nomorHP}
+        setNomorHP={props.setNomorHP}
+        checkingNikStatus={props.checkingNikStatus}
+        nikDppCheckInfo={props.nikDppCheckInfo}
+        setNikDppCheckInfo={props.setNikDppCheckInfo}
+        onCheckNikInDpp={props.onCheckNikInDpp}
+        onSyncExistingEkta={props.onSyncExistingEkta}
+        isSyncingExisting={props.isSyncingExisting}
+        manualEktaInput={props.manualEktaInput}
+        setManualEktaInput={props.setManualEktaInput}
+      />
+
+      <DppEktaDomicileSection
+        dpd={props.dpd}
+        setDpd={props.setDpd}
+        dpc={props.dpc}
+        setDpc={props.setDpc}
+        dprt={props.dprt}
+        setDprt={props.setDprt}
+        alamatLengkap={props.alamatLengkap}
+        setAlamatLengkap={props.setAlamatLengkap}
+        availableSubdistricts={props.availableSubdistricts}
+        availableVillages={props.availableVillages}
+        isDpdLocked={props.isDpdLocked}
+        isDpcLocked={props.isDpcLocked}
+        isDprtLocked={props.isDprtLocked}
+      />
+
+      {/* Tombol Lipat Data Tambahan (Opsional) agar tampilan utama tetap ringkas */}
+      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowOptionalData((prev) => !prev)}
+          className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+        >
+          <div>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+              Data Tambahan (Opsional)
+            </span>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Biodata lengkap, RT/RW, Email, dan Kode Perekrut (otomatis terisi bila dikosongkan).
+            </p>
+          </div>
+          {showOptionalData ? (
+            <ChevronUp className="w-5 h-5 text-slate-500 shrink-0" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-slate-500 shrink-0" />
+          )}
+        </button>
+
+        {showOptionalData && (
+          <div className="p-4 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-4">
+            <DppEktaIdentitySection
+              tempatLahir={props.tempatLahir}
+              setTempatLahir={props.setTempatLahir}
+              tanggalLahir={props.tanggalLahir}
+              setTanggalLahir={props.setTanggalLahir}
+              jenisKelamin={props.jenisKelamin}
+              setJenisKelamin={props.setJenisKelamin}
+              golonganDarah={props.golonganDarah}
+              setGolonganDarah={props.setGolonganDarah}
+              statusPerkawinan={props.statusPerkawinan}
+              setStatusPerkawinan={props.setStatusPerkawinan}
+              agama={props.agama}
+              setAgama={props.setAgama}
+              pendidikan={props.pendidikan}
+              setPendidikan={props.setPendidikan}
+              pekerjaan={props.pekerjaan}
+              setPekerjaan={props.setPekerjaan}
+              sayap={props.sayap}
+              setSayap={props.setSayap}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 px-1">
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  RT / RW
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={0}
+                    max={999}
+                    value={props.rtNumber}
+                    onChange={(e) => props.setRtNumber(e.target.value)}
+                    placeholder="RT"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-center text-slate-900 dark:text-white"
+                  />
+                  <span className="text-xs text-slate-400">/</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={999}
+                    value={props.rwNumber}
+                    onChange={(e) => props.setRwNumber(e.target.value)}
+                    placeholder="RW"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-center text-slate-900 dark:text-white"
+                  />
                 </div>
-              </button>
-            );
-          })}
-        </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Email (Kosong = Otomatis)
+                </label>
+                <input
+                  type="email"
+                  value={props.email}
+                  onChange={(e) => props.setEmail(e.target.value)}
+                  placeholder="Otomatis jika dikosongkan"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                />
+              </div>
+
+              {props.setReferralCode && props.onValidateReferralCode && (
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Kode Perekrut (Otomatis: {props.recruiterPreview?.nama || 'Akun Anda'})
+                  </label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={props.referralCode || ''}
+                      onChange={(e) => props.setReferralCode?.(e.target.value.toUpperCase())}
+                      placeholder="Kode Referral"
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-mono text-slate-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => props.onValidateReferralCode?.()}
+                      disabled={props.validatingReferral}
+                      className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                    >
+                      {props.validatingReferral ? '...' : 'Cek'}
+                    </button>
+                  </div>
+                  {props.referralError && (
+                    <p className="text-xs text-rose-600 dark:text-rose-400">{props.referralError}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      {stepError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-          {stepError}
-        </div>
-      )}
-
-      {/* TAHAP 1: Upload Foto Profil, Upload Foto KTP, NIK & Nama Sesuai KTP */}
-      {currentStep === 1 && (
-        <div className="space-y-4">
-          <DppEktaDocumentsSection
-            fotoKtpUrl={props.fotoKtpUrl}
-            setFotoKtpUrl={props.setFotoKtpUrl}
-            fotoProfilUrl={props.fotoProfilUrl}
-            setFotoProfilUrl={props.setFotoProfilUrl}
-            onUploadFile={props.onUploadFile}
-          />
-
-          <DppEktaStep1IdentityFields
-            nik={props.nik}
-            setNik={props.setNik}
-            cleanNik={props.cleanNik}
-            namaLengkap={props.namaLengkap}
-            setNamaLengkap={props.setNamaLengkap}
-            checkingNikStatus={props.checkingNikStatus}
-            nikDppCheckInfo={props.nikDppCheckInfo}
-            setNikDppCheckInfo={props.setNikDppCheckInfo}
-            onCheckNikInDpp={props.onCheckNikInDpp}
-            onSyncExistingEkta={props.onSyncExistingEkta}
-            isSyncingExisting={props.isSyncingExisting}
-            manualEktaInput={props.manualEktaInput}
-            setManualEktaInput={props.setManualEktaInput}
-          />
-        </div>
-      )}
-
-      {/* TAHAP 2: Biodata Pribadi */}
-      {currentStep === 2 && (
-        <DppEktaIdentitySection
-          tempatLahir={props.tempatLahir}
-          setTempatLahir={props.setTempatLahir}
-          tanggalLahir={props.tanggalLahir}
-          setTanggalLahir={props.setTanggalLahir}
-          jenisKelamin={props.jenisKelamin}
-          setJenisKelamin={props.setJenisKelamin}
-          golonganDarah={props.golonganDarah}
-          setGolonganDarah={props.setGolonganDarah}
-          statusPerkawinan={props.statusPerkawinan}
-          setStatusPerkawinan={props.setStatusPerkawinan}
-          agama={props.agama}
-          setAgama={props.setAgama}
-          pendidikan={props.pendidikan}
-          setPendidikan={props.setPendidikan}
-          pekerjaan={props.pekerjaan}
-          setPekerjaan={props.setPekerjaan}
-          sayap={props.sayap}
-          setSayap={props.setSayap}
-        />
-      )}
-
-      {/* TAHAP 3: Wilayah Domisili & Kontak */}
-      {currentStep === 3 && (
-        <DppEktaDomicileSection
-          dpd={props.dpd}
-          setDpd={props.setDpd}
-          dpc={props.dpc}
-          setDpc={props.setDpc}
-          dprt={props.dprt}
-          setDprt={props.setDprt}
-          rtNumber={props.rtNumber}
-          setRtNumber={props.setRtNumber}
-          rwNumber={props.rwNumber}
-          setRwNumber={props.setRwNumber}
-          alamatLengkap={props.alamatLengkap}
-          setAlamatLengkap={props.setAlamatLengkap}
-          nomorHP={props.nomorHP}
-          setNomorHP={props.setNomorHP}
-          email={props.email}
-          setEmail={props.setEmail}
-          cleanNik={props.cleanNik}
-          availableSubdistricts={props.availableSubdistricts}
-          availableVillages={props.availableVillages}
-          isDpdLocked={props.isDpdLocked}
-          isDpcLocked={props.isDpcLocked}
-          isDprtLocked={props.isDprtLocked}
-        />
-      )}
-
-      {/* TAHAP 4: Tinjauan Data, Perekrut & Konfirmasi */}
-      {currentStep === 4 && (
-        <DppEktaStep4ReviewReferral
-          fotoProfilUrl={props.fotoProfilUrl}
-          fotoKtpUrl={props.fotoKtpUrl}
-          nik={props.nik}
-          namaLengkap={props.namaLengkap}
-          tempatLahir={props.tempatLahir}
-          tanggalLahir={props.tanggalLahir}
-          jenisKelamin={props.jenisKelamin}
-          agama={props.agama}
-          statusPerkawinan={props.statusPerkawinan}
-          pendidikan={props.pendidikan}
-          pekerjaan={props.pekerjaan}
-          dpd={props.dpd}
-          dpc={props.dpc}
-          dprt={props.dprt}
-          alamatLengkap={props.alamatLengkap}
-          rtNumber={props.rtNumber}
-          rwNumber={props.rwNumber}
-          nomorHP={props.nomorHP}
-          email={props.email}
-          saveToLocalMembers={props.saveToLocalMembers}
-          setSaveToLocalMembers={props.setSaveToLocalMembers}
-          referralCode={props.referralCode}
-          setReferralCode={props.setReferralCode}
-          validatingReferral={props.validatingReferral}
-          referralError={props.referralError}
-          onValidateReferralCode={props.onValidateReferralCode}
-          recruiterPreview={props.recruiterPreview}
-          ketuaPreview={props.ketuaPreview}
-          onJumpToStep={(s) => {
-            setStepError(null);
-            setCurrentStep(s);
-          }}
-        />
-      )}
-
-      {/* Navigation & Submit Footer */}
+      {/* Footer Submit Tunggal yang Jelas */}
       <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          {currentStep > 1 && (
-            <button
-              type="button"
-              onClick={handlePrevStep}
-              className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition-colors"
-            >
-              Kembali
-            </button>
-          )}
-          <div className="text-xs">
-            <span className="font-bold text-slate-700 dark:text-slate-300">
-              Tahap {currentStep} dari 4
+        <div className="text-xs sm:text-sm font-medium">
+          {!isReady ? (
+            <span className="text-amber-700 dark:text-amber-400">
+              Belum diisi: <strong>{missingRequired.join(', ')}</strong>
             </span>
-            {currentStep < 4 && (
-              <span
-                className={`ml-2 text-[11px] font-medium ${
-                  currentMissing.length > 0
-                    ? 'text-amber-700 dark:text-amber-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {currentMissing.length > 0
-                  ? `· Wajib dilengkapi: ${currentMissing.join(', ')}`
-                  : '· Tahap ini lengkap'}
-              </span>
-            )}
-          </div>
+          ) : (
+            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+              Data wajib sudah lengkap. Siap didaftarkan.
+            </span>
+          )}
         </div>
 
-        {currentStep < 4 ? (
-          <button
-            type="button"
-            onClick={handleNextStep}
-            className="px-6 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
-          >
-            Lanjut ke Tahap {currentStep + 1}
-          </button>
-        ) : props.nikDppCheckInfo?.existsInDpp ? (
+        {props.nikDppCheckInfo?.existsInDpp ? (
           <button
             type="button"
             onClick={props.onSyncExistingEkta}
             disabled={props.isSyncingExisting || props.isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors disabled:opacity-60"
+            className="px-6 py-3 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-sm font-bold shadow-xs cursor-pointer transition-colors disabled:opacity-60"
           >
-            {props.isSyncingExisting
-              ? 'Menyinkronkan e-KTA dari DPP Pusat...'
-              : 'Tarik & Sinkronkan e-KTA Resmi dari Pusat'}
+            {props.isSyncingExisting ? 'Menyimpan...' : 'Simpan & Sinkronkan e-KTA'}
           </button>
         ) : (
           <button
             type="submit"
-            disabled={props.isSubmitting || !isStepUnlocked(4)}
-            className="px-6 py-2.5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={props.isSubmitting || !isReady}
+            className="px-6 py-3 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-sm font-bold shadow-xs cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {props.isSubmitting
-              ? 'Mendaftarkan Anggota & e-KTA DPP...'
-              : 'Daftarkan Anggota & Terbitkan e-KTA DPP'}
+            {props.isSubmitting ? 'Mendaftarkan Anggota...' : 'Daftarkan Anggota & Terbitkan e-KTA'}
           </button>
         )}
       </div>

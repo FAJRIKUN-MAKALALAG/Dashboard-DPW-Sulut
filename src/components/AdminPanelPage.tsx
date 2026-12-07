@@ -3,6 +3,7 @@ import { AdminPanelService, AdminPanelTelemetry } from '../services/adminPanelSe
 import { AdminPanelHeroAndSessions } from './admin-panel/AdminPanelHeroAndSessions';
 import { AdminPanelMembersAndTerritory } from './admin-panel/AdminPanelMembersAndTerritory';
 import { AdminPanelRecordsAndTables } from './admin-panel/AdminPanelRecordsAndTables';
+import { AdminPanelDppConnectionCard } from './admin-panel/AdminPanelDppConnectionCard';
 
 type PollIntervalOption = 5000 | 10000 | 30000 | 0;
 
@@ -185,6 +186,7 @@ export const AdminPanelPage: React.FC = () => {
         onToggleDpdExpanded={() => setIsDpdExpanded((prev) => !prev)}
       />
       <AdminPanelRecordsAndTables data={data} />
+      <AdminPanelDppConnectionCard />
     </div>
   );
 };

@@ -79,12 +79,12 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
 
   return (
     <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-      <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
-        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-          Unggah Foto Profil &amp; Foto e-KTP (Format JPEG/PNG) *
+      <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800">
+        <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+          1. Foto Profil &amp; Foto KTP *
         </h4>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-          Kedua berkas wajib diunggah dan dapat dipotong (crop) agar rapi saat dicetak ke kartu e-KTA.
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Unggah pasfoto wajah dan foto KTP yang jelas.
         </p>
       </div>
 
@@ -106,31 +106,31 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
               <span className="text-[10px] font-bold text-slate-400 text-center px-1">Pasfoto</span>
             )}
           </div>
-          <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Pasfoto Profil Kader *</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">Pasfoto Profil *</div>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                   fotoProfilUrl
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                     : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                 }`}
               >
-                {fotoProfilUrl ? 'Sudah diunggah' : 'Wajib'}
+                {fotoProfilUrl ? 'Sudah ada' : 'Wajib'}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold cursor-pointer">
-                <span>{fotoProfilUrl ? 'Ganti Foto Profil' : 'Pilih Foto Profil'}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer">
+                <span>{fotoProfilUrl ? 'Ganti Foto' : 'Pilih Pasfoto'}</span>
                 <input type="file" accept="image/*" onChange={handleSelectProfile} className="hidden" />
               </label>
               {fotoProfilUrl && setFotoProfilUrl && (
                 <button
                   type="button"
                   onClick={() => setProfileCropSource(lastRawProfileRef.current || fotoProfilUrl)}
-                  className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#1A3282] hover:bg-[#21409A] text-white text-[11px] font-bold cursor-pointer transition-colors"
+                  className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  Potong / Crop
+                  Potong
                 </button>
               )}
             </div>
@@ -152,21 +152,21 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
               <span className="text-[10px] font-bold text-slate-400 text-center px-1">Foto KTP</span>
             )}
           </div>
-          <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Berkas Foto e-KTP *</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">Foto KTP *</div>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                   fotoKtpUrl
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                     : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                 }`}
               >
-                {fotoKtpUrl ? 'Sudah diunggah' : 'Wajib'}
+                {fotoKtpUrl ? 'Sudah ada' : 'Wajib'}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold cursor-pointer">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer">
                 <span>{fotoKtpUrl ? 'Ganti Foto KTP' : 'Pilih Foto KTP'}</span>
                 <input type="file" accept="image/*" onChange={handleSelectKtp} className="hidden" />
               </label>
@@ -174,9 +174,9 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
                 <button
                   type="button"
                   onClick={() => setKtpCropSource(lastRawKtpRef.current || fotoKtpUrl)}
-                  className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#1A3282] hover:bg-[#21409A] text-white text-[11px] font-bold cursor-pointer transition-colors"
+                  className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  Potong / Crop
+                  Potong
                 </button>
               )}
             </div>
