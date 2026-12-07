@@ -1,5 +1,5 @@
 // Service Worker for NasDem Digital Sulut PWA
-const CACHE_NAME = 'nasdem-sulut-v2';
+const CACHE_NAME = 'nasdem-sulut-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
