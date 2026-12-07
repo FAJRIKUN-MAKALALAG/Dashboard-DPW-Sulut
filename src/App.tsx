@@ -593,10 +593,7 @@ export default function App() {
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <span className="text-xs font-medium text-slate-400 hidden sm:inline shrink-0">
-                Navigasi /
-              </span>
+            <div className="flex items-center min-w-0">
               <span
                 className="font-bold text-xs sm:text-sm md:text-base text-slate-900 dark:text-white truncate block"
                 title={
@@ -625,7 +622,7 @@ export default function App() {
                     : 'Database Seluruh Kader Daerah'
                 }
               >
-                {activeTab === 'dashboard' && 'Dashboard Eksekutif'}
+                {activeTab === 'dashboard' && 'Dashboard'}
                 {activeTab === 'analytics' && 'Pusat Analisis & Visualisasi Data (Command Center)'}
                 {activeTab === 'portal' && 'Profil Saya'}
                 {activeTab === 'ekta_dpp' && 'Pendaftaran Anggota (e-KTA Resmi DPP)'}
@@ -669,27 +666,12 @@ export default function App() {
               session?.role !== 'ADMIN_INVENTORY' &&
               session?.role !== 'WAKIL_BENDAHARA' && (
               <button
-                onClick={() => modals.setIsTemplateHubOpen(true)}
-                className="btn-white px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
-                title="Pusat Unduh Template Excel Resmi Partai NasDem (DPW, DPD, DPC, DPRt)"
-                aria-label="Unduh Template Excel"
-              >
-                <span className="md:hidden">Template</span>
-                <span className="hidden md:inline">Template Excel</span>
-              </button>
-            )}
-
-            {session?.role !== 'ANGGOTA' &&
-              session?.role !== 'ADMIN_INVENTORY' &&
-              session?.role !== 'WAKIL_BENDAHARA' && (
-              <button
                 onClick={modals.openPrintReport}
-                className="btn-white px-2.5 md:px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+                className="btn-white hidden md:inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer shadow-2xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
                 title="Cetak Laporan PDF Ringkasan Atasan"
                 aria-label="Laporan PDF"
               >
-                <span className="md:hidden">PDF</span>
-                <span className="hidden md:inline">Laporan PDF</span>
+                <span>Laporan PDF</span>
               </button>
             )}
           </div>
