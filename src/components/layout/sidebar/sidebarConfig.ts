@@ -4,6 +4,7 @@ import {
   canAccessDashboard,
   canAccessFinance,
   canAccessInventory,
+  canAccessKsn,
   canAccessStructureTab,
   canApproveDeletionRequest,
   canManageUsers,
@@ -26,6 +27,7 @@ export type MainNavTab =
   | 'members'
   | 'inventory'
   | 'finance'
+  | 'ksn'
   | 'users'
   | 'admin_panel';
 
@@ -43,13 +45,16 @@ export function getSidebarPermissions(session?: UserSession) {
   const canAccessDprt = canAccessStructureTab('dprt', session);
   const showFinance = false && canAccessFinance(session);
   const showInventory = canAccessInventory(session);
+  const showKsn = canAccessKsn(session);
   const isOperationalOnlyRole =
-    session?.role === 'ADMIN_INVENTORY' || session?.role === 'WAKIL_BENDAHARA';
+    session?.role === 'ADMIN_INVENTORY' ||
+    session?.role === 'WAKIL_BENDAHARA' ||
+    session?.role === 'KSN';
   const showAuditHistory = isGlobalTerritoryRole(session?.role) && session?.role !== 'PENGURUS_DPW';
   const showDeletionQueue = canViewDeletionQueue(session) && !isOperationalOnlyRole;
   const isDeletionApprover = canApproveDeletionRequest(session);
   const hasOperationalTools =
-    showFinance || showInventory || showAuditHistory || showDeletionQueue || showUserMgmt || showAdminPanel;
+    showFinance || showInventory || showKsn || showAuditHistory || showDeletionQueue || showUserMgmt || showAdminPanel;
   const hasStructureMenu = canAccessDpw || canAccessDpd || canAccessDpc || canAccessDprt;
 
   let membersNavTitle = 'Database Kader';
@@ -93,6 +98,7 @@ export function getSidebarPermissions(session?: UserSession) {
     canAccessDprt,
     showFinance,
     showInventory,
+    showKsn,
     isOperationalOnlyRole,
     showAuditHistory,
     showDeletionQueue,

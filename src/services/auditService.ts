@@ -1,4 +1,4 @@
-import { AuditLog } from '../types';
+import { AuditLog, AuditLogDetailResponse } from '../types';
 import { mapApiAuditLog } from './apiMappers';
 import { apiFetch, getToken } from './http';
 
@@ -106,6 +106,23 @@ export const AuditService = {
     await apiFetch('/audit-logs', { method: 'DELETE' });
     AuditService.invalidateCache();
     return true;
+  },
+
+  /**
+   * Mengambil detail wilayah (DPC/DPRt), perubahan field, dan daftar hasil anggota/jabatan untuk 1 entri audit.
+   */
+  async getDetail(logId: string): Promise<AuditLogDetailResponse> {
+    const res = await apiFetch<any>(`/audit-logs/${encodeURIComponent(logId)}/detail`);
+    return {
+      ...mapApiAuditLog(res),
+      source: res.source === 'SNAPSHOT' ? 'SNAPSHOT' : 'LIVE_MATCH',
+      note: res.note || null,
+      summary: res.summary || { dpds: [], dpcs: [], dprts: [], levels: [] },
+      changes: Array.isArray(res.changes) ? res.changes : [],
+      items: Array.isArray(res.items) ? res.items : [],
+      totalItems: typeof res.totalItems === 'number' ? res.totalItems : (res.items?.length ?? 0),
+      truncated: Boolean(res.truncated),
+    };
   },
 
   /**

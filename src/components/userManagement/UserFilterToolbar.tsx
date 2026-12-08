@@ -38,6 +38,7 @@ export const UserFilterToolbar: React.FC<UserFilterToolbarProps> = ({
           <option value="SUPER_ADMIN">Super Admin</option>
           <option value="WAKIL_BENDAHARA">Wakil Bendahara</option>
           <option value="ADMIN_INVENTORY">Admin Inventory</option>
+          <option value="KSN">Komisi Saksi NasDem (KSN)</option>
           <optgroup label="Ketua Wilayah">
             <option value="KETUA_DPW">Ketua DPW</option>
             <option value="KETUA_DPD">Ketua DPD</option>

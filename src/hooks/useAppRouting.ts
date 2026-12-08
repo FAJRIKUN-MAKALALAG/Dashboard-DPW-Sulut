@@ -7,6 +7,7 @@ import {
   canAccessStructureTab,
   canAccessInventory,
   canAccessFinance,
+  canAccessKsn,
   canManageUsers,
   getDefaultActiveTab,
   isDpcScopedRole,
@@ -26,6 +27,7 @@ export const VALID_MAIN_TABS: MainNavTab[] = [
   'members',
   'inventory',
   'finance',
+  'ksn',
   'users',
   'admin_panel',
 ];
@@ -101,6 +103,9 @@ export function isTabPermitted(tab: MainNavTab, session?: UserSession): boolean 
   if (session.role === 'WAKIL_BENDAHARA') {
     return tab === 'finance' || tab === 'inventory';
   }
+  if (session.role === 'KSN') {
+    return tab === 'ksn';
+  }
   switch (tab) {
     case 'dashboard':
       return canAccessDashboard(session);
@@ -123,6 +128,8 @@ export function isTabPermitted(tab: MainNavTab, session?: UserSession): boolean 
       return canAccessInventory(session);
     case 'finance':
       return canAccessFinance(session);
+    case 'ksn':
+      return canAccessKsn(session);
     case 'users':
       return canManageUsers(session);
     case 'admin_panel':

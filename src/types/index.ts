@@ -89,6 +89,7 @@ export type UserRole =
   | 'PENGURUS_DPRT'
   | 'ADMIN_INVENTORY'
   | 'WAKIL_BENDAHARA'
+  | 'KSN'
   | 'ANGGOTA';
 
 export interface UserSession {
@@ -150,12 +151,57 @@ export interface AuditLog {
   timestamp: string;
   memberNik: string;
   memberName: string;
-  action: 'STATUS_CHANGE' | 'CREATE' | 'IMPORT_MASSAL' | 'UPDATE' | 'DELETE' | 'DELETE_REQUEST';
+  action: 'STATUS_CHANGE' | 'CREATE' | 'IMPORT_MASSAL' | 'UPDATE' | 'DELETE' | 'DELETE_REQUEST' | 'SELF_UPDATE';
   previousStatus?: MemberStatus;
   newStatus?: MemberStatus;
   reason: string;
   actor: string;
   dpd: string;
+  dpc?: string;
+  dprt?: string;
+  tingkat?: string;
+  hasDetails?: boolean;
+  itemCount?: number;
+}
+
+export interface AuditLogDetailItem {
+  nik: string;
+  nama: string;
+  dpd: string;
+  dpc: string;
+  dprt: string;
+  tingkat: string;
+  jabatan: string;
+  wilayahPenugasan?: string;
+  status: string;
+  existsInDb?: boolean;
+}
+
+export interface AuditLogFieldChange {
+  field: string;
+  label: string;
+  before: string;
+  after: string;
+}
+
+export interface AuditLogDetailSummary {
+  dpds: string[];
+  dpcs: string[];
+  dprts: string[];
+  levels: string[];
+  importedMembers?: number;
+  importedPositions?: number;
+  rejected?: number;
+}
+
+export interface AuditLogDetailResponse extends AuditLog {
+  source: 'SNAPSHOT' | 'LIVE_MATCH';
+  note?: string | null;
+  summary: AuditLogDetailSummary;
+  changes: AuditLogFieldChange[];
+  items: AuditLogDetailItem[];
+  totalItems: number;
+  truncated: boolean;
 }
 
 export interface SulutRegion {

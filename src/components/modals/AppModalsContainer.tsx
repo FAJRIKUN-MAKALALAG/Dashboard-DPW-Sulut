@@ -165,6 +165,12 @@ export const AppModalsContainer: React.FC<AppModalsContainerProps> = ({
         logs={auditLogs}
         session={session}
         onClearLogs={onClearAuditLogs}
+        members={members}
+        onOpenMemberDetail={(m) => modals.openDetailModal(m)}
+        onNavigateToTerritory={(dpd, dpc, level) => {
+          modals.setIsAuditModalOpen(false);
+          onNavigateToTerritory(dpd, dpc, level);
+        }}
       />
 
       <MemberDetailModal

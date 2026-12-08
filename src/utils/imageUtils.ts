@@ -53,7 +53,8 @@ export function compressImageFile(
   file: File,
   maxWidth = 800,
   maxHeight = 600,
-  quality = 0.75
+  quality = 0.75,
+  preserveTransparency = false
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -85,8 +86,15 @@ export function compressImageFile(
           return;
         }
 
+        if (!preserveTransparency) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+        }
+
         ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const dataUrl = preserveTransparency
+          ? canvas.toDataURL('image/png')
+          : canvas.toDataURL('image/jpeg', quality);
         resolve(dataUrl);
       };
       img.onerror = () => reject(new Error('Gagal memproses gambar.'));
@@ -136,11 +144,11 @@ export function generateSimulatedKtp(
   // Header
   ctx.fillStyle = '#0f172a';
   ctx.textAlign = 'center';
-  ctx.font = 'bold 22px Poppins, sans-serif';
+  ctx.font = 'bold 22px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillText('REPUBLIK INDONESIA', width / 2, 38);
-  ctx.font = 'bold 18px Poppins, sans-serif';
+  ctx.font = 'bold 18px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillText('PROVINSI SULAWESI UTARA', width / 2, 64);
-  ctx.font = '16px Poppins, sans-serif';
+  ctx.font = '16px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillText(kabKota.toUpperCase(), width / 2, 88);
 
   // Line separator
@@ -153,7 +161,7 @@ export function generateSimulatedKtp(
 
   // NIK
   ctx.textAlign = 'left';
-  ctx.font = 'bold 26px "JetBrains Mono", monospace';
+  ctx.font = 'bold 26px "IBM Plex Mono", monospace';
   ctx.fillStyle = '#0f172a';
   ctx.fillText('NIK', 45, 138);
   ctx.fillText(`:  ${nik || '7100000000000000'}`, 180, 138);
@@ -175,14 +183,14 @@ export function generateSimulatedKtp(
 
   let startY = 170;
   const lineHeight = 26;
-  ctx.font = 'bold 14px Poppins, sans-serif';
+  ctx.font = 'bold 14px Inter, sans-serif';
 
   fields.forEach((f) => {
-    ctx.font = '13px Poppins, sans-serif';
+    ctx.font = '13px Inter, sans-serif';
     ctx.fillStyle = '#1e293b';
     ctx.fillText(f.label, 45, startY);
 
-    ctx.font = 'bold 13px Poppins, sans-serif';
+    ctx.font = 'bold 13px Inter, sans-serif';
     ctx.fillStyle = '#0f172a';
     ctx.fillText(`: ${f.value}`, 220, startY);
     startY += lineHeight;
@@ -234,7 +242,7 @@ export function generateSimulatedKtp(
   ctx.save();
   ctx.translate(width / 2, height / 2 + 30);
   ctx.rotate(-Math.PI / 8);
-  ctx.font = 'bold 32px Poppins, sans-serif';
+  ctx.font = 'bold 32px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
   ctx.textAlign = 'center';
   ctx.fillText('ARSIP RESMI DPW PARTAI NASDEM SULUT', 0, 0);
