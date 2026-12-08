@@ -36,9 +36,9 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
   const [seedingDefault, setSeedingDefault] = useState<boolean>(false);
   const autoSetupRef = useRef<boolean>(false);
 
-  // State simulasi live data dummy (masuk bertahap tiap 5 detik)
+  // State simulasi live data dummy (manual start; berjalan bertahap tiap 5 detik saat dijalankan)
   const [simStatus, setSimStatus] = useState<KsnDummyStatus | null>(null);
-  const [simRunning, setSimRunning] = useState<boolean>(true);
+  const [simRunning, setSimRunning] = useState<boolean>(false);
   const [batchSize, setBatchSize] = useState<number>(120);
   const [recentLocations, setRecentLocations] = useState<string[]>([]);
   const [liveRefreshVersion, setLiveRefreshVersion] = useState<number>(0);
@@ -95,8 +95,9 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
   const activeEvent = events.find((e) => e.id === activeEventId);
   const isDummyEvent = activeEvent?.jenis === 'DUMMY';
 
-  // Muat status awal simulasi ketika berpindah ke periode DATA DUMMY
+  // Muat status awal simulasi ketika berpindah ke periode DATA DUMMY (tanpa otomatis memulai simulasi)
   useEffect(() => {
+    setSimRunning(false);
     if (!activeEventId || !isDummyEvent) {
       setSimStatus(null);
       setRecentLocations([]);
@@ -107,11 +108,6 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
       .then((status) => {
         if (!cancelled) {
           setSimStatus(status);
-          if (status.done) {
-            setSimRunning(false);
-          } else {
-            setSimRunning(true);
-          }
         }
       })
       .catch(() => {});
@@ -250,7 +246,9 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
                     ? 'Semua 8.240 TPS selesai terinput'
                     : simRunning
                     ? 'Suara & calon dummy masuk otomatis tiap 5 detik...'
-                    : 'Simulasi dijeda'}
+                    : (simStatus?.submittedTps ?? 0) > 0
+                    ? 'Simulasi dijeda (klik Lanjutkan untuk meneruskan)'
+                    : 'Simulasi nonaktif (klik Mulai untuk menjalankan)'}
                 </span>
               </div>
 
