@@ -2,6 +2,106 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Sudut responsif & proporsional (presisi di tombol, kartu, maupun bar lebar) khusus fitur KSN saja */
+.ksn-sharp-ui {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0;
+  font-feature-settings: normal;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: clamp(4px, 0.4vw, 6px);
+  --radius-xl: clamp(5px, 0.5vw, 7px);
+  --radius-2xl: clamp(6px, 0.65vw, 9px);
+  --radius-3xl: clamp(8px, 0.8vw, 11px);
+  --radius-4xl: clamp(10px, 1vw, 13px);
+}
+
+.ksn-sharp-ui .font-heading,
+.ksn-sharp-ui .font-brand,
+.ksn-sharp-ui .font-sans {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.ksn-sharp-ui .font-mono,
+.ksn-sharp-ui [data-tabular="true"] {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animasi ringan khusus perpindahan sub-halaman & interaksi trigger di KSN */
+@keyframes ksnViewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ksnSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ksn-view-enter {
+  animation: ksnViewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ksn-slide-down {
+  animation: ksnSlideDown 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+
+.ksn-sharp-ui button,
+.ksn-sharp-ui select,
+.ksn-sharp-ui label[for],
+.ksn-sharp-ui [role="button"] {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.ksn-sharp-ui button:not(:disabled):active {
+  transform: scale(0.975);
+}
+
+.ksn-card-trigger {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ksn-card-trigger:hover {
+  transform: translateY(-1.5px);
+}
+
+.ksn-card-trigger:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ksn-view-enter,
+  .ksn-slide-down {
+    animation: none;
+  }
+  .ksn-sharp-ui button:not(:disabled):active,
+  .ksn-card-trigger:hover,
+  .ksn-card-trigger:active {
+    transform: none;
+  }
+}
+
 @layer base {
   html {
     overflow-y: auto;
@@ -10,8 +110,9 @@
   }
 
   body {
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.011em;
     overflow: visible;
     -webkit-tap-highlight-color: transparent;
   }
@@ -23,17 +124,18 @@
   }
   
   .font-heading {
-    font-family: 'Poppins', -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
     letter-spacing: -0.02em;
   }
 
   .font-brand {
-    font-family: 'Poppins', -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
     font-weight: 700;
+    letter-spacing: -0.015em;
   }
   
   .font-mono, [data-tabular="true"] {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
 

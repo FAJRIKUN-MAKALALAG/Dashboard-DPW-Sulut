@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FileSpreadsheet,
   Flag,
+  Loader2,
   MapPin,
   Pause,
   Play,
@@ -31,6 +32,7 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
   const [events, setEvents] = useState<KsnElectionEvent[]>([]);
   const [activeEventId, setActiveEventId] = useState<string>('');
   const [dapils, setDapils] = useState<KsnDapil[]>([]);
+  const [loadingMaster, setLoadingMaster] = useState<boolean>(true);
   const [seedingDefault, setSeedingDefault] = useState<boolean>(false);
   const autoSetupRef = useRef<boolean>(false);
 
@@ -81,6 +83,8 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
       }
     } catch (err: any) {
       showToast?.(err?.message || 'Gagal memuat data Komisi Saksi NasDem.');
+    } finally {
+      setLoadingMaster(false);
     }
   }, [activeEventId, canManageMaster, showToast]);
 
@@ -175,7 +179,7 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
   };
 
   return (
-    <div className="space-y-4 pb-8 animate-page-enter">
+    <div className="ksn-sharp-ui space-y-4 pb-8 animate-page-enter">
       {/* Header Komisi Saksi NasDem */}
       <div className="relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
@@ -204,8 +208,14 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
 
         <div className="flex items-center gap-2 shrink-0">
           {seedingDefault ? (
-            <span className="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-blue-300 text-xs font-bold border border-blue-200/70 dark:border-blue-800">
-              Menyiapkan Master Default &amp; Data Dummy...
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-blue-300 text-xs font-bold border border-blue-200/70 dark:border-blue-800">
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              <span>Menyiapkan Master Default &amp; Data Dummy...</span>
+            </span>
+          ) : loadingMaster && events.length === 0 ? (
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              <span>Memuat periode...</span>
             </span>
           ) : events.length > 0 ? (
             <select
@@ -310,8 +320,12 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
                   onClick={handleResetSimulation}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-950 dark:text-amber-200 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset 0%</span>
+                  {isResettingSim ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isResettingSim ? 'Mereset...' : 'Reset 0%'}</span>
                 </button>
               </div>
             )}
@@ -327,19 +341,19 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
       )}
 
       {/* 3 Halaman Sederhana */}
-      <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+      <div className="grid grid-cols-3 gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
         {(
           [
-            { id: 'parties' as KsnSimpleTab, label: '1. Suara Partai', icon: <Flag className="w-4 h-4" /> },
-            { id: 'ballot_sheet' as KsnSimpleTab, label: '2. Kertas Suara', icon: <FileSpreadsheet className="w-4 h-4" /> },
-            { id: 'dapil_tps' as KsnSimpleTab, label: '3. Dapil & TPS', icon: <MapPin className="w-4 h-4" /> },
+            { id: 'parties' as KsnSimpleTab, label: '1. Suara Partai', icon: <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> },
+            { id: 'ballot_sheet' as KsnSimpleTab, label: '2. Kertas Suara', icon: <FileSpreadsheet className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> },
+            { id: 'dapil_tps' as KsnSimpleTab, label: '3. Dapil & TPS', icon: <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> },
           ]
         ).map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setSubTab(tab.id)}
-            className={`px-3 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
+            className={`px-1.5 sm:px-3 py-2 sm:py-3 rounded-xl text-[10.5px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 cursor-pointer transition-all ${
               subTab === tab.id
                 ? 'bg-[#1A3282] text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
@@ -351,36 +365,47 @@ export const KsnPage: React.FC<KsnPageProps> = ({ session, showToast }) => {
         ))}
       </div>
 
-      {subTab === 'parties' && (
-        <KsnPartiesOverviewTab
-          eventId={activeEventId}
-          canManageMaster={canManageMaster}
-          onReloadMaster={loadMaster}
-          refreshVersion={liveRefreshVersion}
-          showToast={showToast}
-        />
-      )}
+      {loadingMaster && events.length === 0 ? (
+        <div className="p-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+          <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
+          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Memuat data Komisi Saksi NasDem...
+          </div>
+        </div>
+      ) : (
+        <div key={`${activeEventId}-${subTab}`} className="ksn-view-enter">
+          {subTab === 'parties' && (
+            <KsnPartiesOverviewTab
+              eventId={activeEventId}
+              canManageMaster={canManageMaster}
+              onReloadMaster={loadMaster}
+              refreshVersion={liveRefreshVersion}
+              showToast={showToast}
+            />
+          )}
 
-      {subTab === 'ballot_sheet' && (
-        <KsnBallotSheetTab
-          eventId={activeEventId}
-          eventYear={activeEvent?.tahun || 2029}
-          dapils={dapils}
-          canManageMaster={canManageMaster}
-          refreshVersion={liveRefreshVersion}
-          showToast={showToast}
-        />
-      )}
+          {subTab === 'ballot_sheet' && (
+            <KsnBallotSheetTab
+              eventId={activeEventId}
+              eventYear={activeEvent?.tahun || 2029}
+              dapils={dapils}
+              canManageMaster={canManageMaster}
+              refreshVersion={liveRefreshVersion}
+              showToast={showToast}
+            />
+          )}
 
-      {subTab === 'dapil_tps' && (
-        <KsnDapilTpsTab
-          eventId={activeEventId}
-          eventYear={activeEvent?.tahun || 2029}
-          session={session}
-          canManageMaster={canManageMaster}
-          refreshVersion={liveRefreshVersion}
-          showToast={showToast}
-        />
+          {subTab === 'dapil_tps' && (
+            <KsnDapilTpsTab
+              eventId={activeEventId}
+              eventYear={activeEvent?.tahun || 2029}
+              session={session}
+              canManageMaster={canManageMaster}
+              refreshVersion={liveRefreshVersion}
+              showToast={showToast}
+            />
+          )}
+        </div>
       )}
     </div>
   );

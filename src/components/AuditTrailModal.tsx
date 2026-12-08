@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { AuditLog, UserSession } from '../types';
+import { AuditLog, AuditLogDetailResponse, Member, UserSession } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, Loader2, MapPin, UserCheck, X } from 'lucide-react';
 import { AuditService } from '../services/auditService';
+import { MemberService } from '../services/memberService';
 import { saveAuditLogs } from '../utils/storage';
 
 interface AuditTrailModalProps {
@@ -11,9 +12,12 @@ interface AuditTrailModalProps {
   logs: AuditLog[];
   session?: UserSession;
   onClearLogs?: () => void;
+  members?: Member[];
+  onOpenMemberDetail?: (m: Member) => void;
+  onNavigateToTerritory?: (dpd?: string, dpc?: string, level?: 'DPW' | 'DPD' | 'DPC' | 'DPRt') => void;
 }
 
-type ActionFilterType = 'ALL' | 'STATUS_CHANGE' | 'CREATE' | 'IMPORT_MASSAL' | 'UPDATE' | 'DELETE' | 'DELETE_REQUEST';
+type ActionFilterType = 'ALL' | 'STATUS_CHANGE' | 'CREATE' | 'IMPORT_MASSAL' | 'UPDATE' | 'DELETE' | 'DELETE_REQUEST' | 'SELF_UPDATE';
 type TimeFilterType = 'ALL' | 'TODAY' | '7DAYS' | '30DAYS';
 
 export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
@@ -22,12 +26,23 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
   logs,
   session,
   onClearLogs,
+  members = [],
+  onOpenMemberDetail,
+  onNavigateToTerritory,
 }) => {
   // Clear All Audit State (Khusus Super Admin)
   const [isClearing, setIsClearing] = useState(false);
   const [showConfirmClear, setShowConfirmClear] = useState(false);
   const [clearSuccessMsg, setClearSuccessMsg] = useState<string | null>(null);
   const [clearErrorMsg, setClearErrorMsg] = useState<string | null>(null);
+
+  // Detail Drawer / Expand State per Log
+  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
+  const [detailCache, setDetailCache] = useState<Record<string, AuditLogDetailResponse>>({});
+  const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState<Record<string, string>>({});
+  const [detailItemSearch, setDetailItemSearch] = useState<string>('');
+  const [loadingMemberNik, setLoadingMemberNik] = useState<string | null>(null);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,6 +51,54 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [selectedTime, setSelectedTime] = useState<TimeFilterType>('ALL');
   const [selectedActor, setSelectedActor] = useState<string>('ALL');
+
+  const handleToggleDetail = async (logId: string) => {
+    if (expandedLogId === logId) {
+      setExpandedLogId(null);
+      return;
+    }
+    setExpandedLogId(logId);
+    setDetailItemSearch('');
+    if (detailCache[logId]) return;
+
+    setLoadingDetailId(logId);
+    setDetailError((prev) => {
+      const next = { ...prev };
+      delete next[logId];
+      return next;
+    });
+    try {
+      const detail = await AuditService.getDetail(logId);
+      setDetailCache((prev) => ({ ...prev, [logId]: detail }));
+    } catch (err: any) {
+      setDetailError((prev) => ({
+        ...prev,
+        [logId]: err?.message || 'Gagal memuat detail riwayat audit.',
+      }));
+    } finally {
+      setLoadingDetailId(null);
+    }
+  };
+
+  const handleOpenProfile = async (nik: string) => {
+    if (!onOpenMemberDetail || !nik || nik === '-') return;
+    const local = members.find((m) => m.nik === nik);
+    if (local) {
+      onOpenMemberDetail(local);
+      return;
+    }
+    setLoadingMemberNik(nik);
+    try {
+      const fetched = await MemberService.getByNik(nik);
+      if (fetched) {
+        onOpenMemberDetail(fetched);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingMemberNik(null);
+    }
+  };
 
   const handleExecuteClearAll = async () => {
     setIsClearing(true);
@@ -73,7 +136,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
   // Filter computation
   const filteredLogs = useMemo(() => {
     return logs.filter((log) => {
-      // 1. Text Search (Name, NIK, Actor, Reason, DPD)
+      // 1. Text Search (Name, NIK, Actor, Reason, DPD, DPC, DPRt, Tingkat)
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchName = log.memberName.toLowerCase().includes(q);
@@ -81,7 +144,10 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
         const matchActor = log.actor?.toLowerCase().includes(q);
         const matchReason = log.reason?.toLowerCase().includes(q);
         const matchDpd = log.dpd?.toLowerCase().includes(q);
-        if (!matchName && !matchNik && !matchActor && !matchReason && !matchDpd) {
+        const matchDpc = log.dpc?.toLowerCase().includes(q);
+        const matchDprt = log.dprt?.toLowerCase().includes(q);
+        const matchTingkat = log.tingkat?.toLowerCase().includes(q);
+        if (!matchName && !matchNik && !matchActor && !matchReason && !matchDpd && !matchDpc && !matchDprt && !matchTingkat) {
           return false;
         }
       }
@@ -149,10 +215,13 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
 
   // Export filtered logs to CSV
   const handleExportCsv = () => {
-    const headers = ['Timestamp', 'DPD Wilayah', 'Operator', 'NIK Kader', 'Nama Kader', 'Jenis Tindakan', 'Status Awal', 'Status Baru', 'Alasan/Keterangan'];
+    const headers = ['Timestamp', 'DPD Wilayah', 'Tingkat', 'DPC (Kecamatan)', 'DPRt (Desa/Kelurahan)', 'Operator', 'NIK Kader', 'Nama Kader', 'Jenis Tindakan', 'Status Awal', 'Status Baru', 'Alasan/Keterangan'];
     const rows = filteredLogs.map((l) => [
       `"${l.timestamp}"`,
       `"${l.dpd}"`,
+      `"${l.tingkat || '-'}"`,
+      `"${l.dpc || '-'}"`,
+      `"${l.dprt || '-'}"`,
       `"${l.actor || '-'}"`,
       `'${l.memberNik}`,
       `"${l.memberName}"`,
@@ -195,6 +264,11 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
         return {
           label: 'Update Data',
           color: 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+        };
+      case 'SELF_UPDATE':
+        return {
+          label: 'Update Mandiri',
+          color: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800',
         };
       case 'DELETE':
         return {
@@ -326,7 +400,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari nama kader, NIK, operator, DPD, atau alasan mutasi..."
+                    placeholder="Cari nama kader, NIK, operator, DPD, DPC, DPRt, atau alasan..."
                     className="w-full px-3.5 pr-8 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg placeholder-slate-400 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   {searchQuery && (
@@ -484,20 +558,64 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
             ) : (
               filteredLogs.map((log) => {
                 const actionBadge = getActionBadge(log.action);
+                const isExpanded = expandedLogId === log.id;
+                const detail = detailCache[log.id];
+                const isLoadingThis = loadingDetailId === log.id;
+                const errThis = detailError[log.id];
+                const qItem = detailItemSearch.trim().toLowerCase();
+                const visibleItems = detail
+                  ? detail.items.filter((it) => {
+                      if (!qItem) return true;
+                      return (
+                        it.nama.toLowerCase().includes(qItem) ||
+                        it.nik.toLowerCase().includes(qItem) ||
+                        it.jabatan.toLowerCase().includes(qItem) ||
+                        it.dpc.toLowerCase().includes(qItem) ||
+                        it.dprt.toLowerCase().includes(qItem)
+                      );
+                    })
+                  : [];
+
+                const firstDpd = detail?.summary?.dpds?.[0] || (log.dpd && log.dpd !== 'Sulawesi Utara' ? log.dpd : undefined);
+                const firstDpc = detail?.summary?.dpcs?.[0] || (log.dpc && log.dpc !== '-' ? log.dpc : undefined);
+                const rawLevel = detail?.summary?.levels?.[0] || log.tingkat;
+                const navLevel: 'DPW' | 'DPD' | 'DPC' | 'DPRt' | undefined =
+                  rawLevel === 'DPW' || rawLevel === 'DPD' || rawLevel === 'DPC' || rawLevel === 'DPRt'
+                    ? rawLevel
+                    : firstDpc
+                    ? 'DPC'
+                    : firstDpd
+                    ? 'DPD'
+                    : undefined;
 
                 return (
                   <div
                     key={log.id}
                     className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/80 hover:bg-white dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800/90 text-xs space-y-2.5 transition-all shadow-xs hover:shadow-md"
                   >
-                    {/* Top Row: Timestamp, DPD, Operator, Action Badge */}
+                    {/* Top Row: Timestamp, Wilayah (DPD/Tingkat/DPC/DPRt), Operator, Action Badge */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/60 pb-2">
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
                         <span className="font-semibold text-slate-800 dark:text-slate-200">{log.timestamp}</span>
                         <span>·</span>
                         <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-blue-700 dark:text-blue-300">
                           {log.dpd}
                         </span>
+                        {log.tingkat && (
+                          <span className="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200">
+                            {log.tingkat}
+                          </span>
+                        )}
+                        {log.dpc && log.dpc !== '-' && (
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 font-semibold text-emerald-700 dark:text-emerald-300">
+                            Kec. {log.dpc}
+                          </span>
+                        )}
+                        {log.dprt && log.dprt !== '-' && (
+                          <span className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 font-semibold text-amber-800 dark:text-amber-300">
+                            Desa/Kel {log.dprt}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -539,13 +657,210 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                       )}
                     </div>
 
-                    {/* Bottom Row: Reason Statement */}
-                    {log.reason && (
-                      <div className="text-[11px] text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-800/80 mt-1">
-                        <span className="text-slate-500 font-semibold mr-1.5 uppercase text-[10px] tracking-wider">
-                          Alasan:
+                    {/* Bottom Row: Reason Statement & Tombol Lihat Detail/Hasil */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-1">
+                      {log.reason ? (
+                        <div className="flex-1 text-[11px] text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-800/80">
+                          <span className="text-slate-500 font-semibold mr-1.5 uppercase text-[10px] tracking-wider">
+                            Alasan:
+                          </span>
+                          <span className="italic">{log.reason}</span>
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleDetail(log.id)}
+                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer shrink-0 ${
+                          isExpanded
+                            ? 'bg-slate-900 text-white border-slate-900 dark:bg-blue-600 dark:border-blue-600'
+                            : 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                        }`}
+                      >
+                        {isLoadingThis ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {isExpanded ? 'Tutup Detail' : 'Lihat Detail & Hasil'}
+                          {typeof log.itemCount === 'number' && log.itemCount > 0 ? ` (${log.itemCount})` : ''}
                         </span>
-                        <span className="italic">{log.reason}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Panel Expand Detail Wilayah & Hasil Aksi Pengurus */}
+                    {isExpanded && (
+                      <div className="mt-2.5 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3 animate-in fade-in">
+                        {isLoadingThis ? (
+                          <div className="py-6 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                            <span>Memuat rincian wilayah &amp; hasil input...</span>
+                          </div>
+                        ) : errThis ? (
+                          <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+                            {errThis}
+                          </div>
+                        ) : detail ? (
+                          <>
+                            {/* Ringkasan Wilayah Terdampak + Tombol Buka Struktur Wilayah */}
+                            <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                                  <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                  <span>Detail Wilayah yang Diinput / Diubah</span>
+                                </div>
+                                {onNavigateToTerritory && firstDpd && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onNavigateToTerritory(firstDpd, firstDpc, navLevel)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/70 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold cursor-pointer"
+                                  >
+                                    <span>Buka Struktur Wilayah &raquo;</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                                <div className="p-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
+                                  <span className="text-[9.5px] font-bold uppercase text-slate-400 block">
+                                    Tingkat / DPD
+                                  </span>
+                                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                    {detail.summary.levels.length > 0 ? detail.summary.levels.join(', ') : (log.tingkat || '-')} ·{' '}
+                                    {detail.summary.dpds.length > 0 ? detail.summary.dpds.join(', ') : log.dpd}
+                                  </span>
+                                </div>
+                                <div className="p-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
+                                  <span className="text-[9.5px] font-bold uppercase text-slate-400 block">
+                                    DPC (Kecamatan)
+                                  </span>
+                                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                                    {detail.summary.dpcs.length > 0 ? detail.summary.dpcs.join(', ') : (log.dpc || '-')}
+                                  </span>
+                                </div>
+                                <div className="p-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
+                                  <span className="text-[9.5px] font-bold uppercase text-slate-400 block">
+                                    DPRt (Desa / Kelurahan)
+                                  </span>
+                                  <span className="font-semibold text-amber-800 dark:text-amber-300">
+                                    {detail.summary.dprts.length > 0 ? detail.summary.dprts.join(', ') : (log.dprt || '-')}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {detail.note && (
+                                <div className="text-[10.5px] text-slate-500 dark:text-slate-400 italic pt-1">
+                                  Catatan: {detail.note}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Perubahan Field (Diff) jika Update Data */}
+                            {detail.changes.length > 0 && (
+                              <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                                  Perubahan Data ({detail.changes.length} kolom):
+                                </div>
+                                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                                  {detail.changes.map((ch, idx) => (
+                                    <div key={idx} className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                                        {ch.label}
+                                      </span>
+                                      <span className="font-mono">
+                                        <span className="text-slate-400 line-through mr-1.5">{ch.before}</span>
+                                        <span className="text-slate-400 mr-1.5">→</span>
+                                        <span className="font-bold text-blue-700 dark:text-blue-300">{ch.after}</span>
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Daftar Anggota / Jabatan Hasil Aksi Pengurus */}
+                            {detail.items.length > 0 && (
+                              <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                <div className="px-3 py-2 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                  <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                                    Daftar Hasil ({detail.totalItems} data{detail.truncated ? `, tampil ${detail.items.length}` : ''})
+                                  </span>
+                                  {detail.items.length > 5 && (
+                                    <input
+                                      type="text"
+                                      value={detailItemSearch}
+                                      onChange={(e) => setDetailItemSearch(e.target.value)}
+                                      placeholder="Filter nama, jabatan, DPC, DPRt..."
+                                      className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] w-full sm:w-56"
+                                    />
+                                  )}
+                                </div>
+
+                                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                                  {visibleItems.map((it, idx) => (
+                                    <div
+                                      key={`${it.nik}-${it.jabatan}-${idx}`}
+                                      className="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                                    >
+                                      <div className="min-w-0 space-y-0.5">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                          <span className="font-mono text-slate-400">{idx + 1}.</span>
+                                          <span className="font-bold text-slate-900 dark:text-white">
+                                            {it.nama}
+                                          </span>
+                                          <span className="font-mono text-[10px] text-slate-500">
+                                            ({it.nik})
+                                          </span>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-600 dark:text-slate-300">
+                                          <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+                                            {it.tingkat}
+                                          </span>
+                                          <span className="font-semibold">{it.jabatan}</span>
+                                          {(it.dpc && it.dpc !== '-') || (it.dprt && it.dprt !== '-') ? (
+                                            <span className="text-slate-500 dark:text-slate-400">
+                                              · {it.dpc && it.dpc !== '-' ? `Kec. ${it.dpc}` : ''}
+                                              {it.dprt && it.dprt !== '-' ? ` · Desa/Kel ${it.dprt}` : ''}
+                                            </span>
+                                          ) : null}
+                                        </div>
+                                      </div>
+
+                                      <div className="flex items-center gap-2 shrink-0">
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                                          {it.status}
+                                        </span>
+                                        {onOpenMemberDetail && it.existsInDb !== false && it.nik && it.nik !== '-' && (
+                                          <button
+                                            type="button"
+                                            disabled={loadingMemberNik === it.nik}
+                                            onClick={() => handleOpenProfile(it.nik)}
+                                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-50 dark:bg-blue-950/70 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-700 dark:text-blue-300 text-[10px] font-bold cursor-pointer"
+                                          >
+                                            {loadingMemberNik === it.nik ? (
+                                              <Loader2 className="w-3 h-3 animate-spin" />
+                                            ) : (
+                                              <UserCheck className="w-3 h-3" />
+                                            )}
+                                            <span>Lihat Profil</span>
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        ) : null}
                       </div>
                     )}
                   </div>

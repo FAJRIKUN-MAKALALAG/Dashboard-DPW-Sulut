@@ -78,6 +78,11 @@ export function mapApiAuditLog(item: any): AuditLog {
     reason: item.reason || '',
     actor: item.actor || 'Admin',
     dpd: item.dpd || 'Sulawesi Utara',
+    dpc: item.dpc || undefined,
+    dprt: item.dprt || undefined,
+    tingkat: item.tingkat || undefined,
+    hasDetails: Boolean(item.hasDetails),
+    itemCount: typeof item.itemCount === 'number' ? item.itemCount : undefined,
   };
 }
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Crop, ImagePlus, Plus, Settings, Trash2, X } from 'lucide-react';
+import { Crop, ImagePlus, Loader2, Plus, Settings, Trash2, X } from 'lucide-react';
 import { compressImageFile, resolveImageUrl } from '../../utils/imageUtils';
 import { ImageCropperModal, ImageCropResult } from '../ui/ImageCropperModal';
 import {
@@ -219,6 +219,12 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
               {opt.label}
             </button>
           ))}
+          {loading && Boolean(data) && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#1A3282] dark:text-[#FFDD00] text-[11px] font-semibold">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Memuat...</span>
+            </span>
+          )}
         </div>
 
         {canManageMaster && (
@@ -237,7 +243,7 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
       {showAddForm && canManageMaster && (
         <form
           onSubmit={handleCreateParty}
-          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#1A3282]/30 shadow-xs space-y-3"
+          className="ksn-slide-down p-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#1A3282]/30 shadow-xs space-y-3"
         >
           <div className="text-xs font-bold text-slate-900 dark:text-white">
             Tambah Partai Baru ke Surat Suara
@@ -311,9 +317,10 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
               <button
                 type="submit"
                 disabled={isCreating}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold cursor-pointer disabled:opacity-60 transition-colors"
               >
-                {isCreating ? 'Menyimpan...' : 'Simpan'}
+                {isCreating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isCreating ? 'Menyimpan...' : 'Simpan'}</span>
               </button>
             </div>
           </div>
@@ -321,40 +328,40 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
       )}
 
       {/* 3 KPI Utama */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-3.5">
+        <div className="p-2.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+          <div className="text-[8.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-tight">
             Partai Terdata
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-1">
+          <div className="text-base sm:text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-0.5 sm:mt-1">
             {data?.totalParties ?? 0}{' '}
-            <span className="text-sm font-semibold text-slate-500 font-sans">Partai</span>
+            <span className="text-[10px] sm:text-sm font-semibold text-slate-500 font-sans">Partai</span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">
+          <div className="text-[8.5px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-tight line-clamp-2">
             {data?.totalTps ?? 0} TPS terdata · {data?.submittedBallots ?? 0} laporan masuk
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="p-2.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+          <div className="text-[8.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-tight">
             Total Suara Seluruh Partai
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-1">
+          <div className="text-base sm:text-3xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-0.5 sm:mt-1">
             {(data?.totalVotesAllParties ?? 0).toLocaleString('id-ID')}
           </div>
-          <div className="text-xs text-slate-500 mt-1">
+          <div className="text-[8.5px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-tight line-clamp-2">
             Akumulasi Suara Partai + Suara Caleg semua partai
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1A3282] to-[#132561] text-white border border-[#1A3282] shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+        <div className="p-2.5 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1A3282] to-[#132561] text-white border border-[#1A3282] shadow-xs">
+          <div className="text-[8.5px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-200 leading-tight">
             Total Suara NasDem
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[#FFDD00] mt-1">
+          <div className="text-base sm:text-3xl font-black font-mono tabular-nums text-[#FFDD00] mt-0.5 sm:mt-1">
             {(data?.nasdemTotalVotes ?? 0).toLocaleString('id-ID')}
           </div>
-          <div className="text-xs text-blue-100/90 mt-1">
+          <div className="text-[8.5px] sm:text-xs text-blue-100/90 mt-0.5 sm:mt-1 leading-tight line-clamp-2">
             {data && data.totalVotesAllParties > 0
               ? `${((data.nasdemTotalVotes / data.totalVotesAllParties) * 100).toFixed(1)}% dari seluruh suara`
               : 'Total keseluruhan suara Partai NasDem'}
@@ -364,15 +371,23 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
 
       {/* Grid Kotak Per Partai + Preview & Crop Logo */}
       {loading && !data ? (
-        <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center text-xs text-slate-500">
-          Memuat daftar partai &amp; total suara...
+        <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+          <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
+          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Memuat daftar partai &amp; total suara...
+          </div>
         </div>
       ) : !data || data.parties.length === 0 ? (
         <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center text-xs text-slate-500">
           Belum ada data partai pada periode ini.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div
+          key={levelFilter}
+          className={`ksn-view-enter grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5 sm:gap-3 transition-opacity duration-200 ${
+            loading ? 'opacity-65' : 'opacity-100'
+          }`}
+        >
           {data.parties.map((party) => {
             const isUploadingThis = uploadingPartyId === party.id;
             const resolvedLogo = resolveImageUrl(party.logoUrl);
@@ -380,11 +395,7 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
             return (
               <div
                 key={party.id}
-                className={`relative rounded-2xl bg-white dark:bg-slate-900 flex flex-col shadow-2xs transition-all ${
-                  party.isNasdem
-                    ? 'border-2 border-[#1A3282] dark:border-[#FFDD00]/80 ring-2 ring-[#1A3282]/10'
-                    : 'border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
+                className="relative rounded-xl bg-white dark:bg-slate-900 flex flex-col shadow-2xs transition-all border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
               >
                 {canManageMaster && (
                   <input
@@ -399,18 +410,13 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
                   />
                 )}
 
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2 sm:gap-2.5">
                   {/* Baris Atas: Nomor Urut & Badge di Kiri, Menu Setting di Kanan */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                  <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-none bg-slate-100 dark:bg-slate-800 text-[10px] sm:text-[11px] font-black font-mono tabular-nums text-slate-900 dark:text-white">
                         No. {party.nomorUrut}
                       </span>
-                      {party.isNasdem && (
-                        <span className="px-2 py-0.5 rounded-md bg-[#1A3282] text-[#FFDD00] text-[10px] font-extrabold uppercase">
-                          NasDem
-                        </span>
-                      )}
                     </div>
 
                     {canManageMaster && (
@@ -422,18 +428,18 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
                               prev === party.id ? null : party.id
                             )
                           }
-                          className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                          className={`p-1 rounded-lg cursor-pointer transition-colors ${
                             openMenuPartyId === party.id
                               ? 'bg-slate-100 dark:bg-slate-800 text-[#1A3282] dark:text-[#FFDD00]'
                               : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                           title="Pengaturan Logo & Partai"
                         >
-                          <Settings className="w-4 h-4" />
+                          <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </button>
 
                         {openMenuPartyId === party.id && (
-                          <div className="absolute right-0 top-9 z-20 w-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg py-1.5 text-xs">
+                          <div className="ksn-slide-down absolute right-0 top-7 z-20 w-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg py-1.5 text-xs">
                             <button
                               type="button"
                               onClick={() => {
@@ -487,59 +493,37 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
                   </div>
 
                   {/* Logo Besar di Tengah Atas + Nama Partai */}
-                  <div className="flex flex-col items-center text-center gap-3">
+                  <div className="flex flex-col items-center text-center gap-1.5 sm:gap-2">
                     <div
-                      onClick={() => {
-                        if (canManageMaster && resolvedLogo) {
-                          setCropTarget({
-                            kind: 'existing',
-                            partyId: party.id,
-                            partyName: party.singkatan,
-                            source: party.logoUrl || resolvedLogo,
-                          });
-                        }
-                      }}
-                      title={
-                        canManageMaster && resolvedLogo
-                          ? 'Klik untuk pratinjau / potong ulang logo'
-                          : party.singkatan
-                      }
-                      className={`w-28 h-28 sm:w-32 sm:h-32 mx-auto aspect-square rounded-2xl border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center overflow-hidden p-2.5 shadow-xs relative group ${
-                        canManageMaster && resolvedLogo ? 'cursor-pointer hover:border-[#1A3282]' : ''
-                      }`}
+                      title={party.singkatan}
+                      className="w-full max-w-[168px] mx-auto aspect-square rounded-none bg-white flex items-center justify-center overflow-hidden p-1"
                     >
                       {resolvedLogo ? (
-                        <>
-                          <img
-                            src={resolvedLogo}
-                            alt={party.singkatan}
-                            className="w-full h-full object-contain"
-                          />
-                          {canManageMaster && (
-                            <span className="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <Crop className="w-5 h-5 text-white" />
-                            </span>
-                          )}
-                        </>
+                        <img
+                          src={resolvedLogo}
+                          alt={party.singkatan}
+                          className="w-full h-full object-contain"
+                        />
                       ) : (
-                        <span className="w-full h-full rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-lg font-black text-center px-2">
+                        <span className="w-full h-full rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm sm:text-lg font-black text-center px-1.5 sm:px-2">
                           {party.singkatan.slice(0, 6).toUpperCase()}
                         </span>
                       )}
                     </div>
 
                     {isUploadingThis && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-blue-300 text-[11px] font-bold">
-                        Menyimpan logo...
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-blue-300 text-[10px] sm:text-[11px] font-bold">
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Menyimpan logo...</span>
                       </span>
                     )}
 
                     <div className="min-w-0 w-full">
-                      <div className="text-base font-black text-slate-900 dark:text-white truncate">
+                      <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
                         {party.singkatan}
                       </div>
                       <div
-                        className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug mt-0.5"
+                        className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight mt-0.5"
                         title={party.namaPartai}
                       >
                         {party.namaPartai}
@@ -548,12 +532,12 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
                   </div>
 
                   {/* Angka Keseluruhan Suara Partai (Di Tengah) */}
-                  <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-col items-center text-center">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  <div className="pt-2 sm:pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-col items-center text-center">
+                    <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-400">
                       Total Suara
                     </div>
                     <div
-                      className={`text-3xl font-black font-mono tabular-nums leading-tight mt-0.5 ${
+                      className={`text-base sm:text-xl md:text-2xl font-black font-mono tabular-nums leading-tight mt-0.5 ${
                         party.isNasdem
                           ? 'text-[#1A3282] dark:text-[#FFDD00]'
                           : 'text-slate-900 dark:text-white'
@@ -561,7 +545,7 @@ export const KsnPartiesOverviewTab: React.FC<KsnPartiesOverviewTabProps> = ({
                     >
                       {party.totalVotes.toLocaleString('id-ID')}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-1">
+                    <div className="text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5 truncate w-full">
                       Partai: {party.partyOnlyVotes.toLocaleString('id-ID')} · Caleg:{' '}
                       {party.candidateVotes.toLocaleString('id-ID')}
                     </div>

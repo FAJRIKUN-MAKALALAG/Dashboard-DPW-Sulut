@@ -127,11 +127,11 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
 
         {/* DPRD PROVINSI: Grid 6 Dapil Provinsi beserta cakupan Kab/Kota */}
         {level === 'DPRD_PROV' && provDapils.length > 0 && (
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div key="prov-selector" className="ksn-view-enter pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
             <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
               Pilih Dapil Kertas Suara DPRD Provinsi Sulawesi Utara:
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
               {provDapils.map((d) => {
                 const isSelected = activeDapil?.id === d.id;
                 return (
@@ -139,16 +139,16 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                     key={d.id}
                     type="button"
                     onClick={() => setSelectedProvDapilId(d.id)}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    className={`ksn-card-trigger p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                       isSelected
                         ? 'bg-[#1A3282] text-white border-[#1A3282] shadow-xs'
-                        : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-[#1A3282]/60 text-slate-900 dark:text-white'
+                        : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-900 dark:text-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-black">{d.namaDapil}</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
+                      <span className="text-[11px] sm:text-xs font-black leading-tight">{d.namaDapil}</span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                        className={`text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded-full self-start sm:self-auto ${
                           isSelected
                             ? 'bg-white/20 text-[#FFDD00]'
                             : 'bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00]'
@@ -158,7 +158,7 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                       </span>
                     </div>
                     <div
-                      className={`text-[11px] line-clamp-2 leading-snug ${
+                      className={`text-[10px] sm:text-[11px] line-clamp-2 leading-snug ${
                         isSelected ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
@@ -175,7 +175,7 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
         {level === 'DPRD_KABKOTA' && (
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
             {!selectedKabKota ? (
-              <div className="space-y-2.5">
+              <div key="kab-list" className="ksn-view-enter space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                     Pilih Kabupaten / Kota untuk Melihat Kertas Suara DPRD Kab/Kota:
@@ -185,7 +185,7 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-3">
                   {kabKotaCards.map((card) => (
                     <button
                       key={card.name}
@@ -194,29 +194,29 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                         setSelectedKabKota(card.name);
                         setSelectedKabDapilId(card.dapils[0]?.id || '');
                       }}
-                      className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 transition-all shadow-2xs hover:shadow-xs text-left cursor-pointer flex flex-col justify-between gap-2.5 group"
+                      className="ksn-card-trigger p-2.5 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs hover:shadow-xs text-left cursor-pointer flex flex-col justify-between gap-2 sm:gap-2.5 group"
                     >
                       <div>
                         <div className="flex items-start gap-2">
-                          <span className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="hidden sm:flex w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] items-center justify-center shrink-0 mt-0.5">
                             <Building2 className="w-3.5 h-3.5" />
                           </span>
                           <div className="min-w-0">
-                            <div className="text-xs font-black text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] leading-snug line-clamp-2">
+                            <div className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] leading-tight line-clamp-2">
                               {card.name}
                             </div>
-                            <div className="text-[10.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                            <div className="text-[9.5px] sm:text-[10.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 leading-tight">
                               {card.dapils.length} Kertas Suara · {card.totalKursi} Kursi
                             </div>
                           </div>
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400 truncate max-w-[120px]">
+                      <div className="pt-1.5 sm:pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px]">
+                        <span className="hidden sm:inline text-slate-400 truncate max-w-[120px]">
                           {card.dapils.length > 0 ? `Dapil 1 – ${card.dapils.length}` : '-'}
                         </span>
-                        <span className="font-bold text-[#1A3282] dark:text-blue-400 shrink-0">
+                        <span className="font-bold text-[#1A3282] dark:text-blue-400 shrink-0 ml-auto sm:ml-0">
                           Buka &raquo;
                         </span>
                       </div>
@@ -225,7 +225,7 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div key={`kab-${selectedKabKota}`} className="ksn-view-enter space-y-3">
                 {/* Breadcrumb & Quick Switch Kab/Kota */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -263,7 +263,7 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                 </div>
 
                 {/* Grid Kertas Suara / Dapil Milik Kabupaten/Kota Terpilih */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
                   {kabKotaDapils.map((d) => {
                     const isSelected = activeDapil?.id === d.id;
                     return (
@@ -271,16 +271,16 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                         key={d.id}
                         type="button"
                         onClick={() => setSelectedKabDapilId(d.id)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                        className={`ksn-card-trigger p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                           isSelected
                             ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
-                            : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-emerald-600/60 text-slate-900 dark:text-white'
+                            : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-900 dark:text-white'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-black">{d.namaDapil}</span>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
+                          <span className="text-[11px] sm:text-xs font-black leading-tight">{d.namaDapil}</span>
                           <span
-                            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                            className={`text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded-full self-start sm:self-auto ${
                               isSelected
                                 ? 'bg-white/20 text-white'
                                 : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
@@ -290,11 +290,11 @@ export const KsnBallotSheetTab: React.FC<KsnBallotSheetTabProps> = ({
                           </span>
                         </div>
                         <div
-                          className={`text-[11px] line-clamp-2 leading-snug ${
+                          className={`text-[10px] sm:text-[11px] line-clamp-2 leading-snug ${
                             isSelected ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
-                          <MapPin className="w-3 h-3 inline mr-1" />
+                          <MapPin className="w-3 h-3 hidden sm:inline mr-1" />
                           Kec. {d.areas.map((a) => a.dpc).join(', ')}
                         </div>
                       </button>

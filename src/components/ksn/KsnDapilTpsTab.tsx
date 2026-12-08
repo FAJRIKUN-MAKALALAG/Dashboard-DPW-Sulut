@@ -6,6 +6,7 @@ import {
   ChevronRight,
   FileSpreadsheet,
   Home,
+  Loader2,
   MapPin,
   Plus,
   RefreshCw,
@@ -565,15 +566,18 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
 
       {/* Loading / Empty states */}
       {syncing2024Tps ? (
-        <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-2">
-          <RefreshCw className="w-6 h-6 animate-spin text-[#1A3282] mx-auto" />
+        <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+          <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
           <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
             Menyiapkan alokasi 8.240 TPS Pemilu 2024 di 1.839 Desa/Kelurahan se-Sulawesi Utara...
           </div>
         </div>
       ) : loadingDapils ? (
-        <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center text-xs text-slate-500">
-          Memuat grid Dapil &amp; lokasi TPS...
+        <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+          <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
+          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Memuat grid Dapil &amp; lokasi TPS...
+          </div>
         </div>
       ) : dapilsList.length === 0 ? (
         <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center text-xs text-slate-500">
@@ -582,7 +586,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
       ) : !selectedDapilId || !activeDapilOverview ? (
         level === 'DPRD_KABKOTA' && !effectiveKabGroup ? (
           /* ==================== GRID 15 KABUPATEN/KOTA (DPRD KAB/KOTA) ==================== */
-          <div className="space-y-3 animate-tab-enter">
+          <div key={`kab-groups-${level}`} className="space-y-3 ksn-view-enter">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                 Pilih Kabupaten / Kota untuk Membuka Dapil &amp; Lokasi TPS DPRD Kab/Kota:
@@ -592,7 +596,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
               {kabKotaGroups.map((g) => {
                 const pct =
                   g.totalTps > 0 ? Math.min(100, Math.round((g.submittedTps / g.totalTps) * 100)) : 0;
@@ -601,29 +605,29 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   <div
                     key={g.name}
                     onClick={() => setSelectedKabGroup(g.name)}
-                    className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 transition-all shadow-2xs hover:shadow-sm cursor-pointer flex flex-col justify-between gap-3.5 group"
+                    className="ksn-card-trigger p-2.5 sm:p-4 md:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs hover:shadow-sm cursor-pointer flex flex-col justify-between gap-2 sm:gap-3.5 group"
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
+                        <div className="flex items-start gap-2 sm:gap-2.5 min-w-0">
+                          <span className="hidden sm:flex w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] items-center justify-center shrink-0 mt-0.5">
                             <Building2 className="w-4 h-4" />
                           </span>
                           <div className="min-w-0">
-                            <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors line-clamp-2 leading-snug">
+                            <h3 className="text-[11px] sm:text-sm font-black text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors line-clamp-2 leading-tight sm:leading-snug">
                               {g.name}
                             </h3>
-                            <span className="text-[11px] text-slate-400 block mt-0.5">
+                            <span className="text-[9.5px] sm:text-[11px] text-slate-400 block mt-0.5 leading-tight">
                               {g.dapils.length} Dapil · {g.totalKursi} Kursi
                             </span>
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0 self-start sm:self-auto">
                           {g.totalTps.toLocaleString('id-ID')} TPS
                         </span>
                       </div>
 
-                      <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-3">
+                      <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2 sm:mt-3">
                         <div
                           className="h-full bg-[#1A3282] dark:bg-[#FFDD00]"
                           style={{ width: `${pct}%` }}
@@ -631,32 +635,32 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 text-center">
-                      <div>
-                        <span className="text-[10px] text-slate-400 block">TPS Masuk</span>
-                        <strong className="text-xs font-mono tabular-nums text-slate-900 dark:text-white">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 p-2 sm:p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 text-left sm:text-center">
+                      <div className="flex items-center justify-between sm:block gap-1">
+                        <span className="text-[9px] sm:text-[10px] text-slate-400 sm:block">TPS Masuk</span>
+                        <strong className="text-[10.5px] sm:text-xs font-mono tabular-nums text-slate-900 dark:text-white">
                           {g.submittedTps}/{g.totalTps.toLocaleString('id-ID')}
                         </strong>
                       </div>
-                      <div>
-                        <span className="text-[10px] text-slate-400 block">Suara Sah</span>
-                        <strong className="text-xs font-mono tabular-nums text-slate-900 dark:text-white">
+                      <div className="flex items-center justify-between sm:block gap-1">
+                        <span className="text-[9px] sm:text-[10px] text-slate-400 sm:block">Suara Sah</span>
+                        <strong className="text-[10.5px] sm:text-xs font-mono tabular-nums text-slate-900 dark:text-white">
                           {g.suaraSah.toLocaleString('id-ID')}
                         </strong>
                       </div>
-                      <div>
-                        <span className="text-[10px] text-slate-400 block">NasDem</span>
-                        <strong className="text-xs font-mono tabular-nums text-[#1A3282] dark:text-[#FFDD00]">
+                      <div className="flex items-center justify-between sm:block gap-1">
+                        <span className="text-[9px] sm:text-[10px] text-slate-400 sm:block">NasDem</span>
+                        <strong className="text-[10.5px] sm:text-xs font-mono tabular-nums text-[#1A3282] dark:text-[#FFDD00]">
                           {g.nasdemVotes.toLocaleString('id-ID')}
                         </strong>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-slate-500 font-mono">
+                    <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-xs">
+                      <span className="hidden sm:inline text-[11px] text-slate-500 font-mono">
                         {g.photoCount} Foto
                       </span>
-                      <span className="font-bold text-[#1A3282] dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
+                      <span className="font-bold text-[#1A3282] dark:text-blue-400 group-hover:translate-x-0.5 transition-transform ml-auto sm:ml-0">
                         Buka {g.dapils.length} Dapil &raquo;
                       </span>
                     </div>
@@ -667,7 +671,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
           </div>
         ) : (
           /* ==================== GRID KOTAK DAPIL (DIBUNGKUS PER KAB/KOTA UNTUK DPRD KAB/KOTA) ==================== */
-          <div className="space-y-4 animate-tab-enter">
+          <div key={`dapils-${level}-${effectiveKabGroup}`} className="space-y-4 ksn-view-enter">
             {level === 'DPRD_KABKOTA' && effectiveKabGroup && (
               <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -704,7 +708,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
               {visibleDapils.map((d) => {
                 const pct =
                   d.totalTps > 0 ? Math.min(100, Math.round((d.submittedTps / d.totalTps) * 100)) : 0;
@@ -713,20 +717,20 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   <div
                     key={d.id}
                     onClick={() => handleOpenDapilCard(d.id)}
-                    className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 transition-all shadow-2xs hover:shadow-sm cursor-pointer flex flex-col justify-between gap-3.5 group"
+                    className="ksn-card-trigger p-2.5 sm:p-4 md:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs hover:shadow-sm cursor-pointer flex flex-col justify-between gap-2 sm:gap-3.5 group"
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
+                        <h3 className="text-[11.5px] sm:text-base font-black text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors leading-tight line-clamp-2">
                           {d.namaDapil}
                         </h3>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] border border-blue-200/60 dark:border-blue-800/60 shrink-0">
+                        <span className="text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] shrink-0 self-start">
                           {d.kuotaKursi} Kursi
                         </span>
                       </div>
 
-                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">
-                        <MapPin className="w-3.5 h-3.5 inline mr-1 text-slate-400" />
+                      <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 sm:mt-1.5 line-clamp-2 leading-snug sm:leading-relaxed">
+                        <MapPin className="w-3.5 h-3.5 hidden sm:inline mr-1 text-slate-400" />
                         {d.areas
                           .map((a) =>
                             a.dpc !== 'ALL' ? a.dpc : a.dpd === 'ALL' ? 'Seluruh Sulut' : a.dpd
@@ -735,7 +739,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                       </p>
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-1.5 sm:space-y-2.5">
                       <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className="h-full bg-[#1A3282] dark:bg-[#FFDD00] transition-all"
@@ -743,41 +747,41 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                         />
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 text-center">
-                        <div>
-                          <span className="text-[10px] text-slate-400 block">TPS Masuk</span>
-                          <strong className="text-xs font-mono tabular-nums text-slate-900 dark:text-white">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 p-2 sm:p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 text-left sm:text-center">
+                        <div className="flex items-center justify-between sm:block gap-1">
+                          <span className="text-[9px] sm:text-[10px] text-slate-400 sm:block">TPS Masuk</span>
+                          <strong className="text-[10.5px] sm:text-xs font-mono tabular-nums text-slate-900 dark:text-white">
                             {d.submittedTps}/{d.totalTps.toLocaleString('id-ID')}
                           </strong>
                         </div>
-                        <div>
-                          <span className="text-[10px] text-slate-400 block">Suara Sah</span>
-                          <strong className="text-xs font-mono tabular-nums text-slate-900 dark:text-white">
+                        <div className="flex items-center justify-between sm:block gap-1">
+                          <span className="text-[9px] sm:text-[10px] text-slate-400 sm:block">Suara Sah</span>
+                          <strong className="text-[10.5px] sm:text-xs font-mono tabular-nums text-slate-900 dark:text-white">
                             {d.suaraSah.toLocaleString('id-ID')}
                           </strong>
                         </div>
-                        <div>
-                          <span className="text-[10px] text-slate-400 block">NasDem</span>
-                          <strong className="text-xs font-mono tabular-nums text-[#1A3282] dark:text-[#FFDD00]">
+                        <div className="flex items-center justify-between sm:block gap-1">
+                          <span className="text-[9px] sm:text-[10px] text-slate-400 sm:block">NasDem</span>
+                          <strong className="text-[10.5px] sm:text-xs font-mono tabular-nums text-[#1A3282] dark:text-[#FFDD00]">
                             {d.nasdemVotes.toLocaleString('id-ID')}
                           </strong>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-xs">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleOpenDapilCard(d.id, 'ballot');
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#1A3282] hover:text-white text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer transition-colors"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#1A3282] hover:text-white text-slate-700 dark:text-slate-200 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-colors"
                       >
-                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        <FileSpreadsheet className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         <span>Kertas Suara</span>
                       </button>
-                      <span className="font-bold text-[#1A3282] dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
+                      <span className="font-bold text-[#1A3282] dark:text-blue-400 group-hover:translate-x-0.5 transition-transform text-center sm:text-right">
                         Lokasi TPS &raquo;
                       </span>
                     </div>
@@ -789,7 +793,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
         )
       ) : (
         /* ==================== PEMBUNGKUS 1 DAPIL (GRID KOTAK KAB/KOTA -> KEC -> DESA -> TPS) ==================== */
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
+        <div key={`dapil-detail-${selectedDapilId}-${dapilInnerTab}`} className="ksn-view-enter rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
           {/* Header Pembungkus Dapil + Breadcrumb */}
           <div className="p-4 sm:px-5 sm:py-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
             {/* Breadcrumb Navigasi Cepat di Dalam Dapil */}
@@ -927,7 +931,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                     {activeDapilOverview.namaDapil}
                   </h3>
-                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] border border-blue-200/60 dark:border-blue-800/60">
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00]">
                     {activeDapilOverview.kuotaKursi} Kursi
                   </span>
                 </div>
@@ -950,6 +954,12 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                       {activeDapilOverview.nasdemVotes.toLocaleString('id-ID')}
                     </strong>
                   </span>
+                  {loadingTree && Boolean(activeTree) && (
+                    <span className="inline-flex items-center gap-1 text-[#1A3282] dark:text-[#FFDD00] font-semibold">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Menyegarkan...</span>
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -1015,7 +1025,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
             {showAddForm && (
               <form
                 onSubmit={handleGenerateTps}
-                className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-[#1A3282]/25 space-y-3 text-xs"
+                className="ksn-slide-down p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-[#1A3282]/25 space-y-3 text-xs"
               >
                 <div className="font-bold text-slate-900 dark:text-white">
                   Tambah Lokasi TPS di {activeDapilOverview.namaDapil}
@@ -1112,9 +1122,10 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   <button
                     type="submit"
                     disabled={isAddingTps || !formDprt}
-                    className="px-4 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white font-bold cursor-pointer disabled:opacity-60 transition-colors"
                   >
-                    {isAddingTps ? 'Menyimpan...' : 'Simpan TPS'}
+                    {isAddingTps && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{isAddingTps ? 'Menyimpan...' : 'Simpan TPS'}</span>
                   </button>
                 </div>
               </form>
@@ -1133,8 +1144,11 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                 showToast={showToast}
               />
             ) : loadingTree && !activeTree ? (
-              <div className="p-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">
-                Memuat kotak wilayah &amp; alokasi TPS untuk {activeDapilOverview.namaDapil}...
+              <div className="p-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+                <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
+                <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Memuat kotak wilayah &amp; alokasi TPS untuk {activeDapilOverview.namaDapil}...
+                </div>
               </div>
             ) : !activeTree || activeTree.dpdList.length === 0 ? (
               <div className="p-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">
@@ -1142,7 +1156,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </div>
             ) : searchTerm.trim() ? (
               /* ---- GRID HASIL PENCARIAN DESA/KELURAHAN ---- */
-              <div className="space-y-3">
+              <div key={`search-${searchTerm.trim()}`} className="space-y-3 ksn-view-enter">
                 <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
                   Hasil pencarian &ldquo;{searchTerm.trim()}&rdquo; ({searchVillageResults.length} Desa/Kelurahan):
                 </div>
@@ -1151,28 +1165,28 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                     Tidak ditemukan Desa atau Kecamatan yang cocok.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
                     {searchVillageResults.map((v) => (
                       <div
                         key={`${v.dpd}|${v.dpc}|${v.dprt}`}
                         onClick={() => handleOpenVillageGrid(v.dpd, v.dpc, v.dprt)}
-                        className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-3 group"
+                        className="ksn-card-trigger p-2.5 sm:p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2 sm:gap-3 group"
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h5 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] truncate">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
+                            <h5 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] truncate w-full">
                               {v.dprt}
                             </h5>
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0 self-start">
                               {v.totalTps} TPS
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-1 truncate">
+                          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">
                             Kec. {v.dpc} · {v.dpd}
                           </div>
                         </div>
 
-                        <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                        <div className="pt-2 sm:pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px]">
                           <span className="text-slate-500">
                             Masuk: <strong className="font-mono text-slate-800 dark:text-slate-200">{v.submittedTps}/{v.totalTps}</strong>
                           </span>
@@ -1187,10 +1201,15 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </div>
             ) : activeVilItem && selectedDprt && selectedDpc && effectiveDpdName ? (
               /* ---- LEVEL 4 GRID: KOTAK TPS DI DALAM 1 DESA/KELURAHAN ---- */
-              <div className="space-y-3.5 animate-tab-enter">
+              <div key={`tps-${selectedDprt}`} className="space-y-3.5 ksn-view-enter">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Daftar TPS di {activeVilItem.dprt} ({activeVilItem.totalTps} TPS)
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <span>
+                      Daftar TPS di {activeVilItem.dprt} ({activeVilItem.totalTps} TPS)
+                    </span>
+                    {loadingVillageTps && currentVillageTps.length > 0 && (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1A3282] dark:text-[#FFDD00]" />
+                    )}
                   </div>
                   <button
                     type="button"
@@ -1202,42 +1221,45 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                 </div>
 
                 {loadingVillageTps && currentVillageTps.length === 0 ? (
-                  <div className="p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
-                    Memuat kotak TPS {activeVilItem.dprt}...
+                  <div className="p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Memuat kotak TPS {activeVilItem.dprt}...
+                    </div>
                   </div>
                 ) : currentVillageTps.length === 0 ? (
                   <div className="p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
                     Belum ada TPS di {activeVilItem.dprt}.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
                     {currentVillageTps.map((tps) => (
                       <div
                         key={tps.id}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between gap-3 shadow-2xs"
+                        className="p-2.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between gap-2 sm:gap-3 shadow-2xs"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono font-black text-base text-[#1A3282] dark:text-[#FFDD00]">
+                        <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                              <span className="font-mono font-black text-xs sm:text-base text-[#1A3282] dark:text-[#FFDD00]">
                                 TPS {tps.nomorTps}
                               </span>
                               {tps.status === 'VERIFIED' ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                                  <CheckCircle2 className="w-3 h-3" />
+                                <span className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                                  <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                   Terverifikasi
                                 </span>
                               ) : tps.status === 'SUBMITTED' ? (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
+                                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
                                   Sudah Diisi
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
+                                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
                                   Kosong
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-1.5 space-y-0.5">
+                            <div className="text-[10px] sm:text-[11px] text-slate-500 mt-1 sm:mt-1.5 space-y-0.5 leading-tight">
                               <div>
                                 DPT: <strong className="font-mono text-slate-800 dark:text-slate-200">{tps.jumlahDpt}</strong> · Foto:{' '}
                                 <strong className="font-mono text-emerald-600 dark:text-emerald-400">{tps.photoCount}</strong>
@@ -1263,7 +1285,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                                   tps.nomorTps
                                 )
                               }
-                              className="p-1 text-slate-400 hover:text-rose-500 rounded cursor-pointer"
+                              className="p-0.5 sm:p-1 text-slate-400 hover:text-rose-500 rounded cursor-pointer shrink-0"
                               title="Hapus TPS"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1282,10 +1304,11 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                               dprt: selectedDprt,
                             })
                           }
-                          className="w-full py-2 px-3 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                          className="w-full py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors"
                         >
-                          <Camera className="w-3.5 h-3.5" />
-                          <span>Catat Suara &amp; Upload Foto</span>
+                          <Camera className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                          <span className="sm:hidden">Input Suara</span>
+                          <span className="hidden sm:inline">Catat Suara &amp; Upload Foto</span>
                         </button>
                       </div>
                     ))}
@@ -1294,7 +1317,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </div>
             ) : activeDpcItem && effectiveDpdName ? (
               /* ---- LEVEL 3 GRID: KOTAK DESA/KELURAHAN DI DALAM 1 KECAMATAN ---- */
-              <div className="space-y-3.5 animate-tab-enter">
+              <div key={`vil-${selectedDpc}`} className="space-y-3.5 ksn-view-enter">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                     Pilih Desa / Kelurahan di Kec. {activeDpcItem.dpc} ({activeDpcItem.totalDesa} Desa/Kel ·{' '}
@@ -1309,7 +1332,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
                   {activeDpcItem.villages.map((vil) => {
                     const pct =
                       vil.totalTps > 0
@@ -1322,18 +1345,18 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                         onClick={() =>
                           handleOpenVillageGrid(effectiveDpdName, activeDpcItem.dpc, vil.dprt)
                         }
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 transition-all shadow-2xs hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3 group"
+                        className="ksn-card-trigger p-2.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs hover:shadow-xs cursor-pointer flex flex-col justify-between gap-2 sm:gap-3 group"
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors truncate">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
+                            <h5 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors truncate w-full">
                               {vil.dprt}
                             </h5>
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0 self-start">
                               {vil.totalTps} TPS
                             </span>
                           </div>
-                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2.5">
+                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2 sm:mt-2.5">
                             <div
                               className="h-full bg-[#1A3282] dark:bg-[#FFDD00]"
                               style={{ width: `${pct}%` }}
@@ -1341,30 +1364,30 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5 text-[10.5px] pt-1">
-                          <div>
-                            <span className="text-slate-400 block">Masuk</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1.5 text-[9.5px] sm:text-[10.5px] pt-0.5 sm:pt-1">
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">Masuk</span>
                             <strong className="font-mono text-slate-800 dark:text-slate-200">
                               {vil.submittedTps}/{vil.totalTps}
                             </strong>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block">Sah</span>
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">Sah</span>
                             <strong className="font-mono text-slate-800 dark:text-slate-200">
                               {vil.suaraSah.toLocaleString('id-ID')}
                             </strong>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block">NasDem</span>
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">NasDem</span>
                             <strong className="font-mono text-[#1A3282] dark:text-[#FFDD00]">
                               {vil.nasdemVotes.toLocaleString('id-ID')}
                             </strong>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 font-mono">{vil.photoCount} Foto</span>
-                          <span className="font-bold text-[#1A3282] dark:text-blue-400">
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px]">
+                          <span className="hidden sm:inline text-slate-400 font-mono">{vil.photoCount} Foto</span>
+                          <span className="font-bold text-[#1A3282] dark:text-blue-400 ml-auto sm:ml-0">
                             Buka TPS &raquo;
                           </span>
                         </div>
@@ -1375,7 +1398,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </div>
             ) : activeDpdItem ? (
               /* ---- LEVEL 2 GRID: KOTAK KECAMATAN DI DALAM 1 KAB/KOTA ---- */
-              <div className="space-y-3.5 animate-tab-enter">
+              <div key={`sub-${effectiveDpdName}`} className="space-y-3.5 ksn-view-enter">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                     Pilih Kecamatan di {activeDpdItem.dpd} ({activeDpdItem.totalKecamatan} Kec ·{' '}
@@ -1393,7 +1416,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
                   {activeDpdItem.subdistricts.map((sub) => {
                     const pct =
                       sub.totalTps > 0
@@ -1404,24 +1427,24 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                       <div
                         key={sub.dpc}
                         onClick={() => setSelectedDpc(sub.dpc)}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 transition-all shadow-2xs hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3 group"
+                        className="ksn-card-trigger p-2.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs hover:shadow-xs cursor-pointer flex flex-col justify-between gap-2 sm:gap-3 group"
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
                             <div className="min-w-0">
-                              <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors truncate">
+                              <h5 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors truncate">
                                 Kec. {sub.dpc}
                               </h5>
-                              <span className="text-[11px] text-slate-400 block mt-0.5">
+                              <span className="text-[9.5px] sm:text-[11px] text-slate-400 block mt-0.5">
                                 {sub.totalDesa} Desa/Kelurahan
                               </span>
                             </div>
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0 self-start">
                               {sub.totalTps} TPS
                             </span>
                           </div>
 
-                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2.5">
+                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2 sm:mt-2.5">
                             <div
                               className="h-full bg-[#1A3282] dark:bg-[#FFDD00]"
                               style={{ width: `${pct}%` }}
@@ -1429,30 +1452,30 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5 text-[10.5px] pt-1">
-                          <div>
-                            <span className="text-slate-400 block">Masuk</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1.5 text-[9.5px] sm:text-[10.5px] pt-0.5 sm:pt-1">
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">Masuk</span>
                             <strong className="font-mono text-slate-800 dark:text-slate-200">
                               {sub.submittedTps}/{sub.totalTps}
                             </strong>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block">Sah</span>
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">Sah</span>
                             <strong className="font-mono text-slate-800 dark:text-slate-200">
                               {sub.suaraSah.toLocaleString('id-ID')}
                             </strong>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block">NasDem</span>
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">NasDem</span>
                             <strong className="font-mono text-[#1A3282] dark:text-[#FFDD00]">
                               {sub.nasdemVotes.toLocaleString('id-ID')}
                             </strong>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 font-mono">{sub.photoCount} Foto</span>
-                          <span className="font-bold text-[#1A3282] dark:text-blue-400">
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px]">
+                          <span className="hidden sm:inline text-slate-400 font-mono">{sub.photoCount} Foto</span>
+                          <span className="font-bold text-[#1A3282] dark:text-blue-400 ml-auto sm:ml-0">
                             Lihat Desa &raquo;
                           </span>
                         </div>
@@ -1463,7 +1486,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
               </div>
             ) : (
               /* ---- LEVEL 1 GRID: KOTAK KABUPATEN/KOTA DI DALAM DAPIL (MIS. 15 KAB/KOTA DPR RI) ---- */
-              <div className="space-y-3.5 animate-tab-enter">
+              <div key={`dpd-root-${selectedDapilId}`} className="space-y-3.5 ksn-view-enter">
                 <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   Pilih Kabupaten / Kota di {activeDapilOverview.namaDapil} (
                   {activeTree.totalKabKota} Kab/Kota · {activeTree.totalKecamatan} Kec ·{' '}
@@ -1471,7 +1494,7 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                   {activeTree.totalTps.toLocaleString('id-ID')} TPS)
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
                   {activeTree.dpdList.map((dpdItem) => {
                     const pct =
                       dpdItem.totalTps > 0
@@ -1482,29 +1505,29 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                       <div
                         key={dpdItem.dpd}
                         onClick={() => setSelectedDpd(dpdItem.dpd)}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#1A3282] dark:hover:border-[#FFDD00]/70 transition-all shadow-2xs hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3 group"
+                        className="ksn-card-trigger p-2.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs hover:shadow-xs cursor-pointer flex flex-col justify-between gap-2 sm:gap-3 group"
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
                             <div className="flex items-start gap-2 min-w-0">
-                              <span className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="hidden sm:flex w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] items-center justify-center shrink-0 mt-0.5">
                                 <Building2 className="w-3.5 h-3.5" />
                               </span>
                               <div className="min-w-0">
-                                <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors line-clamp-2 leading-snug">
+                                <h5 className="font-bold text-[11px] sm:text-sm text-slate-900 dark:text-white group-hover:text-[#1A3282] dark:group-hover:text-[#FFDD00] transition-colors line-clamp-2 leading-tight sm:leading-snug">
                                   {dpdItem.dpd}
                                 </h5>
-                                <span className="text-[10.5px] text-slate-400 block mt-0.5">
+                                <span className="text-[9.5px] sm:text-[10.5px] text-slate-400 block mt-0.5">
                                   {dpdItem.totalKecamatan} Kec · {dpdItem.totalDesa} Desa/Kel
                                 </span>
                               </div>
                             </div>
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0 self-start">
                               {dpdItem.totalTps.toLocaleString('id-ID')} TPS
                             </span>
                           </div>
 
-                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-3">
+                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2 sm:mt-3">
                             <div
                               className="h-full bg-[#1A3282] dark:bg-[#FFDD00]"
                               style={{ width: `${pct}%` }}
@@ -1512,30 +1535,30 @@ export const KsnDapilTpsTab: React.FC<KsnDapilTpsTabProps> = ({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5 text-[10.5px] pt-1">
-                          <div>
-                            <span className="text-slate-400 block">Masuk</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1.5 text-[9.5px] sm:text-[10.5px] pt-0.5 sm:pt-1">
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">Masuk</span>
                             <strong className="font-mono text-slate-800 dark:text-slate-200">
                               {dpdItem.submittedTps}/{dpdItem.totalTps}
                             </strong>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block">Sah</span>
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">Sah</span>
                             <strong className="font-mono text-slate-800 dark:text-slate-200">
                               {dpdItem.suaraSah.toLocaleString('id-ID')}
                             </strong>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block">NasDem</span>
+                          <div className="flex items-center justify-between sm:block gap-1">
+                            <span className="text-slate-400 sm:block">NasDem</span>
                             <strong className="font-mono text-[#1A3282] dark:text-[#FFDD00]">
                               {dpdItem.nasdemVotes.toLocaleString('id-ID')}
                             </strong>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 font-mono">{dpdItem.photoCount} Foto</span>
-                          <span className="font-bold text-[#1A3282] dark:text-blue-400">
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px]">
+                          <span className="hidden sm:inline text-slate-400 font-mono">{dpdItem.photoCount} Foto</span>
+                          <span className="font-bold text-[#1A3282] dark:text-blue-400 ml-auto sm:ml-0">
                             Lihat Kecamatan &raquo;
                           </span>
                         </div>

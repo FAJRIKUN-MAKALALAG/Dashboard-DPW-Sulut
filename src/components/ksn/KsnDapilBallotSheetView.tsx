@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, Minus, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { resolveImageUrl } from '../../utils/imageUtils';
 import {
   ElectionLevel,
@@ -71,6 +71,7 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
   >([]);
   const [bulkCount, setBulkCount] = useState<number>(6);
   const [savingCands, setSavingCands] = useState<boolean>(false);
+  const candListRef = useRef<HTMLDivElement | null>(null);
 
   const loadSheet = useCallback(async (silent = false) => {
     if (!dapil?.id) {
@@ -153,8 +154,11 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
 
   if (loading && !sheet) {
     return (
-      <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center text-xs text-slate-500">
-        Memuat kertas suara {dapil.namaDapil}...
+      <div className="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-2.5 ksn-view-enter">
+        <Loader2 className="w-6 h-6 animate-spin text-[#1A3282] dark:text-[#FFDD00] mx-auto" />
+        <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          Memuat kertas suara {dapil.namaDapil}...
+        </div>
       </div>
     );
   }
@@ -173,7 +177,12 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
 
   return (
     <>
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div
+        key={sheet.dapil.id}
+        className={`ksn-view-enter rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm transition-opacity duration-200 ${
+          loading ? 'opacity-65' : 'opacity-100'
+        }`}
+      >
         {/* Kop Resmi Kertas Suara */}
         <div className={`${meta.bgClass} ${meta.textClass} px-5 py-5 text-center relative`}>
           <div className="inline-block px-2.5 py-0.5 rounded-full bg-black/10 text-[10px] font-extrabold tracking-[0.18em] uppercase mb-1.5">
@@ -215,6 +224,7 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
             </span>
           </div>
           <div className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 font-semibold self-center sm:self-auto shrink-0">
+            {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1A3282] dark:text-[#FFDD00]" />}
             <span>TPS Terinput:</span>
             <strong className="font-mono tabular-nums text-[#1A3282] dark:text-[#FFDD00]">
               {sheet.submittedTps} / {sheet.totalTps.toLocaleString('id-ID')}
@@ -222,27 +232,23 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
           </div>
         </div>
 
-        {/* Grid 3 Kolom Surat Suara dengan Logo Besar di Tengah Atas */}
-        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-50/50 dark:bg-slate-950/40">
+        {/* Grid 2 Kolom di Mobile / 3 Kolom di Desktop Surat Suara dengan Logo Besar di Tengah Atas */}
+        <div className="p-2.5 sm:p-5 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 bg-slate-50/50 dark:bg-slate-950/40">
           {sheet.parties.map((party) => {
             const resolvedLogo = resolveImageUrl(party.logoUrl);
 
             return (
               <div
                 key={party.id}
-                className={`rounded-xl bg-white dark:bg-slate-900 flex flex-col overflow-hidden shadow-2xs transition-all ${
-                  party.isNasdem
-                    ? 'border-2 border-[#1A3282] dark:border-[#FFDD00]/85 ring-2 ring-[#1A3282]/15'
-                    : 'border border-slate-300/90 dark:border-slate-700/90'
-                }`}
+                className="rounded-xl bg-white dark:bg-slate-900 flex flex-col overflow-hidden shadow-2xs transition-all border border-slate-200/90 dark:border-slate-800"
               >
                 {/* Header Kotak Partai: Nomor Urut di Kiri Atas, Logo Besar di Tengah Atas, Nama Resmi Partai di Bawah Logo */}
-                <div className="relative px-4 pt-4 pb-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col items-center text-center gap-2.5">
-                  <span className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-lg font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                <div className="relative px-2.5 sm:px-4 pt-3 sm:pt-4 pb-2.5 sm:pb-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col items-center text-center gap-1.5 sm:gap-2.5">
+                  <span className="absolute top-2 left-2 sm:top-3 sm:left-3 w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs sm:text-lg font-black font-mono tabular-nums text-slate-900 dark:text-white">
                     {party.nomorUrut}
                   </span>
 
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 aspect-square rounded-xl border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center overflow-hidden p-2 shadow-xs shrink-0">
+                  <div className="w-16 h-16 sm:w-24 sm:h-24 aspect-square rounded-none bg-white flex items-center justify-center overflow-hidden p-1 shrink-0">
                     {resolvedLogo ? (
                       <img
                         src={resolvedLogo}
@@ -250,30 +256,30 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <span className="w-full h-full rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-sm font-black text-center leading-tight px-1">
+                      <span className="w-full h-full rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-[11px] sm:text-sm font-black text-center leading-tight px-1">
                         {party.singkatan.slice(0, 6).toUpperCase()}
                       </span>
                     )}
                   </div>
 
                   <div className="w-full min-w-0">
-                    <div className="text-xs font-extrabold uppercase leading-snug text-slate-900 dark:text-white line-clamp-2">
+                    <div className="text-[10px] sm:text-xs font-extrabold uppercase leading-tight sm:leading-snug text-slate-900 dark:text-white line-clamp-2">
                       {party.namaPartai}
                     </div>
                   </div>
                 </div>
 
                 {/* Baris Suara Partai */}
-                <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] font-bold">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                <div className="px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold">
+                  <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
                     {resolvedLogo ? (
                       <img
                         src={resolvedLogo}
                         alt=""
-                        className="w-4 h-4 rounded-xs object-contain bg-white border border-slate-200 p-[1px] shrink-0"
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-none object-contain shrink-0"
                       />
                     ) : (
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0" />
+                      <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-400 shrink-0" />
                     )}
                     <span className="uppercase tracking-wide text-slate-700 dark:text-slate-200 truncate">
                       Suara Partai
@@ -287,17 +293,17 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
                 {/* Daftar Caleg */}
                 <div className="divide-y divide-slate-100 dark:divide-slate-800 flex-1 bg-white dark:bg-slate-900">
                   {party.candidates.length === 0 ? (
-                    <div className="p-3.5 text-[11px] text-slate-400 text-center italic">
+                    <div className="p-2.5 sm:p-3.5 text-[10px] sm:text-[11px] text-slate-400 text-center italic">
                       Belum ada caleg terdaftar
                     </div>
                   ) : (
                     party.candidates.map((c) => (
                       <div
                         key={c.id}
-                        className="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                        className="px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                       >
-                        <div className="min-w-0 flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-500 dark:text-slate-400 w-5 shrink-0">
+                        <div className="min-w-0 flex items-center gap-1 sm:gap-1.5">
+                          <span className="font-mono font-bold text-slate-500 dark:text-slate-400 w-4 sm:w-5 shrink-0">
                             {c.nomorUrut}.
                           </span>
                           <span
@@ -316,13 +322,13 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
                 </div>
 
                 {/* Footer Total & Atur Caleg */}
-                <div className="px-3 py-2.5 bg-slate-50/90 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs font-black">
+                <div className="px-2.5 sm:px-3 py-2 sm:py-2.5 bg-slate-50/90 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center items-stretch justify-between gap-1.5 sm:gap-2 text-xs font-black">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">
+                    <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-bold block leading-tight">
                       Total ({party.candidates.length} Caleg)
                     </span>
                     <span
-                      className={`font-mono tabular-nums text-sm ${
+                      className={`font-mono tabular-nums text-xs sm:text-sm ${
                         party.isNasdem
                           ? 'text-[#1A3282] dark:text-[#FFDD00]'
                           : 'text-slate-900 dark:text-white'
@@ -336,9 +342,9 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
                     <button
                       type="button"
                       onClick={() => openEditCandidates(party)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-[#1A3282] text-white text-[10px] font-bold cursor-pointer transition-colors"
+                      className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-[#1A3282] text-white text-[9.5px] sm:text-[10px] font-bold cursor-pointer transition-colors"
                     >
-                      <Pencil className="w-3 h-3" />
+                      <Pencil className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                       <span>Atur Caleg</span>
                     </button>
                   )}
@@ -349,80 +355,165 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
         </div>
       </div>
 
-      {/* Modal Atur Caleg per Partai & Dapil */}
+      {/* Modal Atur Caleg per Partai & Dapil (Mobile-First) */}
       {editingParty && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Atur Caleg #{editingParty.nomorUrut} {editingParty.singkatan} — {dapil.namaDapil}
-                </h4>
-                <p className="text-xs text-slate-500">
-                  Tentukan berapa orang yang mencalonkan serta nama tiap caleg pada Dapil ini.
+        <div className="animate-backdrop-fade fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-xs">
+          <div className="animate-modal-pop bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                    Atur Caleg #{editingParty.nomorUrut} {editingParty.singkatan}
+                  </h4>
+                  <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-[#1A3282] dark:text-[#FFDD00] text-[10px] font-mono font-bold">
+                    Terisi {candRows.filter((r) => r.namaCaleg.trim()).length}/{candRows.length}
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                  {dapil.namaDapil} · Ketik nama &amp; pilih L/P tiap nomor urut caleg.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingParty(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 -mr-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                aria-label="Tutup"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold text-slate-700 dark:text-slate-300">Jumlah Caleg:</span>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={bulkCount}
-                onChange={(e) => setBulkCount(Math.max(1, parseInt(e.target.value || '1', 10) || 1))}
-                className="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-bold text-center"
-              />
-              <button
-                type="button"
-                onClick={handleSetRowCount}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold cursor-pointer"
-              >
-                Atur {bulkCount} Baris
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setCandRows((prev) => [
-                    ...prev,
-                    { nomorUrut: prev.length + 1, namaCaleg: '', jenisKelamin: 'L' },
-                  ])
-                }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Tambah 1 Baris</span>
-              </button>
+            <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shrink-0">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                  Jumlah Kursi/Baris:
+                </span>
+                <div className="inline-flex items-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden h-10">
+                  <button
+                    type="button"
+                    onClick={() => setBulkCount((c) => Math.max(1, c - 1))}
+                    className="w-9 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    aria-label="Kurangi jumlah baris"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={bulkCount || ''}
+                    onChange={(e) => {
+                      const d = e.target.value.replace(/[^0-9]/g, '');
+                      setBulkCount(d ? Math.min(30, Math.max(1, parseInt(d, 10))) : 1);
+                    }}
+                    className="w-12 h-full border-x border-slate-200 dark:border-slate-700 bg-transparent text-base sm:text-xs font-mono font-bold text-center focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setBulkCount((c) => Math.min(30, c + 1))}
+                    className="w-9 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    aria-label="Tambah jumlah baris"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSetRowCount}
+                  className="h-10 px-3.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-[#1A3282] text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Atur {bulkCount} Baris
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCandRows((prev) => [
+                      ...prev,
+                      { nomorUrut: prev.length + 1, namaCaleg: '', jenisKelamin: 'L' },
+                    ]);
+                    window.setTimeout(() => {
+                      candListRef.current?.scrollTo({
+                        top: candListRef.current.scrollHeight,
+                        behavior: 'smooth',
+                      });
+                    }, 50);
+                  }}
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Baris</span>
+                </button>
+              </div>
             </div>
 
-            <div className="p-4 overflow-y-auto flex-1 space-y-2">
+            <div ref={candListRef} className="p-3 sm:p-4 overflow-y-auto flex-1 space-y-2.5">
               {candRows.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400">
-                  Klik &ldquo;Atur {bulkCount} Baris&rdquo; atau &ldquo;Tambah 1 Baris&rdquo; untuk mengisi daftar caleg.
+                <div className="py-10 text-center text-xs text-slate-400">
+                  Tekan &ldquo;Atur {bulkCount} Baris&rdquo; atau &ldquo;Tambah Baris&rdquo; untuk mengisi daftar caleg.
                 </div>
               ) : (
                 candRows.map((row, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-center text-xs">
-                    <input
-                      type="number"
-                      min={1}
-                      value={row.nomorUrut}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value || '1', 10) || 1;
-                        setCandRows((prev) =>
-                          prev.map((r, i) => (i === idx ? { ...r, nomorUrut: val } : r))
-                        );
-                      }}
-                      className="col-span-2 px-2 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono font-bold text-center"
-                    />
+                  <div
+                    key={idx}
+                    className="p-2.5 sm:p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 flex flex-col sm:flex-row sm:items-center gap-2"
+                  >
+                    {/* Baris Meta di Mobile (No. Urut + Toggle L/P + Hapus); di Desktop hanya No. Urut */}
+                    <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-bold text-slate-400 sm:hidden">No.</span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          value={row.nomorUrut || ''}
+                          onChange={(e) => {
+                            const d = e.target.value.replace(/[^0-9]/g, '');
+                            const val = d ? Math.max(1, parseInt(d, 10)) : 1;
+                            setCandRows((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, nomorUrut: val } : r))
+                            );
+                          }}
+                          className="w-14 h-9 sm:h-10 px-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base sm:text-xs font-mono font-bold text-center"
+                          title="Nomor Urut Caleg"
+                        />
+                      </div>
+
+                      <div className="flex sm:hidden items-center gap-1.5">
+                        <div className="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden h-9">
+                          {(['L', 'P'] as const).map((g) => (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() =>
+                                setCandRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, jenisKelamin: g } : r))
+                                )
+                              }
+                              className={`px-3 text-xs font-bold cursor-pointer transition-colors ${
+                                row.jenisKelamin === g
+                                  ? 'bg-[#1A3282] text-white'
+                                  : 'text-slate-600 dark:text-slate-300'
+                              }`}
+                            >
+                              {g}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setCandRows((prev) => prev.filter((_, i) => i !== idx))}
+                          className="w-9 h-9 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer flex items-center justify-center"
+                          title="Hapus Baris"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Input Nama Lengkap Caleg (Full Width, 16px di Mobile agar nyaman & bebas zoom iOS) */}
                     <input
                       type="text"
                       value={row.namaCaleg}
@@ -432,39 +523,51 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
                           prev.map((r, i) => (i === idx ? { ...r, namaCaleg: val } : r))
                         );
                       }}
-                      placeholder={`Nama Caleg No. ${row.nomorUrut}`}
-                      className="col-span-7 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                      placeholder={`Nama Lengkap Caleg No. ${row.nomorUrut}`}
+                      className="w-full sm:flex-1 h-11 sm:h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base sm:text-xs font-medium text-slate-900 dark:text-white"
                     />
-                    <select
-                      value={row.jenisKelamin}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setCandRows((prev) =>
-                          prev.map((r, i) => (i === idx ? { ...r, jenisKelamin: val } : r))
-                        );
-                      }}
-                      className="col-span-2 px-2 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-                    >
-                      <option value="L">L</option>
-                      <option value="P">P</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => setCandRows((prev) => prev.filter((_, i) => i !== idx))}
-                      className="col-span-1 p-2 text-rose-500 hover:bg-rose-50 rounded-xl cursor-pointer flex justify-center"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+
+                    {/* Toggle L/P & Hapus khusus Desktop (sm:) */}
+                    <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                      <div className="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden h-10">
+                        {(['L', 'P'] as const).map((g) => (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() =>
+                              setCandRows((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, jenisKelamin: g } : r))
+                              )
+                            }
+                            className={`px-3 text-xs font-bold cursor-pointer transition-colors ${
+                              row.jenisKelamin === g
+                                ? 'bg-[#1A3282] text-white'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            {g}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCandRows((prev) => prev.filter((_, i) => i !== idx))}
+                        className="w-10 h-10 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl cursor-pointer flex items-center justify-center"
+                        title="Hapus Baris"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+            <div className="px-4 py-3 sm:px-5 pb-safe-footer border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid grid-cols-3 sm:flex sm:justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setEditingParty(null)}
-                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
+                className="h-11 sm:h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
               >
                 Batal
               </button>
@@ -472,9 +575,13 @@ export const KsnDapilBallotSheetView: React.FC<KsnDapilBallotSheetViewProps> = (
                 type="button"
                 disabled={savingCands}
                 onClick={handleSaveCandidates}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                className="col-span-2 sm:col-auto h-11 sm:h-10 inline-flex items-center justify-center gap-1.5 px-5 rounded-xl bg-[#1A3282] hover:bg-[#21409A] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
               >
-                <Save className="w-4 h-4" />
+                {savingCands ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
                 <span>{savingCands ? 'Menyimpan...' : 'Simpan Daftar Caleg'}</span>
               </button>
             </div>
