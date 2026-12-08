@@ -88,16 +88,9 @@ export default function App() {
 
     const checkUnread = async () => {
       try {
-        if (session.role === 'SUPER_ADMIN') {
-          const threads = await supportChatService.getThreads();
-          const totalUnread = threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0);
-          setUnreadSupportChatCount((prev) => (prev === totalUnread ? prev : totalUnread));
-        } else {
-          const threadId = session.adminNik || session.adminName || 'USER_THREAD';
-          const msgs = await supportChatService.getMessages(threadId);
-          const unread = msgs.filter((m) => m.recipientRole === 'PENGURUS' && !m.isRead).length;
-          setUnreadSupportChatCount((prev) => (prev === unread ? prev : unread));
-        }
+        const threads = await supportChatService.getThreads();
+        const totalUnread = threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0);
+        setUnreadSupportChatCount((prev) => (prev === totalUnread ? prev : totalUnread));
       } catch {
         /* abaikan */
       }
@@ -972,8 +965,6 @@ export default function App() {
         isInAppBrowser={pwa.isInAppBrowser}
         isQrInstallMode={pwa.isQrInstallMode}
         onTriggerInstall={pwa.triggerInstall}
-        isSuperAdminInboxOpen={isSuperAdminInboxOpen}
-        onCloseSuperAdminInbox={() => setIsSuperAdminInboxOpen(false)}
       />
 
       {/* Floating Button Bantuan & Laporan */}

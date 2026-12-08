@@ -5,17 +5,29 @@ export interface BubblePosition {
   bottom: number;
 }
 
-const STORAGE_KEY = 'nasdem_chat_bubble_pos_v1';
+const STORAGE_KEY = 'nasdem_chat_bubble_pos_v2';
+const LEGACY_STORAGE_KEY = 'nasdem_chat_bubble_pos_v1';
 const SYNC_EVENT = 'nasdem_chat_bubble_pos_sync';
-const DEFAULT_POS: BubblePosition = { right: 20, bottom: 20 };
-const MIN_MARGIN = 12;
+const MIN_SIDE_MARGIN = 14;
+const MIN_TOP_MARGIN = 72;
 const DRAG_THRESHOLD_PX = 3;
 
+function getDefaultPos(): BubblePosition {
+  if (typeof window === 'undefined') return { right: 24, bottom: 84 };
+  return window.innerWidth < 640 ? { right: 16, bottom: 96 } : { right: 24, bottom: 84 };
+}
+
+function getMinBottom(winW: number): number {
+  return winW < 640 ? 76 : 24;
+}
+
 function loadSavedPosition(): BubblePosition {
-  if (typeof window === 'undefined') return DEFAULT_POS;
+  const fallback = getDefaultPos();
+  if (typeof window === 'undefined') return fallback;
   try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_POS;
+    if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     if (
       typeof parsed?.right === 'number' &&
@@ -28,7 +40,7 @@ function loadSavedPosition(): BubblePosition {
   } catch {
     // ignore storage errors
   }
-  return DEFAULT_POS;
+  return fallback;
 }
 
 function savePosition(pos: BubblePosition) {
@@ -66,39 +78,39 @@ export function useDraggableBubble() {
     pointerId: -1,
     startX: 0,
     startY: 0,
-    startRight: DEFAULT_POS.right,
-    startBottom: DEFAULT_POS.bottom,
-    currentRight: DEFAULT_POS.right,
-    currentBottom: DEFAULT_POS.bottom,
+    startRight: 24,
+    startBottom: 84,
+    currentRight: 24,
+    currentBottom: 84,
     width: 56,
-    height: 56,
+    height: 48,
     winW: 1024,
     winH: 768,
     hasDragged: false,
   });
 
   const clampCoords = useCallback(
-    (right: number, bottom: number, width = 56, height = 56, winW?: number, winH?: number): BubblePosition => {
+    (right: number, bottom: number, width = 56, height = 48, winW?: number, winH?: number): BubblePosition => {
       if (typeof window === 'undefined') return { right, bottom };
       const w = winW ?? window.innerWidth;
       const h = winH ?? window.innerHeight;
-      const maxRight = Math.max(MIN_MARGIN, w - width - MIN_MARGIN);
-      const maxBottom = Math.max(MIN_MARGIN, h - height - MIN_MARGIN);
+      const minBottom = getMinBottom(w);
+      const maxRight = Math.max(MIN_SIDE_MARGIN, w - width - MIN_SIDE_MARGIN);
+      const maxBottom = Math.max(minBottom, h - height - MIN_TOP_MARGIN);
 
       return {
-        right: Math.round(Math.min(Math.max(MIN_MARGIN, right), maxRight)),
-        bottom: Math.round(Math.min(Math.max(MIN_MARGIN, bottom), maxBottom)),
+        right: Math.round(Math.min(Math.max(MIN_SIDE_MARGIN, right), maxRight)),
+        bottom: Math.round(Math.min(Math.max(minBottom, bottom), maxBottom)),
       };
     },
     []
   );
 
-  // Re-clamp on window resize and sync across components
   useEffect(() => {
     const handleResize = () => {
       const rect = containerRef.current?.getBoundingClientRect();
       const w = rect?.width || 56;
-      const h = rect?.height || 56;
+      const h = rect?.height || 48;
       setPosition((prev) => clampCoords(prev.right, prev.bottom, w, h));
     };
 
@@ -107,18 +119,16 @@ export function useDraggableBubble() {
       if (custom.detail && !dragRef.current.active) {
         const rect = containerRef.current?.getBoundingClientRect();
         const w = rect?.width || 56;
-        const h = rect?.height || 56;
+        const h = rect?.height || 48;
         setPosition(clampCoords(custom.detail.right, custom.detail.bottom, w, h));
       }
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
-    window.addEventListener('SYNC_EVENT', handleSync);
     window.addEventListener(SYNC_EVENT, handleSync);
     return () => {
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('SYNC_EVENT', handleSync);
       window.removeEventListener(SYNC_EVENT, handleSync);
     };
   }, [clampCoords]);
@@ -131,7 +141,7 @@ export function useDraggableBubble() {
 
       const rect = el.getBoundingClientRect();
       const width = rect.width || 56;
-      const height = rect.height || 56;
+      const height = rect.height || 48;
       const winW = window.innerWidth;
       const winH = window.innerHeight;
 
@@ -183,7 +193,6 @@ export function useDraggableBubble() {
         state.currentRight = next.right;
         state.currentBottom = next.bottom;
 
-        // Direct GPU-accelerated DOM transform without React re-render
         const clampedDx = state.startRight - next.right;
         const clampedDy = state.startBottom - next.bottom;
         el.style.transform = `translate3d(${clampedDx}px, ${clampedDy}px, 0)`;
@@ -211,7 +220,6 @@ export function useDraggableBubble() {
             right: state.currentRight,
             bottom: state.currentBottom,
           };
-          // Commit synchronously to prevent any visual jump
           el.style.transform = 'translate3d(0px, 0px, 0px)';
           el.style.right = `${finalPos.right}px`;
           el.style.bottom = `${finalPos.bottom}px`;

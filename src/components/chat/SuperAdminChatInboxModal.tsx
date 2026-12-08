@@ -1,14 +1,31 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   X,
   RefreshCw,
   ArrowLeft,
+  Search,
+  Lock,
+  UserPlus,
+  MessageSquare,
+  Trash2,
+  Loader2,
+  Send,
+  ShieldCheck,
 } from 'lucide-react';
 import { UserSession } from '../../types';
-import { SupportThread, SupportMessage } from './types';
+import { ChatContact, SupportThread, SupportMessage } from './types';
 import { supportChatService } from './supportChatService';
 import { ChatMessageBubble } from './ChatMessageBubble';
 import { ChatInputBox } from './ChatInputBox';
+import {
+  contactToDraftThread,
+  formatRoleLabel,
+  formatTerritorySubtitle,
+  formatThreadListTime,
+  getInitials,
+  groupMessagesByDate,
+  isMessageFromMe,
+} from './chatUtils';
 
 interface SuperAdminChatInboxModalProps {
   isOpen: boolean;
@@ -16,162 +33,272 @@ interface SuperAdminChatInboxModalProps {
   session: UserSession;
 }
 
+type SidebarMode = 'CHATS' | 'CONTACTS';
+type ChatFilter = 'ALL' | 'UNREAD';
+
+const ROLE_FILTERS: { id: string; label: string }[] = [
+  { id: 'ALL', label: 'Semua' },
+  { id: 'SUPER_ADMIN', label: 'Super Admin' },
+  { id: 'DPW_DPD', label: 'DPW / DPD' },
+  { id: 'DPC_DPRT', label: 'DPC / DPRt' },
+  { id: 'KSN', label: 'KSN' },
+  { id: 'OTHER', label: 'Lainnya' },
+];
+
 export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> = ({
   isOpen,
   onClose,
   session,
 }) => {
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode>('CHATS');
+  const [chatFilter, setChatFilter] = useState<ChatFilter>('ALL');
+  const [roleFilter, setRoleFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+
   const [threads, setThreads] = useState<SupportThread[]>([]);
+  const [contacts, setContacts] = useState<ChatContact[]>([]);
   const [selectedThread, setSelectedThread] = useState<SupportThread | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+
   const [isLoadingThreads, setIsLoadingThreads] = useState(false);
+  const [isLoadingContacts, setIsLoadingContacts] = useState(false);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-  const [isPengurusTyping, setIsPengurusTyping] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [isPeerTyping, setIsPeerTyping] = useState(false);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
+
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchThreads = async (showLoader = false) => {
-    if (showLoader && threads.length === 0) setIsLoadingThreads(true);
+    if (showLoader) setIsLoadingThreads(true);
     try {
       const data = await supportChatService.getThreads();
-      setThreads((prev) => {
-        if (
-          prev.length === data.length &&
-          prev.every(
-            (t, i) =>
-              t.threadId === data[i]?.threadId &&
-              t.unreadCount === data[i]?.unreadCount &&
-              t.lastMessageTime === data[i]?.lastMessageTime
-          )
-        ) {
-          return prev;
-        }
-        return data;
+      setThreads(data);
+      setSelectedThread((prev) => {
+        if (!prev) return data.length > 0 ? data[0] : null;
+        const updated = data.find(
+          (t) =>
+            t.threadId === prev.threadId ||
+            (t.peerId && prev.peerId && t.peerId.toLowerCase() === prev.peerId.toLowerCase())
+        );
+        return updated ? { ...prev, ...updated } : prev;
       });
-      if (data.length > 0 && !selectedThread) {
-        setSelectedThread(data[0]);
-      }
     } finally {
       if (showLoader) setIsLoadingThreads(false);
     }
   };
 
-  const fetchMessagesForThread = async (threadId: string, showLoader = false) => {
-    if (showLoader && messages.length === 0) setIsLoadingMessages(true);
+  const fetchMessagesForThread = async (thread: SupportThread, showLoader = false) => {
+    if (showLoader) setIsLoadingMessages(true);
     try {
-      const data = await supportChatService.getMessages(threadId);
-      setMessages((prev) => {
-        const map = new Map<string, SupportMessage>();
-        prev.forEach((m) => {
-          if (m?.id) map.set(m.id, m);
-        });
-        (data || []).forEach((m) => {
-          if (m?.id) map.set(m.id, m);
-        });
-        const merged = Array.from(map.values()).sort((a, b) =>
-          (a.createdAt || '').localeCompare(b.createdAt || '')
-        );
-
-        if (
-          merged.length === prev.length &&
-          merged.every((m, idx) => m.id === prev[idx]?.id && m.isRead === prev[idx]?.isRead)
-        ) {
-          return prev;
-        }
-        return merged;
+      const data = await supportChatService.getMessages({
+        threadId: thread.threadId,
+        peerId: thread.peerId || thread.pengurusNik,
       });
+      setMessages(data);
 
-      const hasUnread = (data || []).some((m) => m.recipientRole === 'SUPER_ADMIN' && !m.isRead);
-      if (hasUnread) {
-        supportChatService.markAsRead(threadId, 'SUPER_ADMIN');
-        // Update local unread counter
+      const hasUnreadFromPeer = data.some((m) => !isMessageFromMe(m, session) && !m.isRead);
+      if (hasUnreadFromPeer) {
+        await supportChatService.markAsRead(thread.threadId, thread.peerId || thread.pengurusNik);
         setThreads((prev) =>
-          prev.map((t) => (t.threadId === threadId ? { ...t, unreadCount: 0 } : t))
+          prev.map((t) => (t.threadId === thread.threadId ? { ...t, unreadCount: 0 } : t))
         );
       }
+    } catch {
+      if (showLoader) setMessages([]);
     } finally {
       if (showLoader) setIsLoadingMessages(false);
     }
   };
 
   useEffect(() => {
-    if (isOpen) {
-      fetchThreads(threads.length === 0);
-      // Polling threads setiap 5 detik di background secara senyap
-      const interval = setInterval(() => fetchThreads(false), 5000);
+    if (!isOpen) return;
+    fetchThreads(threads.length === 0);
 
-      // Listener real-time instan: pesan baru & status mengetik
-      const unsubscribe = supportChatService.subscribe((event) => {
-        if (event.type === 'NEW_MESSAGE') {
-          fetchThreads(false);
-          if (selectedThread && event.threadId === selectedThread.threadId) {
-            setIsPengurusTyping(false);
-            fetchMessagesForThread(selectedThread.threadId, false);
-          }
-        } else if (
-          event.type === 'TYPING' &&
-          selectedThread &&
-          event.threadId === selectedThread.threadId &&
-          event.senderRole !== 'SUPER_ADMIN'
-        ) {
-          setIsPengurusTyping(true);
-          if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-          typingTimeoutRef.current = setTimeout(() => {
-            setIsPengurusTyping(false);
-          }, 3000);
+    const interval = setInterval(() => fetchThreads(false), 5000);
+    const unsubscribe = supportChatService.subscribe((event) => {
+      if (event.type === 'NEW_MESSAGE') {
+        fetchThreads(false);
+        if (selectedThread && event.threadId === selectedThread.threadId) {
+          setIsPeerTyping(false);
+          fetchMessagesForThread(selectedThread, false);
         }
-      });
-
-      return () => {
-        clearInterval(interval);
+      } else if (
+        event.type === 'TYPING' &&
+        selectedThread &&
+        event.threadId === selectedThread.threadId &&
+        event.senderNik?.toLowerCase() !== (session.adminNik || session.username || '').toLowerCase()
+      ) {
+        setIsPeerTyping(true);
         if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-        unsubscribe();
-      };
-    }
-  }, [isOpen, selectedThread?.threadId]);
+        typingTimeoutRef.current = setTimeout(() => setIsPeerTyping(false), 3000);
+      }
+    });
+
+    return () => {
+      clearInterval(interval);
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      unsubscribe();
+    };
+  }, [isOpen, selectedThread?.threadId, selectedThread?.peerId]);
 
   useEffect(() => {
-    if (selectedThread && isOpen) {
-      fetchMessagesForThread(selectedThread.threadId, true);
-      // Polling pesan thread aktif setiap 4 detik secara senyap tanpa loader kedip
-      const msgInterval = setInterval(() => {
-        fetchMessagesForThread(selectedThread.threadId, false);
-      }, 4000);
-      return () => clearInterval(msgInterval);
-    }
-  }, [selectedThread?.threadId, isOpen]);
+    if (!isOpen || !selectedThread) return;
+    setMessages([]);
+    fetchMessagesForThread(selectedThread, true);
+    const msgInterval = setInterval(() => {
+      fetchMessagesForThread(selectedThread, false);
+    }, 4500);
+    return () => clearInterval(msgInterval);
+  }, [isOpen, selectedThread?.threadId, selectedThread?.peerId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [messages.length, selectedThread?.threadId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const trimmed = searchQuery.trim();
+    const shouldQueryContacts = sidebarMode === 'CONTACTS' || trimmed.length >= 2;
+    if (!shouldQueryContacts) {
+      setContacts([]);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingContacts(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await supportChatService.getContacts({
+          q: trimmed,
+          role: sidebarMode === 'CONTACTS' ? roleFilter : 'ALL',
+          limit: sidebarMode === 'CONTACTS' ? 60 : 20,
+        });
+        if (!cancelled) setContacts(res);
+      } catch {
+        if (!cancelled) setContacts([]);
+      } finally {
+        if (!cancelled) setIsLoadingContacts(false);
+      }
+    }, 220);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, sidebarMode, searchQuery, roleFilter]);
+
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
+  const totalUnread = useMemo(
+    () => threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0),
+    [threads]
+  );
+
+  const filteredThreads = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return threads.filter((t) => {
+      if (chatFilter === 'UNREAD' && (t.unreadCount || 0) <= 0) return false;
+      if (!q) return true;
+      const fields = [
+        t.peerName || t.pengurusName,
+        t.peerNik || t.pengurusNik,
+        t.peerRole || t.pengurusRole,
+        t.peerJabatan || t.pengurusJabatan,
+        t.peerDpd || t.pengurusDpd,
+        t.peerDpc || t.pengurusDpc,
+        t.peerDprt || t.pengurusDprt,
+        t.lastMessage,
+      ];
+      return fields.some((f) => (f || '').toLowerCase().includes(q));
+    });
+  }, [threads, chatFilter, searchQuery]);
+
+  const newContactsFromSearch = useMemo(() => {
+    const existingKeys = new Set(
+      threads.flatMap((t) =>
+        [t.peerId, t.peerNik, t.threadId]
+          .filter(Boolean)
+          .map((v) => String(v).toLowerCase())
+      )
+    );
+    return contacts.filter(
+      (c) =>
+        !existingKeys.has(c.id.toLowerCase()) &&
+        !(c.nik && existingKeys.has(c.nik.toLowerCase())) &&
+        !(c.threadId && existingKeys.has(c.threadId.toLowerCase()))
+    );
+  }, [contacts, threads]);
+
+  const groupedMessages = useMemo(() => groupMessagesByDate(messages), [messages]);
+
+  const handleSelectContact = (contact: ChatContact) => {
+    const existing = threads.find(
+      (t) =>
+        t.threadId === contact.threadId ||
+        t.peerId?.toLowerCase() === contact.id.toLowerCase() ||
+        (contact.nik && t.peerNik?.toLowerCase() === contact.nik.toLowerCase())
+    );
+    const nextThread = existing || contactToDraftThread(contact);
+    setSelectedThread(nextThread);
+    setIsMobileDetailOpen(true);
+    setSidebarMode('CHATS');
+  };
 
   const handleSendMessage = async (text: string) => {
-    if (!selectedThread) return;
+    if (!selectedThread || isSending) return;
+    const peerId = selectedThread.peerId || selectedThread.pengurusNik || '';
+    setIsSending(true);
     try {
       const newMsg = await supportChatService.sendMessage(
         {
           message: text,
-          recipientNik: selectedThread.pengurusNik,
+          peerId,
+          recipientNik: peerId,
+          recipientName: selectedThread.peerName || selectedThread.pengurusName,
+          threadId: selectedThread.threadId,
         },
         session,
         selectedThread.threadId
       );
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === newMsg.id)) return prev;
-        return [...prev, newMsg];
+
+      setMessages((prev) => (prev.some((m) => m.id === newMsg.id) ? prev : [...prev, newMsg]));
+
+      const updatedThread: SupportThread = {
+        ...selectedThread,
+        threadId: newMsg.threadId || selectedThread.threadId,
+        lastMessage: newMsg.message,
+        lastMessageSenderNik: newMsg.senderNik,
+        lastMessageTime: newMsg.createdAt || new Date().toISOString(),
+      };
+      setSelectedThread(updatedThread);
+
+      setThreads((prev) => {
+        const idx = prev.findIndex(
+          (t) =>
+            t.threadId === updatedThread.threadId ||
+            (t.peerId && peerId && t.peerId.toLowerCase() === peerId.toLowerCase())
+        );
+        if (idx >= 0) {
+          const clone = [...prev];
+          clone[idx] = { ...clone[idx], ...updatedThread };
+          return clone.sort((a, b) =>
+            (b.lastMessageTime || '').localeCompare(a.lastMessageTime || '')
+          );
+        }
+        return [updatedThread, ...prev];
       });
-      // Update last message in threads list
-      setThreads((prev) =>
-        prev.map((t) =>
-          t.threadId === selectedThread.threadId
-            ? { ...t, lastMessage: text, lastMessageTime: new Date().toISOString() }
-            : t
-        )
-      );
-    } catch (err) {
-      console.error('Gagal membalas pesan:', err);
+    } catch (err: any) {
+      alert(err?.message || 'Gagal mengirim pesan.');
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -188,13 +315,17 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
 
   const handleDeleteEntireThread = async () => {
     if (!selectedThread) return;
-    const confirm = window.confirm(
-      `Apakah Anda yakin ingin menghapus seluruh riwayat percakapan room ini (${selectedThread.pengurusName}) secara permanen? Tindakan ini tidak dapat dibatalkan.`
+    const peerLabel = selectedThread.peerName || selectedThread.pengurusName || 'pengguna ini';
+    const confirmed = window.confirm(
+      `Hapus seluruh riwayat chat pribadi Anda dengan ${peerLabel}? Tindakan ini permanen.`
     );
-    if (!confirm) return;
+    if (!confirmed) return;
 
     try {
-      await supportChatService.deleteThread(selectedThread.threadId);
+      await supportChatService.deleteThread(
+        selectedThread.threadId,
+        selectedThread.peerId || selectedThread.pengurusNik
+      );
       setSelectedThread(null);
       setMessages([]);
       setIsMobileDetailOpen(false);
@@ -206,305 +337,566 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
 
   if (!isOpen) return null;
 
-  const filteredThreads = threads.filter(
-    (t) =>
-      t.pengurusName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.pengurusDpd.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (t.pengurusJabatan && t.pengurusJabatan.toLowerCase().includes(searchQuery.toLowerCase()))
+  const activeName = selectedThread?.peerName || selectedThread?.pengurusName || 'Pengguna';
+  const activeRole = selectedThread?.peerRole || selectedThread?.pengurusRole;
+  const activeTerritory = formatTerritorySubtitle(
+    selectedThread?.peerDpd || selectedThread?.pengurusDpd,
+    selectedThread?.peerDpc ?? selectedThread?.pengurusDpc,
+    selectedThread?.peerDprt ?? selectedThread?.pengurusDprt
   );
 
-  const formatThreadTime = (isoString: string) => {
-    try {
-      const d = new Date(isoString);
-      return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    } catch {
-      return '';
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div
-        className="w-full max-w-5xl h-dvh sm:h-[86vh] pb-safe sm:pb-0 bg-white dark:bg-slate-900 rounded-none sm:rounded-3xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex justify-end bg-slate-950/35 dark:bg-slate-950/60 animate-backdrop-fade"
+    >
+      {/* Right-Side Slide-Over Drawer */}
+      <aside
         onClick={(e) => e.stopPropagation()}
+        className="w-full sm:w-[460px] md:w-[700px] lg:w-[780px] xl:w-[820px] max-w-full h-dvh bg-white dark:bg-slate-900 border-l border-slate-200/80 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-drawer-slide"
       >
-        {/* Header Modal */}
-        <div className="bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#1A3282] text-white border-b-2 border-b-[#FDB813] shrink-0">
-          <div className="pt-safe-ios sm:hidden" />
-          <div className="p-3.5 sm:p-5 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0">
-              <img
-                src="/icons/apple-touch-icon.png"
-                alt="Logo NasDem"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h3 className="text-xs sm:text-base font-black text-white truncate">
-                  <span className="sm:hidden">Helpdesk Pengurus</span>
-                  <span className="hidden sm:inline">Pusat Pesan Pengurus (Helpdesk Super Admin)</span>
-                </h3>
-                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-[#FDB813] text-slate-950 shrink-0">
-                  <span className="sm:hidden">INBOX</span>
-                  <span className="hidden sm:inline">MASTER INBOX</span>
-                </span>
+        {/* Top Drawer Header (disembunyikan di mobile saat buka chat agar tidak double header) */}
+        <div
+          className={`shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 ${
+            isMobileDetailOpen ? 'hidden md:block' : 'block'
+          }`}
+        >
+          <div className="h-0.5 bg-gradient-to-r from-[#1A3282] via-[#21409A] to-[#FDB813]" />
+          <div className="pt-safe-ios md:hidden" />
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-[#1A3282] text-[#FFDD00] flex items-center justify-center shrink-0">
+                <MessageSquare className="w-4 h-4" />
               </div>
-              <p className="text-[10px] sm:text-xs text-blue-100/90 mt-0.5 truncate">
-                <span className="sm:hidden">Laporan &amp; bantuan pengurus Sulut</span>
-                <span className="hidden sm:inline">
-                  Kelola laporan kendala data, permohonan SK, dan bantuan pengurus se-Sulawesi Utara
-                </span>
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    Pesan
+                  </h3>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 shrink-0">
+                    <Lock className="w-2.5 h-2.5" />
+                    <span>1-on-1 Privat</span>
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  Akun {session.adminName} · Terisolasi per pengguna
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <button
-              onClick={() => fetchThreads()}
-              className="p-1.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer touch-manipulation"
-              title="Perbarui daftar percakapan"
-            >
-              <RefreshCw className={`w-4 h-4 ${isLoadingThreads ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer touch-manipulation"
-              title="Tutup jendela"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => fetchThreads(true)}
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
+                title="Segarkan percakapan"
+              >
+                <RefreshCw className={`w-4 h-4 ${isLoadingThreads ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
+                title="Tutup panel chat"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* 2-Column Split: Threads List & Active Conversation */}
-        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-          {/* Kolom Kiri: Daftar Thread Pengurus (Disembunyikan di HP jika sedang buka percakapan) */}
+        {/* Body 2-Kolom Responsif */}
+        <div className="flex-1 flex min-h-0 overflow-hidden">
+          {/* Kolom Kiri: Daftar Percakapan & Pencarian Kontak */}
           <div
-            className={`w-full md:w-80 lg:w-96 border-r border-slate-200 dark:border-slate-800 flex flex-col bg-slate-50/70 dark:bg-slate-950/50 ${
+            className={`w-full md:w-[280px] lg:w-[300px] border-r border-slate-200/80 dark:border-slate-800 flex flex-col bg-white dark:bg-slate-900 shrink-0 ${
               isMobileDetailOpen ? 'hidden md:flex' : 'flex'
             }`}
           >
-            {/* Search Bar */}
-            <div className="p-3 border-b border-slate-200 dark:border-slate-800">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari pengurus atau wilayah..."
-                className="w-full px-3.5 py-2 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1A3282] touch-manipulation"
-              />
-            </div>
+            <div className="p-3 space-y-2.5 border-b border-slate-100 dark:border-slate-800/80">
+              {/* Segmented Tabs */}
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+                <button
+                  type="button"
+                  onClick={() => setSidebarMode('CHATS')}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    sidebarMode === 'CHATS'
+                      ? 'bg-white dark:bg-slate-900 text-[#1A3282] dark:text-white shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span>Percakapan</span>
+                  {totalUnread > 0 && (
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+                      {totalUnread}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarMode('CONTACTS')}
+                  className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    sidebarMode === 'CONTACTS'
+                      ? 'bg-white dark:bg-slate-900 text-[#1A3282] dark:text-white shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>Chat Baru</span>
+                </button>
+              </div>
 
-            {/* List Threads */}
-            <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
-              {filteredThreads.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-400">
-                  {searchQuery ? 'Tidak ada percakapan yang cocok.' : 'Belum ada pesan masuk dari pengurus.'}
+              {/* Search Input Clean */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    sidebarMode === 'CONTACTS'
+                      ? 'Cari nama, NIK, jabatan, DPD...'
+                      : 'Cari chat atau kontak baru...'
+                  }
+                  className="w-full pl-8 pr-8 py-2 text-base sm:text-xs bg-slate-100/80 dark:bg-slate-800/70 border border-transparent focus:border-[#1A3282]/40 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1A3282]/15 transition-all touch-manipulation"
+                />
+                {isLoadingContacts ? (
+                  <Loader2 className="w-3.5 h-3.5 text-[#1A3282] dark:text-blue-400 animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+                ) : (
+                  searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="p-0.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                      aria-label="Hapus pencarian"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )
+                )}
+              </div>
+
+              {/* Filter Chips */}
+              {sidebarMode === 'CHATS' ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setChatFilter('ALL')}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                      chatFilter === 'ALL'
+                        ? 'bg-[#1A3282] text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70'
+                    }`}
+                  >
+                    Semua ({threads.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChatFilter('UNREAD')}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                      chatFilter === 'UNREAD'
+                        ? 'bg-[#1A3282] text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70'
+                    }`}
+                  >
+                    Belum Dibaca {totalUnread > 0 ? `(${totalUnread})` : ''}
+                  </button>
                 </div>
               ) : (
-                filteredThreads.map((t) => {
-                  const isSelected = selectedThread?.threadId === t.threadId;
-                  const isDirectedToMe =
-                    t.recipientNik &&
-                    (t.recipientNik === session.adminNik ||
-                      t.recipientNik === session.adminName ||
-                      (session.adminNik && t.recipientNik.includes(session.adminNik)));
-
-                  return (
+                <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                  {ROLE_FILTERS.map((rf) => (
                     <button
-                      key={t.threadId}
-                      onClick={() => {
-                        setSelectedThread(t);
-                        setIsMobileDetailOpen(true);
-                      }}
-                      className={`w-full text-left p-3.5 transition-colors cursor-pointer flex items-start gap-3 touch-manipulation ${
-                        isSelected
-                          ? 'bg-blue-50 dark:bg-blue-950/40 border-l-4 border-l-[#1A3282] dark:border-l-blue-400'
-                          : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                      key={rf.id}
+                      type="button"
+                      onClick={() => setRoleFilter(rf.id)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 transition-colors cursor-pointer ${
+                        roleFilter === rf.id
+                          ? 'bg-[#1A3282] text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
                       }`}
                     >
-                      <div className="w-9 h-9 rounded-xl bg-[#1A3282] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                        {t.pengurusName.charAt(0) || 'P'}
-                      </div>
+                      {rf.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {t.pengurusName}
-                          </span>
-                          <span className="text-[10px] text-slate-400 shrink-0">
-                            {formatThreadTime(t.lastMessageTime)}
-                          </span>
-                        </div>
+            {/* List Percakapan / Kontak */}
+            <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5 pb-safe-page">
+              {sidebarMode === 'CHATS' ? (
+                <>
+                  {isLoadingThreads && threads.length === 0 ? (
+                    <div className="p-8 flex flex-col items-center justify-center gap-2 text-xs text-slate-400">
+                      <Loader2 className="w-5 h-5 animate-spin text-[#1A3282]" />
+                      <span>Memuat percakapan...</span>
+                    </div>
+                  ) : filteredThreads.length === 0 && newContactsFromSearch.length === 0 ? (
+                    <div className="p-8 text-center space-y-3">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {searchQuery
+                          ? 'Tidak ada percakapan atau akun yang cocok.'
+                          : chatFilter === 'UNREAD'
+                          ? 'Semua pesan sudah dibaca.'
+                          : 'Belum ada percakapan pribadi untuk akun Anda.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSidebarMode('CONTACTS')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#1A3282] text-white text-xs font-semibold hover:bg-[#152868] transition-colors cursor-pointer"
+                      >
+                        <UserPlus className="w-3.5 h-3.5 text-[#FDB813]" />
+                        <span>Cari &amp; Chat User</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {filteredThreads.map((t) => {
+                        const tName = t.peerName || t.pengurusName || 'Pengguna';
+                        const isSelected =
+                          selectedThread?.threadId === t.threadId ||
+                          (selectedThread?.peerId &&
+                            t.peerId &&
+                            selectedThread.peerId.toLowerCase() === t.peerId.toLowerCase());
+                        const lastFromMe =
+                          Boolean(t.lastMessageSenderNik) &&
+                          [session.adminNik, session.username]
+                            .filter(Boolean)
+                            .some(
+                              (v) =>
+                                String(v).trim().toLowerCase() ===
+                                String(t.lastMessageSenderNik).trim().toLowerCase()
+                            );
 
-                        <div className="text-[11px] text-[#1A3282] dark:text-blue-300 font-semibold truncate mt-0.5">
-                          {t.pengurusJabatan || t.pengurusRole} · {t.pengurusDpd}
-                        </div>
-
-                        {/* Indikator Tujuan Pesan (Hybrid Model Badge) */}
-                        <div className="mt-1 flex items-center gap-1">
-                          {t.recipientNik && t.recipientNik !== 'ALL_DPW' ? (
-                            <span
-                              className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md flex items-center gap-1 ${
-                                isDirectedToMe
-                                  ? 'bg-amber-100 dark:bg-amber-950/70 text-[#9E6706] dark:text-amber-300 border border-amber-300/60 shadow-2xs'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60'
-                              }`}
-                            >
-                              {isDirectedToMe ? (
-                                <>
-                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                                  <span>🎯 Khusus Anda</span>
-                                </>
-                              ) : (
-                                <span className="truncate max-w-[130px]">
-                                  {t.recipientName || 'Admin Tertentu'}
-                                </span>
+                        return (
+                          <button
+                            key={t.threadId}
+                            type="button"
+                            onClick={() => {
+                              setSelectedThread(t);
+                              setIsMobileDetailOpen(true);
+                            }}
+                            className={`w-full text-left px-3 py-2.5 rounded-xl transition-colors cursor-pointer flex items-center gap-3 touch-manipulation ${
+                              isSelected
+                                ? 'bg-[#1A3282]/[0.08] dark:bg-blue-500/15'
+                                : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
+                            }`}
+                          >
+                            <div className="relative shrink-0">
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1A3282] to-[#21409A] text-white flex items-center justify-center font-bold text-xs">
+                                {getInitials(tName)}
+                              </div>
+                              {t.peerIsOnline && (
+                                <span
+                                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+                                  title="Online"
+                                />
                               )}
-                            </span>
-                          ) : (
-                            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 text-[#1A3282] dark:text-blue-300 border border-blue-200/50 dark:border-blue-900/40">
-                              Tim DPW Standby
-                            </span>
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                  {tName}
+                                </span>
+                                <span className="text-[10px] text-slate-400 shrink-0">
+                                  {formatThreadListTime(t.lastMessageTime)}
+                                </span>
+                              </div>
+
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                {formatRoleLabel(t.peerRole || t.pengurusRole)} ·{' '}
+                                {formatTerritorySubtitle(
+                                  t.peerDpd || t.pengurusDpd,
+                                  t.peerDpc ?? t.pengurusDpc,
+                                  t.peerDprt ?? t.pengurusDprt
+                                )}
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 mt-0.5">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                                  {lastFromMe ? 'Anda: ' : ''}
+                                  {t.lastMessage}
+                                </p>
+                                {t.unreadCount > 0 && (
+                                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                                    {t.unreadCount}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+
+                      {newContactsFromSearch.length > 0 && (
+                        <div className="pt-2 mt-1 border-t border-slate-100 dark:border-slate-800">
+                          <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Mulai Chat Baru ({newContactsFromSearch.length})
+                          </div>
+                          {newContactsFromSearch.map((c) => (
+                            <button
+                              key={`quick-${c.id}`}
+                              type="button"
+                              onClick={() => handleSelectContact(c)}
+                              className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 flex items-center gap-2.5 cursor-pointer transition-colors"
+                            >
+                              <div className="relative shrink-0">
+                                <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 text-[#1A3282] dark:text-blue-300 flex items-center justify-center font-bold text-xs">
+                                  {getInitials(c.name)}
+                                </div>
+                                {c.isOnline && (
+                                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                  {c.name}
+                                </div>
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                  {formatRoleLabel(c.role)} ·{' '}
+                                  {formatTerritorySubtitle(c.dpd, c.dpc, c.dprt)}
+                                </div>
+                              </div>
+                              <span className="text-[11px] font-semibold text-[#1A3282] dark:text-amber-300 shrink-0">
+                                Chat
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  {isLoadingContacts && contacts.length === 0 ? (
+                    <div className="p-8 flex flex-col items-center justify-center gap-2 text-xs text-slate-400">
+                      <Loader2 className="w-5 h-5 animate-spin text-[#1A3282]" />
+                      <span>Mencari user aktif...</span>
+                    </div>
+                  ) : contacts.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-400">
+                      Tidak ada user aktif yang cocok.
+                    </div>
+                  ) : (
+                    contacts.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleSelectContact(c)}
+                        className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer flex items-center gap-3 touch-manipulation"
+                      >
+                        <div className="relative shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center font-bold text-xs">
+                            {getInitials(c.name)}
+                          </div>
+                          {c.isOnline && (
+                            <span
+                              className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+                              title="Online"
+                            />
                           )}
                         </div>
 
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-1">
-                          {t.lastMessage}
-                        </p>
-                      </div>
-
-                      {t.unreadCount > 0 && (
-                        <span className="w-5 h-5 rounded-full bg-rose-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 shadow-xs animate-bounce">
-                          {t.unreadCount}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              {c.name}
+                            </span>
+                            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#1A3282] dark:text-blue-300 font-semibold shrink-0">
+                              {formatRoleLabel(c.role)}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                            {c.jabatan || formatRoleLabel(c.role)}
+                          </div>
+                          <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                            {formatTerritorySubtitle(c.dpd, c.dpc, c.dprt)} ·{' '}
+                            {c.nik || c.username}
+                          </div>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </>
               )}
             </div>
           </div>
 
-          {/* Kolom Kanan: Percakapan Aktif (Full screen di HP jika sedang buka percakapan) */}
+          {/* Kolom Kanan: Ruang Chat Aktif */}
           <div
-            className={`flex-1 flex flex-col bg-white dark:bg-slate-900 min-h-0 ${
+            className={`flex-1 flex flex-col bg-[#F8FAFC] dark:bg-slate-950/60 min-w-0 min-h-0 ${
               !isMobileDetailOpen ? 'hidden md:flex' : 'flex'
             }`}
           >
             {selectedThread ? (
               <>
-                {/* Header Percakapan Terpilih */}
-                <div className="p-3 sm:p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-950/30 shrink-0">
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    {/* Tombol kembali khusus tampilan HP */}
-                    <button
-                      type="button"
-                      onClick={() => setIsMobileDetailOpen(false)}
-                      className="md:hidden p-1.5 -ml-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
-                      title="Kembali ke daftar pengurus"
-                    >
-                      <ArrowLeft className="w-5 h-5" />
-                    </button>
+                {/* Header Room Chat */}
+                <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+                  <div className="pt-safe-ios md:hidden" />
+                  <div className="px-3.5 py-2.5 sm:px-4 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileDetailOpen(false)}
+                        className="md:hidden p-1.5 -ml-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer shrink-0 touch-manipulation"
+                        title="Kembali ke daftar"
+                      >
+                        <ArrowLeft className="w-5 h-5" />
+                      </button>
 
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#1A3282] to-[#21409A] text-white font-bold flex items-center justify-center shadow-xs shrink-0">
-                      {selectedThread.pengurusName.charAt(0)}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
-                        <span className="truncate">{selectedThread.pengurusName}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-semibold border border-blue-200/50 dark:border-blue-900/50 shrink-0">
-                          {selectedThread.pengurusJabatan || selectedThread.pengurusRole}
-                        </span>
-                      </h4>
-                      <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 truncate">
-                        <span className="truncate">
-                          {selectedThread.pengurusDpd}
-                          {selectedThread.pengurusDpc ? ` › ${selectedThread.pengurusDpc}` : ''}
-                        </span>
-                        <span className="text-slate-300 dark:text-slate-700">•</span>
-                        <span className="truncate text-amber-700 dark:text-amber-400 font-semibold text-[10px]">
-                          {selectedThread.recipientNik && selectedThread.recipientNik !== 'ALL_DPW'
-                            ? `Tujuan: ${selectedThread.recipientName || 'Admin Khusus'}`
-                            : 'Tujuan: Tim DPW Standby'}
-                        </span>
+                      <div className="relative shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#1A3282] to-[#21409A] text-white font-bold text-xs flex items-center justify-center">
+                          {getInitials(activeName)}
+                        </div>
+                        {selectedThread.peerIsOnline && (
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                            {activeName}
+                          </h4>
+                          <span className="text-[10px] px-2 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-[#1A3282] dark:text-blue-300 font-semibold shrink-0">
+                            {formatRoleLabel(activeRole)}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
+                          <span className="truncate">{activeTerritory}</span>
+                          <span>•</span>
+                          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium shrink-0">
+                            <Lock className="w-2.5 h-2.5" />
+                            <span>{selectedThread.peerIsOnline ? 'Online' : 'Privat'}</span>
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleDeleteEntireThread}
-                      className="px-2.5 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-bold transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
-                      title="Hapus seluruh riwayat percakapan room ini"
-                    >
-                      <span className="sm:hidden">Hapus</span>
-                      <span className="hidden sm:inline">Hapus Percakapan</span>
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {messages.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleDeleteEntireThread}
+                          className="p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 touch-manipulation"
+                          title="Hapus seluruh riwayat chat ini"
+                        >
+                          <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                          <span className="hidden sm:inline">Hapus</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="md:hidden p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer touch-manipulation"
+                        title="Tutup panel chat"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* List Pesan */}
-                <div className="flex-1 p-4 overflow-y-auto space-y-1 bg-slate-50/30 dark:bg-slate-950/20">
+                {/* Kanvas Pesan */}
+                <div className="flex-1 px-3.5 py-3 sm:px-5 sm:py-4 overflow-y-auto">
                   {isLoadingMessages ? (
-                    <div className="h-full flex items-center justify-center text-xs text-slate-400">
-                      Memuat percakapan...
+                    <div className="h-full flex flex-col items-center justify-center gap-2 text-xs text-slate-400">
+                      <Loader2 className="w-5 h-5 animate-spin text-[#1A3282]" />
+                      <span>Memuat percakapan...</span>
+                    </div>
+                  ) : messages.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+                      <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 text-[#1A3282] dark:text-blue-300 flex items-center justify-center border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                        <Send className="w-5 h-5" />
+                      </div>
+                      <div className="space-y-1 max-w-xs">
+                        <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                          Chat Pribadi ke {activeName}
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Percakapan ini hanya terlihat oleh Anda dan {activeName}. Super Admin lain tidak memiliki akses.
+                        </p>
+                      </div>
                     </div>
                   ) : (
-                    messages.map((msg) => (
-                      <ChatMessageBubble
-                        key={msg.id}
-                        message={msg}
-                        isMyMessage={msg.senderRole === 'SUPER_ADMIN'}
-                        canDelete={true}
-                        onDelete={handleDeleteMessage}
-                      />
+                    groupedMessages.map((group) => (
+                      <div key={group.dateKey}>
+                        <div className="flex justify-center my-3">
+                          <span className="px-3 py-0.5 rounded-full text-[10px] font-semibold bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70 shadow-2xs">
+                            {group.label}
+                          </span>
+                        </div>
+                        {group.items.map((msg) => (
+                          <ChatMessageBubble
+                            key={msg.id}
+                            message={msg}
+                            isMyMessage={isMessageFromMe(msg, session)}
+                            canDelete={true}
+                            onDelete={handleDeleteMessage}
+                          />
+                        ))}
+                      </div>
                     ))
                   )}
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* Indikator Pengurus Sedang Mengetik */}
-                {isPengurusTyping && (
-                  <div className="flex items-center gap-2 px-4 py-1.5 bg-blue-50/80 dark:bg-blue-950/40 border-t border-blue-100 dark:border-blue-900/40 text-[11px] text-[#1A3282] dark:text-blue-300 font-medium animate-in fade-in duration-150">
+                {/* Indikator Mengetik */}
+                {isPeerTyping && (
+                  <div className="flex items-center gap-2 px-4 py-1.5 bg-white/90 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 text-[11px] text-[#1A3282] dark:text-blue-300 font-medium">
                     <div className="flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#1A3282] dark:bg-blue-400 animate-bounce [animation-delay:0s]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#1A3282] dark:bg-blue-400 animate-bounce [animation-delay:0.15s]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#1A3282] dark:bg-blue-400 animate-bounce [animation-delay:0.3s]" />
                     </div>
-                    <span>{selectedThread.pengurusName} sedang mengetik...</span>
+                    <span>{activeName} sedang mengetik...</span>
                   </div>
                 )}
 
-                {/* Input Balasan Super Admin */}
                 <ChatInputBox
-                  onSendMessage={handleSendMessage}
+                  onSendMessage={(text) => handleSendMessage(text)}
                   onTyping={() =>
                     selectedThread &&
-                    supportChatService.sendTyping(selectedThread.threadId, session.adminName, 'SUPER_ADMIN')
+                    supportChatService.sendTyping(
+                      selectedThread.threadId,
+                      session.adminName,
+                      session.role,
+                      session.adminNik || session.username
+                    )
                   }
-                  placeholder={`Balas ${selectedThread.pengurusName} sebagai Super Admin...`}
+                  disabled={isSending}
+                  placeholder={`Tulis pesan ke ${activeName}...`}
                   showCategoryPicker={false}
                 />
               </>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
-                <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                  Pilih Percakapan
-                </h4>
-                <p className="text-xs max-w-xs mt-1">
-                  Pilih salah satu pengurus dari daftar di samping untuk melihat riwayat laporan dan membalasnya.
-                </p>
+              <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400 space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-[#1A3282] dark:text-blue-300 shadow-2xs">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <div className="space-y-1 max-w-xs">
+                  <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                    Pesan Pribadi Super Admin
+                  </h4>
+                  <p className="text-xs leading-relaxed">
+                    Pilih percakapan di kiri atau buka <strong>Chat Baru</strong> untuk mencari &amp; menghubungi siapa saja.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSidebarMode('CONTACTS')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1A3282] text-white text-xs font-semibold hover:bg-[#152868] transition-colors cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[#FDB813]" />
+                  <span>Mulai Chat Baru</span>
+                </button>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };
-

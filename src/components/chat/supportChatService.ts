@@ -1,17 +1,24 @@
 import { apiFetch } from '../../services/http';
 import { UserSession } from '../../types';
 import {
-  SupportMessage,
-  SupportThread,
+  ChatContact,
   SendMessagePayload,
   SupportChatEvent,
-  AdminTargetOption,
+  SupportMessage,
+  SupportThread,
 } from './types';
 
-const LOCAL_STORAGE_KEY = 'nasdem_support_chat_messages_v1';
-const CHAT_CHANNEL_NAME = 'nasdem_support_chat_channel';
+const CHAT_CHANNEL_NAME = 'nasdem_support_chat_channel_v2';
 
-// Inisialisasi BroadcastChannel untuk sinkronisasi instan real-time lintas tab/window
+// Bersihkan legacy localStorage key lama agar percakapan antar akun tidak pernah bocor di browser yang sama
+if (typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem('nasdem_support_chat_messages_v1');
+  } catch {
+    /* abaikan */
+  }
+}
+
 let broadcastChannel: BroadcastChannel | null = null;
 if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
   try {
@@ -22,7 +29,6 @@ if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
 }
 
 const notifyRealtimeUpdate = (data: SupportChatEvent) => {
-  // 1. Kirim via BroadcastChannel (lintas tab/jendela)
   if (broadcastChannel) {
     try {
       broadcastChannel.postMessage(data);
@@ -30,317 +36,169 @@ const notifyRealtimeUpdate = (data: SupportChatEvent) => {
       /* abaikan */
     }
   }
-  // 2. Kirim via CustomEvent lokal (dalam tab yang sama)
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('nasdem_chat_event', { detail: data }));
   }
 };
 
-const getLocalMessages = (): SupportMessage[] => {
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveLocalMessages = (messages: SupportMessage[]): void => {
-  try {
-    // Deduplikasi pesan berdasarkan id dan urutkan kronologis
-    const map = new Map<string, SupportMessage>();
-    (messages || []).forEach((m) => {
-      if (m && m.id) map.set(m.id, m);
-    });
-    const sorted = Array.from(map.values()).sort((a, b) =>
-      (a.createdAt || '').localeCompare(b.createdAt || '')
-    );
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sorted));
-  } catch (err) {
-    console.warn('Gagal menyimpan chat ke local storage:', err);
-  }
-};
-
 export const supportChatService = {
   /**
-   * Mengambil riwayat pesan untuk thread tertentu
+   * Mengambil daftar kontak yang dapat diajak chat oleh user yang sedang login.
+   * Super Admin dapat mencari seluruh user aktif berdasarkan nama/NIK/username/jabatan/wilayah.
    */
-  async getMessages(threadId: string): Promise<SupportMessage[]> {
-    try {
-      const data = await apiFetch<SupportMessage[]>('/support/messages', {
-        query: { thread_id: threadId },
-      });
-      if (Array.isArray(data)) {
-        // Sinkronkan cache lokal dengan data server
-        const local = getLocalMessages();
-        const map = new Map<string, SupportMessage>();
-        local.forEach((m) => map.set(m.id, m));
-        data.forEach((m) => map.set(m.id, m));
-        saveLocalMessages(Array.from(map.values()));
-        return data;
-      }
-      return [];
-    } catch {
-      // Fallback local persistence
-      const all = getLocalMessages();
-      const map = new Map<string, SupportMessage>();
-      (Array.isArray(all) ? all : [])
-        .filter((m) => m && (m.threadId === threadId || (!m.threadId && threadId === 'USER_THREAD')))
-        .forEach((m) => map.set(m.id, m));
-      return Array.from(map.values()).sort((a, b) =>
-        (a.createdAt || '').localeCompare(b.createdAt || '')
-      );
-    }
+  async getContacts(params?: {
+    q?: string;
+    role?: string;
+    dpd?: string;
+    limit?: number;
+  }): Promise<ChatContact[]> {
+    const query: Record<string, string | number> = {};
+    if (params?.q?.trim()) query.q = params.q.trim();
+    if (params?.role && params.role !== 'ALL') query.role = params.role;
+    if (params?.dpd && params.dpd !== 'ALL') query.dpd = params.dpd;
+    if (params?.limit) query.limit = params.limit;
+
+    const data = await apiFetch<ChatContact[]>('/support/contacts', { query });
+    return Array.isArray(data) ? data : [];
   },
 
   /**
-   * Mengambil daftar Admin DPW dan opsi Tim Standby untuk tujuan chat pengurus
+   * Mengambil daftar Admin DPW / Super Admin individual untuk user non-Super Admin.
    */
-  async getSupportAdmins(): Promise<AdminTargetOption[]> {
-    const defaultTeam: AdminTargetOption = {
-      id: 'ALL_DPW',
-      name: 'Tim Admin DPW Standby (Rekomendasi)',
-      role: 'SUPER_ADMIN',
-      jabatan: 'Seluruh Admin DPW yang sedang aktif (Respon Cepat)',
-      isDefaultTeam: true,
-    };
-
-    try {
-      const res = await apiFetch<AdminTargetOption[]>('/support/admins');
-      if (Array.isArray(res) && res.length > 0) {
-        return [defaultTeam, ...res];
-      }
-    } catch {
-      /* offline fallback */
-    }
-
-    return [
-      defaultTeam,
-      {
-        id: '7106033003050001',
-        nik: '7106033003050001',
-        name: 'Super Administrator Utama DPW',
-        role: 'SUPER_ADMIN',
-        jabatan: 'Super Administrator DPW Partai NasDem Sulut',
-      },
-    ];
+  async getSupportAdmins(q?: string): Promise<ChatContact[]> {
+    return this.getContacts({ q });
   },
 
   /**
-   * Mengirim pesan baru
-   */
-  async sendMessage(
-    payload: SendMessagePayload,
-    session: UserSession,
-    targetThreadId?: string
-  ): Promise<SupportMessage> {
-    const isSuperAdmin = session.role === 'SUPER_ADMIN';
-    const effectiveThreadId =
-      targetThreadId || session.adminNik || session.adminName || 'USER_THREAD';
-
-    const recipientNik = isSuperAdmin
-      ? payload.recipientNik
-      : payload.recipientNik || 'ALL_DPW';
-    const recipientName =
-      payload.recipientName ||
-      (recipientNik === 'ALL_DPW' ? 'Tim Admin DPW Standby' : undefined);
-
-    const newMessage: SupportMessage = {
-      id: `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      threadId: effectiveThreadId,
-      senderNik: session.adminNik || (isSuperAdmin ? 'SUPERADMIN' : 'PENGURUS'),
-      senderName: session.adminName,
-      senderRole: session.role,
-      senderDpd: session.dpdAccess,
-      senderDpc: session.dpcAccess,
-      senderDprt: session.dprtAccess,
-      senderJabatan: session.jabatan,
-      recipientRole: isSuperAdmin ? 'PENGURUS' : 'SUPER_ADMIN',
-      recipientNik,
-      recipientName,
-      category: payload.category || 'UMUM',
-      message: payload.message.trim(),
-      attachmentUrl: payload.attachmentUrl,
-      isRead: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    let resultMsg: SupportMessage = newMessage;
-    try {
-      const res = await apiFetch<SupportMessage>('/support/messages', {
-        method: 'POST',
-        body: newMessage,
-      });
-      if (res && res.id) {
-        resultMsg = res;
-      }
-    } catch {
-      // Offline fallback: tetap gunakan newMessage
-    }
-
-    // Simpan ke local storage dengan deduplikasi
-    const local = getLocalMessages();
-    local.push(resultMsg);
-    saveLocalMessages(local);
-
-    // Picu event realtime instan ke semua tab & listener
-    notifyRealtimeUpdate({ type: 'NEW_MESSAGE', threadId: effectiveThreadId });
-    return resultMsg;
-  },
-
-  /**
-   * Khusus Super Admin: Mengambil daftar seluruh thread percakapan pengurus
+   * Mengambil daftar percakapan 1-on-1 KHUSUS milik user yang sedang login.
    */
   async getThreads(): Promise<SupportThread[]> {
     try {
       const data = await apiFetch<SupportThread[]>('/support/threads');
-      if (Array.isArray(data)) return data;
-      return [];
+      return Array.isArray(data) ? data : [];
     } catch {
-      // Agregasi lokal thread dari local storage
-      const all = getLocalMessages();
-      const threadMap = new Map<string, SupportMessage[]>();
-
-      all.forEach((msg) => {
-        const list = threadMap.get(msg.threadId) || [];
-        list.push(msg);
-        threadMap.set(msg.threadId, list);
-      });
-
-      const threads: SupportThread[] = [];
-      threadMap.forEach((msgs, threadId) => {
-        msgs.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        const lastMsg = msgs[0];
-        const firstPengurusMsg = msgs.find((m) => m.senderRole !== 'SUPER_ADMIN') || lastMsg;
-
-        const unreadCount = msgs.filter((m) => m.recipientRole === 'SUPER_ADMIN' && !m.isRead).length;
-
-        threads.push({
-          threadId,
-          pengurusNik: firstPengurusMsg.senderNik,
-          pengurusName: firstPengurusMsg.senderName,
-          pengurusRole: firstPengurusMsg.senderRole,
-          pengurusDpd: firstPengurusMsg.senderDpd || 'Sulawesi Utara',
-          pengurusDpc: firstPengurusMsg.senderDpc,
-          pengurusDprt: firstPengurusMsg.senderDprt,
-          pengurusJabatan: firstPengurusMsg.senderJabatan,
-          lastMessage: lastMsg.message,
-          lastMessageTime: lastMsg.createdAt,
-          category: lastMsg.category,
-          recipientNik: lastMsg.recipientNik,
-          recipientName: lastMsg.recipientName,
-          unreadCount,
-        });
-      });
-
-      return threads.sort((a, b) => b.lastMessageTime.localeCompare(a.lastMessageTime));
+      return [];
     }
   },
 
   /**
-   * Menandai pesan di suatu thread telah dibaca
+   * Mengambil riwayat pesan 1-on-1 untuk thread atau peer tertentu (strict privacy dari server).
    */
-  async markAsRead(threadId: string, role: string): Promise<void> {
+  async getMessages(
+    threadIdOrParams: string | { threadId?: string; peerId?: string }
+  ): Promise<SupportMessage[]> {
+    const query: Record<string, string> = {};
+    if (typeof threadIdOrParams === 'string') {
+      if (threadIdOrParams) query.thread_id = threadIdOrParams;
+    } else {
+      if (threadIdOrParams.threadId) query.thread_id = threadIdOrParams.threadId;
+      if (threadIdOrParams.peerId) query.peer_id = threadIdOrParams.peerId;
+    }
+
+    const data = await apiFetch<SupportMessage[]>('/support/messages', { query });
+    return Array.isArray(data) ? data : [];
+  },
+
+  /**
+   * Mengirim pesan pribadi 1-on-1 ke satu penerima spesifik.
+   */
+  async sendMessage(
+    payload: SendMessagePayload,
+    _session: UserSession,
+    targetThreadId?: string
+  ): Promise<SupportMessage> {
+    const peerId = (payload.peerId || payload.recipientNik || '').trim();
+    const effectiveThreadId = (targetThreadId || payload.threadId || '').trim();
+
+    const resultMsg = await apiFetch<SupportMessage>('/support/messages', {
+      method: 'POST',
+      body: {
+        peerId: peerId || undefined,
+        recipientNik: peerId || undefined,
+        recipientName: payload.recipientName,
+        threadId: effectiveThreadId || undefined,
+        category: payload.category || 'UMUM',
+        message: payload.message.trim(),
+        attachmentUrl: payload.attachmentUrl,
+      },
+    });
+
+    notifyRealtimeUpdate({
+      type: 'NEW_MESSAGE',
+      threadId: resultMsg.threadId || effectiveThreadId,
+    });
+    return resultMsg;
+  },
+
+  /**
+   * Menandai pesan masuk di room 1-on-1 telah dibaca.
+   */
+  async markAsRead(threadId: string, peerId?: string): Promise<void> {
     try {
       await apiFetch('/support/read', {
         method: 'POST',
-        body: { thread_id: threadId, role },
+        body: {
+          thread_id: threadId,
+          peer_id: peerId,
+        },
       });
-    } catch {
-      /* abaikan */
-    }
-
-    // Update lokal
-    const all = getLocalMessages();
-    let hasChanged = false;
-    const updated = all.map((m) => {
-      if (m.threadId === threadId) {
-        if (role === 'SUPER_ADMIN' && m.recipientRole === 'SUPER_ADMIN' && !m.isRead) {
-          hasChanged = true;
-          return { ...m, isRead: true };
-        }
-        if (role !== 'SUPER_ADMIN' && m.recipientRole === 'PENGURUS' && !m.isRead) {
-          hasChanged = true;
-          return { ...m, isRead: true };
-        }
-      }
-      return m;
-    });
-
-    if (hasChanged) {
-      saveLocalMessages(updated);
       notifyRealtimeUpdate({ type: 'READ_UPDATE', threadId });
+    } catch {
+      /* abaikan error read status */
     }
   },
 
   /**
-   * Khusus Super Admin: Menghapus 1 pesan tertentu
+   * Menghapus 1 pesan tertentu dalam percakapan milik Super Admin itu sendiri.
    */
   async deleteMessage(messageId: string, threadId: string): Promise<boolean> {
-    try {
-      await apiFetch(`/support/messages/${messageId}`, {
-        method: 'DELETE',
-      });
-    } catch (err) {
-      console.warn('Gagal menghapus pesan di server:', err);
-    }
-
-    // Hapus juga dari local persistence
-    const all = getLocalMessages();
-    const filtered = all.filter((m) => m.id !== messageId);
-    saveLocalMessages(filtered);
-
+    await apiFetch(`/support/messages/${messageId}`, {
+      method: 'DELETE',
+    });
     notifyRealtimeUpdate({ type: 'NEW_MESSAGE', threadId });
     return true;
   },
 
   /**
-   * Khusus Super Admin: Menghapus seluruh riwayat percakapan room/thread
+   * Menghapus seluruh riwayat percakapan 1-on-1 milik Super Admin itu sendiri.
    */
-  async deleteThread(threadId: string): Promise<boolean> {
-    try {
-      await apiFetch('/support/threads', {
-        method: 'DELETE',
-        query: { thread_id: threadId },
-      });
-    } catch (err) {
-      console.warn('Gagal menghapus thread di server:', err);
-    }
+  async deleteThread(threadId: string, peerId?: string): Promise<boolean> {
+    const query: Record<string, string> = {};
+    if (threadId) query.thread_id = threadId;
+    if (peerId) query.peer_id = peerId;
 
-    // Hapus seluruh pesan thread tersebut dari local persistence
-    const all = getLocalMessages();
-    const filtered = all.filter(
-      (m) =>
-        m.threadId !== threadId &&
-        !(threadId.includes('__ALL_DPW') && m.threadId === threadId.split('__ALL_DPW')[0])
-    );
-    saveLocalMessages(filtered);
-
+    await apiFetch('/support/threads', {
+      method: 'DELETE',
+      query,
+    });
     notifyRealtimeUpdate({ type: 'NEW_MESSAGE', threadId });
     return true;
   },
 
   /**
-   * Mengirim notifikasi realtime bahwa pengguna sedang mengetik
+   * Mengirim indikator sedang mengetik ke tab lain pada thread 1-on-1 yang sama.
    */
-  sendTyping(threadId: string, senderName: string, senderRole: string): void {
+  sendTyping(threadId: string, senderName: string, senderRole: string, senderNik?: string): void {
+    if (!threadId) return;
     notifyRealtimeUpdate({
       type: 'TYPING',
       threadId,
       senderName,
       senderRole,
+      senderNik,
     });
   },
 
   /**
-   * Berlangganan event real-time (pesan baru / status baca / sedang mengetik) lintas tab & dalam aplikasi
+   * Berlangganan event real-time (pesan baru / status baca / sedang mengetik) lintas tab.
    */
   subscribe(callback: (event: SupportChatEvent) => void): () => void {
-    const handleCustom = (e: any) => {
-      if (e?.detail) callback(e.detail);
+    const handleCustom = (e: Event) => {
+      const detail = (e as CustomEvent<SupportChatEvent>).detail;
+      if (detail) callback(detail);
     };
 
-    const handleBroadcast = (e: MessageEvent) => {
+    const handleBroadcast = (e: MessageEvent<SupportChatEvent>) => {
       if (e?.data) callback(e.data);
     };
 
@@ -361,4 +219,3 @@ export const supportChatService = {
     };
   },
 };
-
