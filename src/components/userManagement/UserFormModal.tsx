@@ -31,6 +31,8 @@ function getRoleSummary(role: UserRole): string {
       return 'Kelola Inventaris Gedung Kantor DPW (5 Lantai).';
     case 'KSN':
       return 'Akses khusus modul Komisi Saksi NasDem (kelola TPS, input surat suara, upload foto C.Hasil & tracking suara).';
+    case 'ANGGOTA':
+      return 'Akses mandiri Anggota Biasa (Portal Profil, e-KTA Digital, dan Chat DPW) tanpa menu admin/rekrutmen.';
     case 'KETUA_DPW':
       return 'Akses penuh se-Sulut (Dashboard, Matriks, Edit Kader) + wewenang menyetujui penghapusan data.';
     case 'KETUA_DPD':
@@ -188,6 +190,9 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
       setFormJabatan('Wakil Bendahara DPW Sulut');
     } else if (nextRole === 'KSN') {
       if (!formJabatan.trim()) setFormJabatan('Pengurus Komisi Saksi NasDem (KSN)');
+      if (!formDpdAccess) setFormDpdAccess('ALL');
+    } else if (nextRole === 'ANGGOTA') {
+      if (!formJabatan.trim()) setFormJabatan('Anggota Biasa');
       if (!formDpdAccess) setFormDpdAccess('ALL');
     }
   };
@@ -471,8 +476,8 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
                 },
                 {
                   id: 'SISTEM' as RoleGroup,
-                  label: 'Akun Khusus DPW',
-                  desc: 'Super Admin / Keuangan / Aset',
+                  label: 'Akun Khusus & Anggota',
+                  desc: 'Super Admin / KSN / Keuangan / Anggota',
                 },
               ]
             ).map((opt) => {
@@ -513,7 +518,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                {roleGroup === 'SISTEM' ? '2. Jenis Akun Khusus DPW' : '2. Tingkatan Wilayah'}
+                {roleGroup === 'SISTEM' ? '2. Jenis Peran Sistem / Anggota' : '2. Tingkatan Wilayah'}
               </label>
               {roleGroup === 'SISTEM' ? (
                 <select
@@ -525,6 +530,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
                   <option value="KSN">Komisi Saksi NasDem (KSN)</option>
                   <option value="WAKIL_BENDAHARA">Wakil Bendahara DPW (Keuangan &amp; Aset)</option>
                   <option value="ADMIN_INVENTORY">Admin Inventory (Gedung DPW 5 Lantai)</option>
+                  <option value="ANGGOTA">Anggota Biasa (Portal Mandiri &amp; e-KTA)</option>
                 </select>
               ) : (
                 <select
@@ -572,7 +578,9 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
                   }}
                   className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-[#1A3282] outline-none"
                 >
-                  {formRole === 'KSN' && <option value="ALL">SEMUA KAB/KOTA SE-SULUT (DPW)</option>}
+                  {(formRole === 'KSN' || formRole === 'ANGGOTA') && (
+                    <option value="ALL">SEMUA KAB/KOTA SE-SULUT ({formRole === 'KSN' ? 'DPW' : 'UMUM'})</option>
+                  )}
                   {SULUT_REGIONS.map((r) => (
                     <option key={r.id} value={r.name}>
                       {r.name}
@@ -587,7 +595,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                 Cakupan DPC (Kecamatan)
               </label>
-              {isDpcScopedRole(formRole) || isDprtScopedRole(formRole) || (formRole === 'KSN' && formDpdAccess !== 'ALL') ? (
+              {isDpcScopedRole(formRole) || isDprtScopedRole(formRole) || ((formRole === 'KSN' || formRole === 'ANGGOTA') && formDpdAccess !== 'ALL') ? (
                 <select
                   value={formDpcAccess}
                   onChange={(e) => {
@@ -596,7 +604,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
                   }}
                   className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-[#1A3282] outline-none"
                 >
-                  <option value="ALL">{formRole === 'KSN' ? 'Semua Kecamatan di Kab/Kota' : '-- Pilih Kecamatan --'}</option>
+                  <option value="ALL">{formRole === 'KSN' || formRole === 'ANGGOTA' ? 'Semua Kecamatan di Kab/Kota' : '-- Pilih Kecamatan --'}</option>
                   {availableSubdistricts.map((sub) => (
                     <option key={sub.name} value={sub.name}>
                       Kec. {sub.name}
@@ -618,13 +626,13 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                 Cakupan DPRt (Desa/Kelurahan)
               </label>
-              {isDprtScopedRole(formRole) || (formRole === 'KSN' && formDpdAccess !== 'ALL' && formDpcAccess !== 'ALL') ? (
+              {isDprtScopedRole(formRole) || ((formRole === 'KSN' || formRole === 'ANGGOTA') && formDpdAccess !== 'ALL' && formDpcAccess !== 'ALL') ? (
                 <select
                   value={formDprtAccess}
                   onChange={(e) => setFormDprtAccess(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-[#1A3282] outline-none"
                 >
-                  <option value="ALL">{formRole === 'KSN' ? 'Semua Desa/Kelurahan di Kec.' : '-- Pilih Desa/Kelurahan --'}</option>
+                  <option value="ALL">{formRole === 'KSN' || formRole === 'ANGGOTA' ? 'Semua Desa/Kelurahan di Kec.' : '-- Pilih Desa/Kelurahan --'}</option>
                   {availableVillages.map((vil) => (
                     <option key={vil} value={vil}>
                       {vil}
