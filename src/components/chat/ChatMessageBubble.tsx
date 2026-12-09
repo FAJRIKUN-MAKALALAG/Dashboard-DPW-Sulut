@@ -128,9 +128,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                if (window.confirm('Hapus pesan ini secara permanen?')) {
-                  onDelete(message.id);
-                }
+                onDelete(message.id);
               }}
               className={`p-0.5 rounded transition-opacity cursor-pointer ml-0.5 ${
                 isMyMessage

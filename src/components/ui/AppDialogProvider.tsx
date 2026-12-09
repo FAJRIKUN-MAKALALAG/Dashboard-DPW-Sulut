@@ -193,7 +193,7 @@ export const AppDialogProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/55 dark:bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-150"
+            className="fixed inset-0 z-[10050] flex items-center justify-center p-4 bg-slate-950/55 dark:bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-150"
             role="dialog"
             aria-modal="true"
             aria-labelledby={`app-dialog-title-${activeDialog.id}`}

@@ -11,6 +11,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { UserSession } from '../../types';
+import { useDialog } from '../ui/AppDialogProvider';
 import { ChatContact, SupportMessage, ChatCategory, SupportThread } from './types';
 import { supportChatService } from './supportChatService';
 import { ChatMessageBubble } from './ChatMessageBubble';
@@ -35,6 +36,7 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
   onClose,
   session,
 }) => {
+  const { showAlert } = useDialog();
   const [threads, setThreads] = useState<SupportThread[]>([]);
   const [contacts, setContacts] = useState<ChatContact[]>([]);
   const [selectedThread, setSelectedThread] = useState<SupportThread | null>(null);
@@ -253,7 +255,11 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
         return [updated, ...prev];
       });
     } catch (err: any) {
-      alert(err?.message || 'Gagal mengirim pesan.');
+      await showAlert({
+        variant: 'danger',
+        title: 'Gagal Mengirim Pesan',
+        message: err?.message || 'Pesan tidak dapat dikirim saat ini. Silakan coba lagi.',
+      });
     } finally {
       setIsSending(false);
     }
