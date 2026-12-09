@@ -1,7 +1,7 @@
 import React from 'react';
 import { FileCheck2, Shield, Edit3 } from 'lucide-react';
 import { KtpImageQualityReport } from '../../ktp-scanner';
-import { getInitials } from '../../utils/imageUtils';
+import { getInitials, resolveImageUrl } from '../../utils/imageUtils';
 
 interface RegistrationStep4SummaryProps {
   cleanNik: string;
@@ -81,8 +81,8 @@ export const RegistrationStep4Summary: React.FC<RegistrationStep4SummaryProps> =
         {/* Identitas Header */}
         <div className="p-3.5 flex items-center gap-3 bg-slate-50/70 dark:bg-slate-950/60">
           <div className="w-12 h-15 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0">
-            {fotoProfilUrl ? (
-              <img src={fotoProfilUrl} alt="Profil" className="w-full h-full object-cover" />
+            {resolveImageUrl(fotoProfilUrl) ? (
+              <img src={resolveImageUrl(fotoProfilUrl)} alt="Profil" className="w-full h-full object-cover" />
             ) : (
               <span className="text-xs font-bold font-mono">{getInitials(namaLengkap || 'ND')}</span>
             )}
@@ -185,8 +185,8 @@ export const RegistrationStep4Summary: React.FC<RegistrationStep4SummaryProps> =
         {/* Visual KTP & Profile Summary */}
         <div className="md:col-span-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3 flex flex-col items-center text-center">
           <div className="w-20 h-24 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-            {fotoProfilUrl ? (
-              <img src={fotoProfilUrl} alt="Profil" className="w-full h-full object-cover" />
+            {resolveImageUrl(fotoProfilUrl) ? (
+              <img src={resolveImageUrl(fotoProfilUrl)} alt="Profil" className="w-full h-full object-cover" />
             ) : (
               <span className="text-lg font-bold font-mono">{getInitials(namaLengkap || 'ND')}</span>
             )}
@@ -202,11 +202,11 @@ export const RegistrationStep4Summary: React.FC<RegistrationStep4SummaryProps> =
             </div>
           </div>
 
-          {fotoKtpUrl && (
+          {resolveImageUrl(fotoKtpUrl) && (
             <div className="w-full pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
               <div className="text-[10px] font-bold uppercase text-slate-400">Dokumen e-KTP</div>
               <img
-                src={fotoKtpUrl}
+                src={resolveImageUrl(fotoKtpUrl)}
                 alt="KTP"
                 className="w-full h-24 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-900"
               />

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { AuditLog, AuditLogDetailResponse, Member, UserSession } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
-import { ChevronDown, ChevronUp, Eye, Loader2, MapPin, UserCheck, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, Loader2, MapPin, Search, SlidersHorizontal, UserCheck, X } from 'lucide-react';
 import { AuditService } from '../services/auditService';
 import { MemberService } from '../services/memberService';
 import { saveAuditLogs } from '../utils/storage';
@@ -51,6 +51,8 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [selectedTime, setSelectedTime] = useState<TimeFilterType>('ALL');
   const [selectedActor, setSelectedActor] = useState<string>('ALL');
+  const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false);
+  const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
 
   const handleToggleDetail = async (logId: string) => {
     if (expandedLogId === logId) {
@@ -194,13 +196,14 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
     });
   }, [logs, searchQuery, selectedDpd, selectedAction, selectedStatus, selectedActor, selectedTime]);
 
-  const hasActiveFilter =
-    searchQuery.trim() !== '' ||
-    selectedDpd !== 'ALL' ||
-    selectedAction !== 'ALL' ||
-    selectedStatus !== 'ALL' ||
-    selectedTime !== 'ALL' ||
-    selectedActor !== 'ALL';
+  const activeDropdownFilterCount =
+    (selectedDpd !== 'ALL' ? 1 : 0) +
+    (selectedAction !== 'ALL' ? 1 : 0) +
+    (selectedStatus !== 'ALL' ? 1 : 0) +
+    (selectedTime !== 'ALL' ? 1 : 0) +
+    (selectedActor !== 'ALL' ? 1 : 0);
+
+  const hasActiveFilter = searchQuery.trim() !== '' || activeDropdownFilterCount > 0;
 
   const resetAllFilters = () => {
     setSearchQuery('');
@@ -299,24 +302,48 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
       {/* Slide-over Right Drawer Container */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
         <div className="w-full sm:w-screen sm:max-w-2xl md:max-w-3xl lg:max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-2xl flex flex-col h-dvh pt-safe-ios pb-safe transform transition-all ease-in-out duration-300 animate-in slide-in-from-right">
-          {/* Header */}
-          <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-10 shrink-0">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                  Log Riwayat Audit & Mutasi Keanggotaan
+          {/* Compact Header (Hanya judul & tombol aksi agar layar HP tetap lega saat scroll) */}
+          <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md sticky top-0 z-10 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                  Riwayat Audit &amp; Mutasi
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400">
                   Rekam jejak setiap mutasi, soft-delete, operator, dan alasan operasional lapangan
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !showMobileFilters;
+                    setShowMobileFilters(next);
+                    if (next) {
+                      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                  className={`sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer touch-manipulation ${
+                    showMobileFilters || activeDropdownFilterCount > 0
+                      ? 'bg-[#1A3282] text-white border-[#1A3282]'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                  title="Tampilkan / Sembunyikan Filter"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Filter</span>
+                  {activeDropdownFilterCount > 0 && (
+                    <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#FDB813] text-slate-950 text-[10px] font-bold flex items-center justify-center">
+                      {activeDropdownFilterCount}
+                    </span>
+                  )}
+                </button>
                 {session?.role === 'SUPER_ADMIN' && logs.length > 0 && (
                   <button
                     onClick={() => setShowConfirmClear(true)}
                     disabled={isClearing}
-                    className="btn-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer shadow-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-rose-200 dark:border-rose-900"
+                    className="btn-white text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg cursor-pointer shadow-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-rose-200 dark:border-rose-900"
                     title="Hapus Seluruh Riwayat Audit (Khusus Super Admin)"
                   >
                     <span className="sm:hidden">Hapus</span>
@@ -325,7 +352,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                 )}
                 <button
                   onClick={handleExportCsv}
-                  className="btn-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer shadow-xs hover:border-emerald-400"
+                  className="btn-white text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg cursor-pointer shadow-xs hover:border-emerald-400"
                   title="Ekspor Hasil Audit ke CSV/Excel"
                 >
                   <span className="sm:hidden">CSV</span>
@@ -333,7 +360,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                 </button>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   title="Tutup Panel"
                 >
                   <X className="w-5 h-5" />
@@ -389,36 +416,43 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                 <span>{clearErrorMsg}</span>
               </div>
             )}
+          </div>
 
-            {/* FILTER TOOLBAR SECTION */}
-            <div className="mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 space-y-3">
-              {/* Row 1: Search Input & Time Filter */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          {/* Scrollable Body: Filter Panel ikut ter-scroll agar daftar riwayat lega di HP */}
+          <div
+            ref={scrollContainerRef}
+            className="p-3.5 sm:p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3"
+          >
+            {/* FILTER TOOLBAR SECTION (Ikut scroll & collapsible di HP) */}
+            <div className="p-3 sm:p-4 rounded-xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+              {/* Row 1: Search Input + Time Filter (Desktop inline, Mobile collapsible) */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 {/* Search Bar */}
                 <div className="sm:col-span-8 relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari nama kader, NIK, operator, DPD, DPC, DPRt, atau alasan..."
-                    className="w-full px-3.5 pr-8 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg placeholder-slate-400 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Cari nama, NIK, operator, DPC, DPRt, atau alasan..."
+                    className="w-full pl-8 pr-8 py-2 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg placeholder-slate-400 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 touch-manipulation"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
 
-                {/* Filter Waktu */}
-                <div className="sm:col-span-4 relative">
+                {/* Filter Waktu (Tampil di desktop, di mobile masuk area collapsible) */}
+                <div className={`sm:col-span-4 relative ${showMobileFilters ? 'block' : 'hidden sm:block'}`}>
                   <select
                     value={selectedTime}
                     onChange={(e) => setSelectedTime(e.target.value as TimeFilterType)}
-                    className="w-full py-2 px-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                    className="w-full py-2 px-2.5 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="ALL">Semua Waktu</option>
                     <option value="TODAY">Hari Ini (24 Jam)</option>
@@ -428,8 +462,8 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                 </div>
               </div>
 
-              {/* Row 2: Dropdown Filters (DPD, Jenis Tindakan, Status Mutasi, Operator) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {/* Row 2: Dropdown Filters (Collapsible di HP, selalu tampil di desktop) */}
+              <div className={`${showMobileFilters ? 'grid' : 'hidden sm:grid'} grid-cols-2 sm:grid-cols-4 gap-2 pt-1`}>
                 {/* 1. DPD Filter */}
                 <div>
                   <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
@@ -439,7 +473,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                     value={selectedDpd}
                     onChange={(e) => setSelectedDpd(e.target.value)}
                     disabled={Boolean(session && session.role !== 'SUPER_ADMIN' && session.dpdAccess && session.dpdAccess !== 'ALL')}
-                    className="w-full py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer disabled:opacity-75"
+                    className="w-full py-1.5 px-2 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer disabled:opacity-75"
                   >
                     <option value="ALL">Semua Wilayah (15 DPD)</option>
                     {SULUT_REGIONS.map((r) => (
@@ -458,7 +492,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                   <select
                     value={selectedAction}
                     onChange={(e) => setSelectedAction(e.target.value as ActionFilterType)}
-                    className="w-full py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full py-1.5 px-2 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="ALL">Semua Tindakan</option>
                     <option value="STATUS_CHANGE">Mutasi Status</option>
@@ -478,7 +512,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                   <select
                     value={selectedStatus}
                     onChange={(e) => setSelectedStatus(e.target.value)}
-                    className="w-full py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full py-1.5 px-2 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="ALL">Semua Status</option>
                     <option value="Aktif">Aktif</option>
@@ -497,7 +531,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                   <select
                     value={selectedActor}
                     onChange={(e) => setSelectedActor(e.target.value)}
-                    className="w-full py-1.5 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="w-full py-1.5 px-2 text-base sm:text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                   >
                     <option value="ALL">Semua Operator</option>
                     {uniqueActors.map((actor) => (
@@ -510,7 +544,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
               </div>
 
               {/* Status Bar & Reset Button */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     Menampilkan <strong className="text-blue-600 dark:text-blue-400 font-mono">{filteredLogs.length}</strong> dari {logs.length} catatan
@@ -532,10 +566,6 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                 )}
               </div>
             </div>
-          </div>
-
-          {/* Content List of Audit Logs */}
-          <div className="p-5 sm:p-6 flex-1 min-h-0 overflow-y-auto space-y-3">
             {filteredLogs.length === 0 ? (
               <div className="text-center py-16 space-y-3 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                 <div className="space-y-1">
@@ -869,16 +899,16 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
             )}
           </div>
 
-          {/* Footer */}
-          <div className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 shrink-0">
-            <span className="font-mono">
+          {/* Compact Footer */}
+          <div className="flex justify-between items-center px-4 py-2.5 sm:px-5 sm:py-3.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 shrink-0">
+            <span className="font-mono text-[11px] sm:text-xs">
               Total {filteredLogs.length} catatan ditampilkan
             </span>
             <button
               onClick={onClose}
-              className="btn-white px-5 py-2 text-xs font-semibold rounded-lg cursor-pointer"
+              className="btn-white px-4 py-1.5 sm:px-5 sm:py-2 text-xs font-semibold rounded-lg cursor-pointer"
             >
-              Tutup Panel
+              Tutup
             </button>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Member } from '../../types';
 import { STATUS_BADGE_CONFIG } from '../../data/sulutRegions';
-import { getInitials, getAvatarColor } from '../../utils/imageUtils';
+import { getInitials, getAvatarColor, resolveImageUrl } from '../../utils/imageUtils';
 import { isOfficialDppEkta, getDppKtaCardUrl } from '../../dpp-ekta';
 import nasdemLogo from '../../assets/logo/logo_nasdem.png';
 
@@ -146,9 +146,9 @@ export const MemberEktaTab: React.FC<MemberEktaTabProps> = ({
             {/* Photo or Chip */}
             <div className="col-span-1 flex flex-col items-center gap-1">
               <div className="w-16 h-20 rounded-lg bg-slate-800 border border-amber-400/60 overflow-hidden flex items-center justify-center relative shadow-inner">
-                {member.fotoProfilUrl ? (
+                {resolveImageUrl(member.fotoProfilUrl) ? (
                   <img
-                    src={member.fotoProfilUrl}
+                    src={resolveImageUrl(member.fotoProfilUrl)}
                     alt={member.namaLengkap}
                     className="w-full h-full object-cover"
                   />

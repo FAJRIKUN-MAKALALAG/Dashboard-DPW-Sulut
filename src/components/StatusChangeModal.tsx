@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Member, MemberStatus, UserSession } from '../types';
 import { STATUS_OPTIONS, STATUS_BADGE_CONFIG } from '../data/sulutRegions';
-import { getInitials, getAvatarColor } from '../utils/imageUtils';
+import { getInitials, getAvatarColor, resolveImageUrl } from '../utils/imageUtils';
 import { X } from 'lucide-react';
 
 interface StatusChangeModalProps {
@@ -98,9 +98,9 @@ export const StatusChangeModal: React.FC<StatusChangeModalProps> = ({
           {/* Member Visual Summary Card */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3.5">
             <div className="w-14 h-16 rounded-xl overflow-hidden border border-amber-400/60 bg-slate-800 shrink-0 flex items-center justify-center">
-              {member.fotoProfilUrl ? (
+              {resolveImageUrl(member.fotoProfilUrl) ? (
                 <img
-                  src={member.fotoProfilUrl}
+                  src={resolveImageUrl(member.fotoProfilUrl)}
                   alt={member.namaLengkap}
                   className="w-full h-full object-cover"
                 />
