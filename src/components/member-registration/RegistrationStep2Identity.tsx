@@ -13,7 +13,7 @@ import {
   Crop,
 } from 'lucide-react';
 import { Member } from '../../types';
-import { getInitials, getAvatarColor } from '../../utils/imageUtils';
+import { getInitials, getAvatarColor, resolveImageUrl } from '../../utils/imageUtils';
 import { ImageCropperModal } from '../ui/ImageCropperModal';
 
 export const AGAMA_OPTIONS = [
@@ -127,8 +127,8 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-11 h-14 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center shrink-0">
-              {fotoProfilUrl ? (
-                <img src={fotoProfilUrl} alt="Foto Kader" className="w-full h-full object-cover" />
+              {resolveImageUrl(fotoProfilUrl) ? (
+                <img src={resolveImageUrl(fotoProfilUrl)} alt="Foto Kader" className="w-full h-full object-cover" />
               ) : (
                 <div
                   className={`w-full h-full flex items-center justify-center ${avatarColor.bgClass} ${avatarColor.textClass}`}
@@ -194,10 +194,10 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
           )}
         </div>
 
-        {fotoKtpUrl && showMobileKtpPreview && (
+        {resolveImageUrl(fotoKtpUrl) && showMobileKtpPreview && (
           <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950">
             <img
-              src={fotoKtpUrl}
+              src={resolveImageUrl(fotoKtpUrl)}
               alt="Referensi e-KTP"
               className="max-h-40 w-full object-contain"
             />
@@ -221,10 +221,10 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
               {fotoKtpUrl ? 'Scan / Ganti Foto KTP' : '+ Scan / Unggah Foto KTP'}
             </button>
           </div>
-          {fotoKtpUrl ? (
+          {resolveImageUrl(fotoKtpUrl) ? (
             <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 max-h-40 flex items-center justify-center">
               <img
-                src={fotoKtpUrl}
+                src={resolveImageUrl(fotoKtpUrl)}
                 alt="Referensi e-KTP"
                 className="max-h-40 w-auto object-contain"
               />
@@ -257,8 +257,8 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
 
           <div className="flex items-center gap-3">
             <div className="w-16 h-20 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-              {fotoProfilUrl ? (
-                <img src={fotoProfilUrl} alt="Foto Kader" className="w-full h-full object-cover" />
+              {resolveImageUrl(fotoProfilUrl) ? (
+                <img src={resolveImageUrl(fotoProfilUrl)} alt="Foto Kader" className="w-full h-full object-cover" />
               ) : (
                 <div
                   className={`w-full h-full flex flex-col items-center justify-center ${avatarColor.bgClass} ${avatarColor.textClass}`}

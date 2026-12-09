@@ -29,6 +29,15 @@ const CATEGORY_BADGE_MAP: Record<string, { label: string; cls: string }> = {
   },
 };
 
+const EMOJI_ONLY_RE = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u;
+
+function isShortEmojiOnly(text: string): boolean {
+  const trimmed = (text || '').trim();
+  if (!trimmed || !EMOJI_ONLY_RE.test(trimmed)) return false;
+  const compact = trimmed.replace(/[\s\uFE0F\u200D]/g, '');
+  return [...compact].length >= 1 && [...compact].length <= 3;
+}
+
 export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
   message,
   isMyMessage,
@@ -39,6 +48,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
     message.category && message.category !== 'UMUM'
       ? CATEGORY_BADGE_MAP[message.category] || null
       : null;
+  const emojiOnly = isShortEmojiOnly(message.message);
 
   return (
     <div
@@ -67,7 +77,13 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
           </div>
         )}
 
-        <div className="whitespace-pre-wrap break-words">{message.message}</div>
+        <div
+          className={`whitespace-pre-wrap break-words ${
+            emojiOnly ? 'text-2xl leading-snug tracking-wide' : ''
+          }`}
+        >
+          {message.message}
+        </div>
 
         {message.attachmentUrl && (
           <div

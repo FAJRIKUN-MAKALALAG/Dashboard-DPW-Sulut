@@ -1,8 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Member, UserSession } from '../types';
 import nasdemLogo from '../assets/logo/logo_nasdem.png';
 import { compressImageFile, generateSimulatedKtp } from '../utils/imageUtils';
 import { canEditMember } from '../utils/permissionUtils';
+import { MemberService } from '../services/memberService';
 import { useDialog } from './ui/AppDialogProvider';
 import { X } from 'lucide-react';
 import {
@@ -41,14 +42,51 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
   const [isKtpZoomed, setIsKtpZoomed] = useState<boolean>(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState<boolean>(false);
   const [isUploadingKtp, setIsUploadingKtp] = useState<boolean>(false);
+  const [isRefreshingDetail, setIsRefreshingDetail] = useState<boolean>(false);
+  const [freshMember, setFreshMember] = useState<Member | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
   const photoInputRef = useRef<HTMLInputElement>(null);
   const ktpInputRef = useRef<HTMLInputElement>(null);
 
+  const refreshMemberFromServer = useCallback(async (targetNik: string) => {
+    if (!targetNik) return;
+    setIsRefreshingDetail(true);
+    try {
+      const fetched = await MemberService.getByNik(targetNik);
+      if (fetched && fetched.nik === targetNik) {
+        setFreshMember(fetched);
+      }
+    } finally {
+      setIsRefreshingDetail(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || !member?.nik) {
+      setFreshMember(null);
+      return;
+    }
+    setActiveTab('profile');
+    setIsKtpZoomed(false);
+    setFreshMember(null);
+    refreshMemberFromServer(member.nik);
+  }, [isOpen, member?.nik, refreshMemberFromServer]);
+
   if (!isOpen || !member) return null;
 
-  const canEdit = canEditMember(session, member);
+  const activeMember: Member =
+    freshMember && freshMember.nik === member.nik
+      ? {
+          ...member,
+          ...freshMember,
+          fotoProfilUrl: freshMember.fotoProfilUrl ?? member.fotoProfilUrl,
+          fotoKtpUrl: freshMember.fotoKtpUrl ?? member.fotoKtpUrl,
+          statusKtpVerified: Boolean(freshMember.fotoKtpUrl ?? member.fotoKtpUrl),
+        }
+      : member;
+
+  const canEdit = canEditMember(session, activeMember);
 
   // Handle Photo Profile Upload
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,11 +97,12 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
       setIsUploadingPhoto(true);
       const compressedDataUrl = await compressImageFile(file, 500, 500, 0.8);
       const updated: Member = {
-        ...member,
+        ...activeMember,
         fotoProfilUrl: compressedDataUrl,
         terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
         diubahOleh: session.adminName,
       };
+      setFreshMember(updated);
       onUpdateMember(updated);
       setFeedbackMsg('Foto profil kader berhasil diperbarui.');
       setTimeout(() => setFeedbackMsg(null), 3000);
@@ -93,11 +132,12 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
 
     if (confirmed) {
       const updated: Member = {
-        ...member,
+        ...activeMember,
         fotoProfilUrl: undefined,
         terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
         diubahOleh: session.adminName,
       };
+      setFreshMember(updated);
       onUpdateMember(updated);
       setFeedbackMsg('Foto profil berhasil dihapus.');
       setTimeout(() => setFeedbackMsg(null), 3000);
@@ -113,12 +153,13 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
       setIsUploadingKtp(true);
       const compressedDataUrl = await compressImageFile(file, 900, 600, 0.8);
       const updated: Member = {
-        ...member,
+        ...activeMember,
         fotoKtpUrl: compressedDataUrl,
         statusKtpVerified: true,
         terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
         diubahOleh: session.adminName,
       };
+      setFreshMember(updated);
       onUpdateMember(updated);
       setFeedbackMsg('Berkas foto KTP berhasil diunggah dan terverifikasi.');
       setTimeout(() => setFeedbackMsg(null), 3000);
@@ -138,19 +179,20 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
   // Generate Simulated KTP
   const handleGenerateSimulatedKtp = () => {
     const ktpDataUrl = generateSimulatedKtp(
-      member.nik,
-      member.namaLengkap,
-      member.dpd,
-      member.dpc,
-      member.dprt
+      activeMember.nik,
+      activeMember.namaLengkap,
+      activeMember.dpd,
+      activeMember.dpc,
+      activeMember.dprt
     );
     const updated: Member = {
-      ...member,
+      ...activeMember,
       fotoKtpUrl: ktpDataUrl,
       statusKtpVerified: true,
       terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
       diubahOleh: session.adminName,
     };
+    setFreshMember(updated);
     onUpdateMember(updated);
     setFeedbackMsg('Simulasi KTP Elektronik resmi berhasil di-generate.');
     setTimeout(() => setFeedbackMsg(null), 3000);
@@ -169,12 +211,13 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
 
     if (confirmed) {
       const updated: Member = {
-        ...member,
+        ...activeMember,
         fotoKtpUrl: undefined,
         statusKtpVerified: false,
         terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
         diubahOleh: session.adminName,
       };
+      setFreshMember(updated);
       onUpdateMember(updated);
       setFeedbackMsg('Arsip KTP berhasil dihapus.');
       setTimeout(() => setFeedbackMsg(null), 3000);
@@ -262,7 +305,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
 
             {/* Member Hero Visual Card */}
             <MemberHeroCard
-              member={member}
+              member={activeMember}
               canEdit={canEdit}
               isUploadingPhoto={isUploadingPhoto}
               onPhotoUploadClick={() => photoInputRef.current?.click()}
@@ -313,8 +356,8 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
                     : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <span>Foto KTP Asli ({member.fotoKtpUrl ? 'Tersedia' : 'Belum Ada'})</span>
-                {member.fotoKtpUrl && (
+                <span>Foto KTP Asli ({activeMember.fotoKtpUrl ? 'Tersedia' : 'Belum Ada'})</span>
+                {activeMember.fotoKtpUrl && (
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                 )}
               </button>
@@ -348,7 +391,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
             <div className="p-3.5 sm:p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain">
               {activeTab === 'profile' && (
                 <MemberBiodataTab
-                  member={member}
+                  member={activeMember}
                   canEdit={canEdit}
                   isUploadingPhoto={isUploadingPhoto}
                   onPhotoUploadClick={() => photoInputRef.current?.click()}
@@ -358,12 +401,14 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
 
               {activeTab === 'ktp' && (
                 <MemberKtpTab
-                  member={member}
+                  member={activeMember}
                   canEdit={canEdit}
                   isUploadingKtp={isUploadingKtp}
+                  isRefreshingKtp={isRefreshingDetail}
                   onKtpUploadClick={() => ktpInputRef.current?.click()}
                   onGenerateSimulatedKtp={handleGenerateSimulatedKtp}
                   onRemoveKtp={handleRemoveKtp}
+                  onRefreshKtp={() => refreshMemberFromServer(activeMember.nik)}
                   isKtpZoomed={isKtpZoomed}
                   setIsKtpZoomed={setIsKtpZoomed}
                 />
@@ -371,14 +416,14 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
 
               {activeTab === 'ekta' && (
                 <MemberEktaTab
-                  member={member}
+                  member={activeMember}
                   onOpenCardModal={onOpenCardModal}
                   onOpenDppEktaModal={onOpenDppEktaModal}
                 />
               )}
 
               {activeTab === 'history' && (
-                <MemberHistoryTab member={member} />
+                <MemberHistoryTab member={activeMember} />
               )}
             </div>
 
