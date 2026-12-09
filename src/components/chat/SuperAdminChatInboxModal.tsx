@@ -11,8 +11,10 @@ import {
   Loader2,
   Send,
   ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import { UserSession } from '../../types';
+import { useDialog } from '../ui/AppDialogProvider';
 import { ChatContact, SupportThread, SupportMessage } from './types';
 import { supportChatService } from './supportChatService';
 import { ChatMessageBubble } from './ChatMessageBubble';
@@ -50,7 +52,10 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
   onClose,
   session,
 }) => {
+  const { showConfirm, showAlert } = useDialog();
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>('CHATS');
+  const [deleteNotice, setDeleteNotice] = useState<string | null>(null);
+  const deleteNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [chatFilter, setChatFilter] = useState<ChatFilter>('ALL');
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -296,29 +301,74 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
         return [updatedThread, ...prev];
       });
     } catch (err: any) {
-      alert(err?.message || 'Gagal mengirim pesan.');
+      await showAlert({
+        variant: 'danger',
+        title: 'Gagal Mengirim Pesan',
+        message: err?.message || 'Pesan tidak dapat dikirim saat ini. Silakan coba lagi.',
+      });
     } finally {
       setIsSending(false);
     }
   };
 
+  const triggerDeleteNotice = (msg: string) => {
+    setDeleteNotice(msg);
+    if (deleteNoticeTimerRef.current) clearTimeout(deleteNoticeTimerRef.current);
+    deleteNoticeTimerRef.current = setTimeout(() => {
+      setDeleteNotice(null);
+    }, 3500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (deleteNoticeTimerRef.current) clearTimeout(deleteNoticeTimerRef.current);
+    };
+  }, []);
+
   const handleDeleteMessage = async (msgId: string) => {
     if (!selectedThread) return;
+    const targetMsg = messages.find((m) => m.id === msgId);
+    const snippet = targetMsg?.message
+      ? targetMsg.message.length > 100
+        ? `${targetMsg.message.slice(0, 100)}...`
+        : targetMsg.message
+      : undefined;
+
+    const confirmed = await showConfirm({
+      variant: 'danger',
+      title: 'Hapus Pesan?',
+      message: 'Apakah Anda yakin ingin menghapus pesan ini secara permanen?',
+      detail: snippet,
+      confirmText: 'Ya, Hapus Pesan',
+      cancelText: 'Batal',
+    });
+    if (!confirmed) return;
+
     try {
       await supportChatService.deleteMessage(msgId, selectedThread.threadId);
       setMessages((prev) => prev.filter((m) => m.id !== msgId));
       fetchThreads(false);
+      triggerDeleteNotice('Pesan berhasil dihapus.');
     } catch (err: any) {
-      alert(err?.message || 'Gagal menghapus pesan.');
+      await showAlert({
+        variant: 'danger',
+        title: 'Gagal Menghapus Pesan',
+        message: err?.message || 'Terjadi kesalahan saat menghapus pesan.',
+      });
     }
   };
 
   const handleDeleteEntireThread = async () => {
     if (!selectedThread) return;
     const peerLabel = selectedThread.peerName || selectedThread.pengurusName || 'pengguna ini';
-    const confirmed = window.confirm(
-      `Hapus seluruh riwayat chat pribadi Anda dengan ${peerLabel}? Tindakan ini permanen.`
-    );
+    const confirmed = await showConfirm({
+      variant: 'danger',
+      title: 'Hapus Seluruh Percakapan?',
+      message: `Seluruh riwayat chat pribadi Anda dengan ${peerLabel} akan dihapus permanen dan tidak dapat dikembalikan.`,
+      detail: `${peerLabel} · ${messages.length} pesan`,
+      confirmText: 'Ya, Hapus Semua',
+      cancelText: 'Batal',
+    });
     if (!confirmed) return;
 
     try {
@@ -330,8 +380,13 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
       setMessages([]);
       setIsMobileDetailOpen(false);
       fetchThreads(true);
+      triggerDeleteNotice(`Seluruh percakapan dengan ${peerLabel} berhasil dihapus.`);
     } catch (err: any) {
-      alert(err?.message || 'Gagal menghapus percakapan.');
+      await showAlert({
+        variant: 'danger',
+        title: 'Gagal Menghapus Percakapan',
+        message: err?.message || 'Terjadi kesalahan saat menghapus riwayat percakapan.',
+      });
     }
   };
 
@@ -404,6 +459,24 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
             </div>
           </div>
         </div>
+
+        {/* Alert Banner Feedback Penghapusan */}
+        {deleteNotice && (
+          <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/70 border-b border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between gap-2 shrink-0 animate-in fade-in duration-150">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{deleteNotice}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setDeleteNotice(null)}
+              className="p-0.5 rounded hover:bg-emerald-200/50 dark:hover:bg-emerald-900/50 cursor-pointer"
+              aria-label="Tutup notifikasi"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Body 2-Kolom Responsif */}
         <div className="flex-1 flex min-h-0 overflow-hidden">
