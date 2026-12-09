@@ -102,6 +102,18 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
     onClose();
   };
 
+  const handleSelectAnggotaBiasa = () => {
+    onSelectSession({
+      role: 'ANGGOTA',
+      dpdAccess: selectedDpdForDprt || 'Kota Manado',
+      dpcAccess: selectedDpcForDprt || 'Wenang',
+      dprtAccess: selectedDprt || 'Tikala Kumaraka',
+      adminName: 'Anggota Biasa NasDem Sulut',
+      jabatan: 'Anggota Biasa',
+    });
+    onClose();
+  };
+
   // 2. DPD Level Handlers
   const handleSelectKetuaDpd = (dpdName: string) => {
     const cleanName = dpdName.replace(/^(Kabupaten|Kota)\s+/, '');
@@ -390,6 +402,33 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
                     className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
                   >
                     <span>Aktifkan Peran Pengurus DPW (Portal &amp; Pencarian Se-Sulut)</span>
+                  </button>
+                </div>
+
+                {/* 4. Anggota Biasa */}
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        Kader Non-Struktural
+                      </span>
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold">
+                        PORTAL MANDIRI
+                      </span>
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
+                      <span>Anggota Biasa Partai NasDem</span>
+                    </h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                      • Akses Portal Mandiri (Profil Pribadi, Kartu e-KTA Digital, &amp; Chat Bantuan DPW)<br />
+                      • Tidak memiliki akses ke Dashboard Eksekutif, Manajemen Akun, maupun Rekrutmen Struktural
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleSelectAnggotaBiasa}
+                    className="w-full py-2.5 px-4 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-semibold text-xs flex items-center justify-center transition-all cursor-pointer"
+                  >
+                    <span>Aktifkan Peran Anggota Biasa (Portal Mandiri)</span>
                   </button>
                 </div>
               </div>

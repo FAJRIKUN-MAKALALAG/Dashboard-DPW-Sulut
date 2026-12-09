@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AppUser, Member, UserRole, UserSession } from '../types';
-import { UserService, MASTER_SUPER_ADMIN } from '../services/userService';
+import { UserService, isMasterSuperAdmin } from '../services/userService';
 import { SULUT_REGIONS } from '../data/sulutRegions';
 import {
   isDelegatedAdminRole,
@@ -221,7 +221,27 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           ? 'Admin Inventaris Kantor DPW Sulut'
           : formRole === 'WAKIL_BENDAHARA'
           ? 'Wakil Bendahara DPW Sulut'
+          : formRole === 'KSN'
+          ? 'Pengurus Komisi Saksi NasDem (KSN)'
+          : formRole === 'ANGGOTA'
+          ? 'Anggota Biasa'
           : `Pengurus ${formRole}`;
+      const preserveWilayah = formRole === 'KSN' || formRole === 'ANGGOTA';
+      const resolvedDpd = preserveWilayah ? (formDpdAccess || 'ALL') : formDpdAccess;
+      const resolvedDpc = preserveWilayah
+        ? resolvedDpd === 'ALL'
+          ? 'ALL'
+          : formDpcAccess || 'ALL'
+        : isDpcScopedRole(formRole) || isDprtScopedRole(formRole)
+        ? formDpcAccess
+        : 'ALL';
+      const resolvedDprt = preserveWilayah
+        ? resolvedDpd === 'ALL' || resolvedDpc === 'ALL'
+          ? 'ALL'
+          : formDprtAccess || 'ALL'
+        : isDprtScopedRole(formRole)
+        ? formDprtAccess
+        : 'ALL';
       const cleanDelegatedNik = isDelegatedAdminRole(formRole)
         ? formDelegatedForKetuaNik.trim() || undefined
         : undefined;
@@ -235,9 +255,9 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           password: formPassword.trim(),
           fullName: formFullName.trim(),
           role: formRole,
-          dpdAccess: isGlobalRole ? 'ALL' : formDpdAccess,
-          dpcAccess: isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL',
-          dprtAccess: isDprtScopedRole(formRole) ? formDprtAccess : 'ALL',
+          dpdAccess: isGlobalRole ? 'ALL' : resolvedDpd,
+          dpcAccess: resolvedDpc,
+          dprtAccess: resolvedDprt,
           jabatan: formJabatan.trim() || defaultJabatanForRole,
           delegatedForKetuaNik: cleanDelegatedNik ?? '',
           isActive: formIsActive,
@@ -249,7 +269,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           action: 'UPDATE',
           reason: `Super Admin memperbarui hak akses akun admin ${formFullName} (${formRole})`,
           actor: session.adminName,
-          dpd: isGlobalRole ? 'DPW Sulawesi Utara' : formDpdAccess,
+          dpd: isGlobalRole ? 'DPW Sulawesi Utara' : resolvedDpd,
         });
 
         setFormSuccess('Akun admin berhasil diperbarui.');
@@ -262,9 +282,9 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           password: formPassword.trim(),
           fullName: formFullName.trim(),
           role: formRole,
-          dpdAccess: isGlobalRole ? 'ALL' : formDpdAccess,
-          dpcAccess: isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL',
-          dprtAccess: isDprtScopedRole(formRole) ? formDprtAccess : 'ALL',
+          dpdAccess: isGlobalRole ? 'ALL' : resolvedDpd,
+          dpcAccess: resolvedDpc,
+          dprtAccess: resolvedDprt,
           jabatan: formJabatan.trim() || defaultJabatanForRole,
           delegatedForKetuaNik: cleanDelegatedNik,
           isActive: true,
@@ -295,7 +315,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
   };
 
   const handleToggleStatus = async (user: AppUser) => {
-    if (user.username === MASTER_SUPER_ADMIN.username) {
+    if (isMasterSuperAdmin(user)) {
       await showAlert({
         variant: 'warning',
         title: 'Akses Dilindungi Sistem',
@@ -323,7 +343,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
   };
 
   const handleDeleteUser = async (user: AppUser) => {
-    if (user.username === MASTER_SUPER_ADMIN.username || user.username === '7106033003050001') {
+    if (isMasterSuperAdmin(user)) {
       await showAlert({
         variant: 'warning',
         title: 'Akses Dilindungi Sistem',

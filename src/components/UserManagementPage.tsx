@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AppUser, Member, UserRole, UserSession } from '../types';
-import { UserService, MASTER_SUPER_ADMIN } from '../services/userService';
+import { UserService, isMasterSuperAdmin } from '../services/userService';
 import { SULUT_REGIONS } from '../data/sulutRegions';
 import {
   isDelegatedAdminRole,
@@ -241,10 +241,13 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
           ? 'Wakil Bendahara DPW Sulut'
           : formRole === 'KSN'
           ? 'Pengurus Komisi Saksi NasDem (KSN)'
+          : formRole === 'ANGGOTA'
+          ? 'Anggota Biasa'
           : `Pengurus ${formRole}`;
-      const ksnDpd = formRole === 'KSN' ? (formDpdAccess || 'ALL') : formDpdAccess;
-      const ksnDpc = formRole === 'KSN' ? (ksnDpd === 'ALL' ? 'ALL' : formDpcAccess || 'ALL') : (isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL');
-      const ksnDprt = formRole === 'KSN' ? (ksnDpd === 'ALL' || ksnDpc === 'ALL' ? 'ALL' : formDprtAccess || 'ALL') : (isDprtScopedRole(formRole) ? formDprtAccess : 'ALL');
+      const preserveWilayah = formRole === 'KSN' || formRole === 'ANGGOTA';
+      const ksnDpd = preserveWilayah ? (formDpdAccess || 'ALL') : formDpdAccess;
+      const ksnDpc = preserveWilayah ? (ksnDpd === 'ALL' ? 'ALL' : formDpcAccess || 'ALL') : (isDpcScopedRole(formRole) || isDprtScopedRole(formRole) ? formDpcAccess : 'ALL');
+      const ksnDprt = preserveWilayah ? (ksnDpd === 'ALL' || ksnDpc === 'ALL' ? 'ALL' : formDprtAccess || 'ALL') : (isDprtScopedRole(formRole) ? formDprtAccess : 'ALL');
       const cleanDelegatedNik = isDelegatedAdminRole(formRole)
         ? formDelegatedForKetuaNik.trim() || undefined
         : undefined;
@@ -318,7 +321,7 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
   };
 
   const handleToggleStatus = async (user: AppUser) => {
-    if (user.username === MASTER_SUPER_ADMIN.username) {
+    if (isMasterSuperAdmin(user)) {
       await showAlert({
         variant: 'warning',
         title: 'Akses Dilindungi Sistem',
@@ -348,10 +351,7 @@ export const UserManagementPage: React.FC<UserManagementPageProps> = ({
   };
 
   const handleDeleteUser = async (user: AppUser) => {
-    if (
-      user.username === MASTER_SUPER_ADMIN.username ||
-      user.username === '7106033003050001'
-    ) {
+    if (isMasterSuperAdmin(user)) {
       await showAlert({
         variant: 'warning',
         title: 'Akses Dilindungi Sistem',

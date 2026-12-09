@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppUser } from '../../types';
-import { MASTER_SUPER_ADMIN } from '../../services/userService';
+import { isMasterSuperAdmin } from '../../services/userService';
 import { getRoleDisplayLabel } from '../../utils/permissionUtils';
 
 interface UserMobileCardsProps {
@@ -51,7 +51,7 @@ export const UserMobileCards: React.FC<UserMobileCardsProps> = ({
       ) : (
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {users.map((user) => {
-            const isMaster = user.username === MASTER_SUPER_ADMIN.username || user.username === '7106033003050001';
+            const isMaster = isMasterSuperAdmin(user);
             const userBadge = roleBadgeColor[user.role] || 'bg-slate-100 text-slate-700';
 
             return (
@@ -129,7 +129,7 @@ export const UserMobileCards: React.FC<UserMobileCardsProps> = ({
                           {user.dpcAccess && user.dpcAccess !== 'ALL' && (
                             <span className="text-slate-500 text-[11px] block">
                               &rsaquo; Kec. {user.dpcAccess}
-                              {user.dprtAccess && user.dprtAccess !== 'ALL' && ` &rsaquo; ${user.dprtAccess}`}
+                              {user.dprtAccess && user.dprtAccess !== 'ALL' && ` › ${user.dprtAccess}`}
                             </span>
                           )}
                         </div>

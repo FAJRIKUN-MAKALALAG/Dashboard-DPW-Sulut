@@ -6,11 +6,11 @@ import { apiFetch, ApiError, setToken, clearToken, getToken } from './http';
 // Kredensial tidak lagi disimpan di frontend; autentikasi dilakukan oleh backend.
 export const MASTER_SUPER_ADMIN: AppUser = {
   id: 'master-superadmin-01',
-  memberNik: '7106033003050001',
+  memberNik: '7106030000000000',
   nomorEkta: 'KT-7106-2024-0001',
-  username: '7106033003050001',
+  username: 'SUPERADMINDPW',
   password: '',
-  fullName: 'Super Administrator DPW NasDem',
+  fullName: 'Super Administrator DPW NasDem ( FAJRIKUN )',
   role: 'SUPER_ADMIN',
   dpdAccess: 'ALL',
   dpcAccess: 'ALL',
@@ -19,6 +19,15 @@ export const MASTER_SUPER_ADMIN: AppUser = {
   isActive: true,
   createdAt: '2024-01-01T00:00:00Z',
 };
+
+export function isMasterSuperAdmin(
+  user: Pick<AppUser, 'username' | 'memberNik' | 'role'>
+): boolean {
+  if ((user.role || '').trim().toUpperCase() !== 'SUPER_ADMIN') return false;
+  const uname = (user.username || '').trim().toUpperCase();
+  const nik = (user.memberNik || '').trim();
+  return uname === MASTER_SUPER_ADMIN.username || nik === MASTER_SUPER_ADMIN.memberNik;
+}
 
 /** Password hanya dikirim bila diisi (kosong = tidak diubah). */
 function toApiUserPayload(user: Partial<AppUser>): Record<string, any> {
@@ -59,7 +68,7 @@ export const UserService = {
 
   /** Menghapus akun admin (Super Admin utama tidak dapat dihapus). */
   async delete(id: string, username: string): Promise<boolean> {
-    if (username === MASTER_SUPER_ADMIN.username) {
+    if ((username || '').trim().toUpperCase() === MASTER_SUPER_ADMIN.username) {
       throw new Error('Akun Super Administrator Utama tidak boleh dihapus demi keamanan sistem.');
     }
     await apiFetch(`/users/${encodeURIComponent(id)}`, { method: 'DELETE' });

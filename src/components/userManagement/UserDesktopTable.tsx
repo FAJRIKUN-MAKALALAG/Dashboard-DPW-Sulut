@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppUser } from '../../types';
-import { MASTER_SUPER_ADMIN } from '../../services/userService';
+import { isMasterSuperAdmin } from '../../services/userService';
 import { Edit3, Trash2 } from 'lucide-react';
 import { getRoleDisplayLabel } from '../../utils/permissionUtils';
 
@@ -67,7 +67,7 @@ export const UserDesktopTable: React.FC<UserDesktopTableProps> = ({
             </tr>
           ) : (
             users.map((user) => {
-              const isMaster = user.username === MASTER_SUPER_ADMIN.username || user.username === '7106033003050001';
+              const isMaster = isMasterSuperAdmin(user);
               const userBadge = roleBadgeColor[user.role] || 'bg-slate-100 text-slate-700';
 
               return (
@@ -149,7 +149,7 @@ export const UserDesktopTable: React.FC<UserDesktopTableProps> = ({
                             {user.dpcAccess && user.dpcAccess !== 'ALL' && (
                               <span className="text-slate-500 text-[11px] block">
                                 &rsaquo; Kec. {user.dpcAccess}
-                                {user.dprtAccess && user.dprtAccess !== 'ALL' && ` &rsaquo; ${user.dprtAccess}`}
+                                {user.dprtAccess && user.dprtAccess !== 'ALL' && ` › ${user.dprtAccess}`}
                               </span>
                             )}
                           </div>
