@@ -1,5 +1,6 @@
 import { Member, AuditLog, DeletionRequest, AppUser, DeletionRequestStatus, UserRole } from '../types';
 import { mapDbRowToMember } from './mappers';
+import { formatToWitaDateTime, nowWitaDateTime } from '../utils/dateTimeUtils';
 
 /** kolom database -> nama field JSON dari backend (camelCase) */
 const MEMBER_DB_TO_API: Record<string, string> = {
@@ -55,21 +56,21 @@ export function mapApiMember(item: any): Member {
     if (item[apiKey] !== undefined) row[dbKey] = item[apiKey];
   });
   const m = mapDbRowToMember(row);
+  if (m.terakhirDiubah) {
+    m.terakhirDiubah = formatToWitaDateTime(m.terakhirDiubah);
+  }
   if (Array.isArray(item.positions)) {
     m.positions = item.positions;
   }
   return m;
 }
 
-const formatTime = (ts?: string | null): string => {
-  if (!ts) return '';
-  return ts.includes('T') ? ts.replace('T', ' ').substring(0, 16) : ts;
-};
+const formatTime = (ts?: string | null): string => formatToWitaDateTime(ts);
 
 export function mapApiAuditLog(item: any): AuditLog {
   return {
     id: String(item.id),
-    timestamp: formatTime(item.timestamp) || formatTime(new Date().toISOString()),
+    timestamp: formatTime(item.timestamp) || nowWitaDateTime(),
     memberNik: item.memberNik || '',
     memberName: item.memberName || '',
     action: item.action || 'UPDATE',
@@ -98,7 +99,7 @@ export function mapApiDeletionRequest(item: any): DeletionRequest {
     statusMember: 'Aktif',
     requestedByRole: 'ADMIN_DPD',
     requestedByName: item.requestedByName || 'Admin Daerah',
-    requestedAt: formatTime(item.requestedAt) || formatTime(new Date().toISOString()),
+    requestedAt: formatTime(item.requestedAt) || nowWitaDateTime(),
     reason: item.reason || '',
     status: (item.status as DeletionRequestStatus) || 'PENDING',
     reviewedBy: item.reviewedBy || undefined,

@@ -1,4 +1,5 @@
 import { Member, AuditLog, UserSession, DeletionRequest } from '../types';
+import { nowWitaDateTime } from './dateTimeUtils';
 
 const STORAGE_KEYS = {
   MEMBERS: 'nasdem_sulut_ekta_members_real_v1',
@@ -115,8 +116,7 @@ export function saveAuditLogs(logs: AuditLog[]): void {
 
 export function appendAuditLog(log: Omit<AuditLog, 'id' | 'timestamp'>): void {
   const currentLogs = loadAuditLogs();
-  const now = new Date();
-  const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const timestamp = nowWitaDateTime();
   
   const newEntry: AuditLog = {
     ...log,

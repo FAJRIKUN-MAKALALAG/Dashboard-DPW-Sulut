@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Member, MemberStatus, UserSession, AuditLog, DeletionRequest } from '../types';
 import { useDialog } from '../components/ui/AppDialogProvider';
+import { nowWitaDateTime } from '../utils/dateTimeUtils';
 import { canApproveDeletionRequest, canDirectDeleteMember } from '../utils/permissionUtils';
 import {
   getExpandedStructuralMembers,
@@ -179,7 +180,7 @@ export function useMemberCrudHandlers({
     if (!target) return;
 
     const prevStatus = target.status;
-    const nowTime = new Date().toISOString().replace('T', ' ').substring(0, 16);
+    const nowTime = nowWitaDateTime();
 
     let updatedMemberTarget: Member | null = null;
     const updated = members.map((m) => {
@@ -492,7 +493,7 @@ export function useMemberCrudHandlers({
     const newLocalReq = {
       ...payload,
       id: tempId,
-      requestedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      requestedAt: nowWitaDateTime(),
       status: 'PENDING' as const,
     };
     const updatedList = [newLocalReq, ...deletionRequests];
@@ -537,7 +538,7 @@ export function useMemberCrudHandlers({
     const target = deletionRequests.find((r) => r.id === requestId);
     if (!target) return;
 
-    const nowTime = new Date().toISOString().replace('T', ' ').substring(0, 16);
+    const nowTime = nowWitaDateTime();
     const updatedReq: DeletionRequest = {
       ...target,
       status: 'APPROVED',
@@ -585,7 +586,7 @@ export function useMemberCrudHandlers({
     const target = deletionRequests.find((r) => r.id === requestId);
     if (!target) return;
 
-    const nowTime = new Date().toISOString().replace('T', ' ').substring(0, 16);
+    const nowTime = nowWitaDateTime();
     const updatedReq: DeletionRequest = {
       ...target,
       status: 'REJECTED',
