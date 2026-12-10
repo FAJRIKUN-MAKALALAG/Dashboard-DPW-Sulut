@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Eye, Loader2, MapPin, Search, SlidersHorizontal
 import { AuditService } from '../services/auditService';
 import { MemberService } from '../services/memberService';
 import { saveAuditLogs } from '../utils/storage';
+import { parseWitaTimestampToDate } from '../utils/dateTimeUtils';
 
 interface AuditTrailModalProps {
   isOpen: boolean;
@@ -178,10 +179,10 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
         return false;
       }
 
-      // 6. Time Filter
+      // 6. Time Filter (WITA / UTC+8 aware)
       if (selectedTime !== 'ALL' && log.timestamp) {
-        const logDate = new Date(log.timestamp.replace(' ', 'T'));
-        if (!isNaN(logDate.getTime())) {
+        const logDate = parseWitaTimestampToDate(log.timestamp);
+        if (logDate) {
           const now = new Date();
           const diffMs = now.getTime() - logDate.getTime();
           const diffDays = diffMs / (1000 * 60 * 60 * 24);
@@ -626,7 +627,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
                     {/* Top Row: Timestamp, Wilayah (DPD/Tingkat/DPC/DPRt), Operator, Action Badge */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/60 pb-2">
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">{log.timestamp}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{log.timestamp} WITA</span>
                         <span>·</span>
                         <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-blue-700 dark:text-blue-300">
                           {log.dpd}

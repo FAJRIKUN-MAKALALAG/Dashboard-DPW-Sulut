@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Member, UserSession } from '../types';
 import nasdemLogo from '../assets/logo/logo_nasdem.png';
 import { compressImageFile, generateSimulatedKtp } from '../utils/imageUtils';
+import { nowWitaDateTime } from '../utils/dateTimeUtils';
 import { canEditMember } from '../utils/permissionUtils';
 import { MemberService } from '../services/memberService';
 import { useDialog } from './ui/AppDialogProvider';
@@ -99,7 +100,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
       const updated: Member = {
         ...activeMember,
         fotoProfilUrl: compressedDataUrl,
-        terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
+        terakhirDiubah: nowWitaDateTime(),
         diubahOleh: session.adminName,
       };
       setFreshMember(updated);
@@ -134,7 +135,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
       const updated: Member = {
         ...activeMember,
         fotoProfilUrl: undefined,
-        terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
+        terakhirDiubah: nowWitaDateTime(),
         diubahOleh: session.adminName,
       };
       setFreshMember(updated);
@@ -156,7 +157,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
         ...activeMember,
         fotoKtpUrl: compressedDataUrl,
         statusKtpVerified: true,
-        terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
+        terakhirDiubah: nowWitaDateTime(),
         diubahOleh: session.adminName,
       };
       setFreshMember(updated);
@@ -189,7 +190,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
       ...activeMember,
       fotoKtpUrl: ktpDataUrl,
       statusKtpVerified: true,
-      terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      terakhirDiubah: nowWitaDateTime(),
       diubahOleh: session.adminName,
     };
     setFreshMember(updated);
@@ -214,7 +215,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
         ...activeMember,
         fotoKtpUrl: undefined,
         statusKtpVerified: false,
-        terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
+        terakhirDiubah: nowWitaDateTime(),
         diubahOleh: session.adminName,
       };
       setFreshMember(updated);
