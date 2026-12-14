@@ -92,6 +92,8 @@ export function useDppEktaRegistration({
     }
 
     const mapped = mapMemberToDppFormValues(fullMember);
+    lastAutoDecodedNikRef.current = mapped.nik;
+    hasManualTerritoryRef.current = true;
     setNik(mapped.nik);
     setNamaLengkap(mapped.namaLengkap);
     setTempatLahir(mapped.tempatLahir);
@@ -117,6 +119,20 @@ export function useDppEktaRegistration({
 
   const cleanNik = useMemo(() => nik.replace(/[^0-9]/g, '').trim(), [nik]);
   const lastAutoDecodedNikRef = useRef<string>('');
+  const hasManualTerritoryRef = useRef<boolean>(false);
+
+  const handleSetDpd = (val: string) => {
+    hasManualTerritoryRef.current = true;
+    territory.setDpd(val);
+  };
+  const handleSetDpc = (val: string) => {
+    hasManualTerritoryRef.current = true;
+    territory.setDpc(val);
+  };
+  const handleSetDprt = (val: string) => {
+    hasManualTerritoryRef.current = true;
+    territory.setDprt(val);
+  };
 
   useEffect(() => {
     if (cleanNik.length === 16 && lastAutoDecodedNikRef.current !== cleanNik) {
@@ -126,9 +142,17 @@ export function useDppEktaRegistration({
         if (!tanggalLahir && dec.tanggalLahir) setTanggalLahir(dec.tanggalLahir);
         if (dec.jenisKelamin) setJenisKelamin(dec.jenisKelamin);
         if (!tempatLahir && dec.tempatLahirSuggestion) setTempatLahir(dec.tempatLahirSuggestion);
-        if (!territory.isDpdLocked && dec.dpdName) {
+        if (!territory.isDpdLocked && !hasManualTerritoryRef.current && dec.dpdName) {
           const matchedReg = SULUT_REGIONS.find((r) => isDpdMatch(r.name, dec.dpdName));
-          if (matchedReg) territory.setDpd(matchedReg.name);
+          if (matchedReg) {
+            territory.setDpd(matchedReg.name);
+            if (!territory.isDpcLocked && matchedReg.subdistricts[0]) {
+              territory.setDpc(matchedReg.subdistricts[0].name);
+              if (!territory.isDprtLocked) {
+                territory.setDprt('');
+              }
+            }
+          }
         }
       }
     } else if (cleanNik.length < 16) {
@@ -345,9 +369,9 @@ export function useDppEktaRegistration({
     pendidikan, setPendidikan,
     pekerjaan, setPekerjaan,
     sayap, setSayap,
-    dpd: territory.dpd, setDpd: territory.setDpd,
-    dpc: territory.dpc, setDpc: territory.setDpc,
-    dprt: territory.dprt, setDprt: territory.setDprt,
+    dpd: territory.dpd, setDpd: handleSetDpd,
+    dpc: territory.dpc, setDpc: handleSetDpc,
+    dprt: territory.dprt, setDprt: handleSetDprt,
     availableSubdistricts: territory.availableSubdistricts,
     availableVillages: territory.availableVillages,
     isDpdLocked: territory.isDpdLocked,
