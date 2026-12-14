@@ -13,12 +13,8 @@ import {
   isDprtScopedRole,
   isGlobalTerritoryRole,
 } from '../utils/permissionUtils';
-import {
-  KtpCameraScannerBox,
-  ExtractedKtpData,
-  KtpImageQualityReport,
-  decodeIndonesianNik,
-} from '../ktp-scanner';
+import { decodeIndonesianNik } from '../utils/nikDecoder';
+import { KtpPhotoUploadBox } from './member-registration/KtpPhotoUploadBox';
 import {
   RegistrationStepProgressBar,
   WizardStepNumber,
@@ -134,9 +130,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
   const [pekerjaan, setPekerjaan] = useState<string>('');
   const [fotoProfilUrl, setFotoProfilUrl] = useState<string>('');
   const [fotoKtpUrl, setFotoKtpUrl] = useState<string>('');
-  const [ktpQualityReport, setKtpQualityReport] = useState<KtpImageQualityReport | null>(null);
-  const [ktpExtractedData, setKtpExtractedData] = useState<ExtractedKtpData | null>(null);
-  const [ocrTerritoryNotice, setOcrTerritoryNotice] = useState<string | null>(null);
 
   // Stage 3: Address, Territory, Contact & Party Role
   const [alamatLengkap, setAlamatLengkap] = useState<string>('');
@@ -264,9 +257,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       setCatatanMutasi('');
       setFotoProfilUrl('');
       setFotoKtpUrl('');
-      setKtpQualityReport(null);
-      setKtpExtractedData(null);
-      setOcrTerritoryNotice(null);
       setKaderPerekrutNama('');
       setKaderPerekrutJabatan('Pengurus DPW/DPD NasDem');
       setKaderPerekrutKodeReferral('');
@@ -338,61 +328,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       setIsUploadingPhoto(false);
       e.target.value = '';
     }
-  };
-
-  const handleKtpScanComplete = (result: {
-    fotoKtpUrl: string;
-    croppedFaceDataUrl?: string;
-    quality: KtpImageQualityReport;
-    extracted: ExtractedKtpData;
-  }) => {
-    setErrorMsg(null);
-    setOcrTerritoryNotice(null);
-    setFotoKtpUrl(result.fotoKtpUrl);
-    setKtpQualityReport(result.quality);
-    setKtpExtractedData(result.extracted);
-
-    if (result.croppedFaceDataUrl && !fotoProfilUrl) {
-      setFotoProfilUrl(result.croppedFaceDataUrl);
-    }
-
-    const ext = result.extracted;
-    const extNikDecoded = decodeIndonesianNik(ext.nik);
-    if (ext.nik) setNik(ext.nik);
-    if (ext.namaLengkap) setNamaLengkap(ext.namaLengkap);
-    if (ext.tempatLahir) setTempatLahir(ext.tempatLahir);
-    if (ext.tanggalLahir) setTanggalLahir(ext.tanggalLahir);
-    if (ext.jenisKelamin) setJenisKelamin(ext.jenisKelamin);
-    if (ext.agama) setAgama(ext.agama);
-    if (ext.pekerjaan) setPekerjaan(ext.pekerjaan);
-    if (ext.alamatLengkap) setAlamatLengkap(ext.alamatLengkap);
-
-    const targetDpd = ext.matchedDpd || extNikDecoded.dpdName;
-    if (targetDpd) {
-      if (isDpdLocked && !isDpdMatch(targetDpd, canonicalDpd)) {
-        setOcrTerritoryNotice(
-          `KTP terdeteksi wilayah "${targetDpd}", namun akun Anda dikunci untuk wilayah "${canonicalDpd}". Wilayah penugasan tetap menggunakan ${canonicalDpd}.`
-        );
-      } else if (!isDpdLocked) {
-        setDpd(targetDpd);
-        const reg = SULUT_REGIONS.find((r) => r.name === targetDpd);
-        if (ext.matchedDpc && reg?.subdistricts.some((s) => s.name === ext.matchedDpc)) {
-          setDpc(ext.matchedDpc);
-        } else if (reg && reg.subdistricts.length > 0) {
-          setDpc(reg.subdistricts[0].name);
-        }
-      }
-    }
-
-    if (!isDpcLocked && ext.matchedDpc) {
-      setDpc(ext.matchedDpc);
-    }
-
-    if (!isDprtLocked && (ext.matchedDprt || ext.kelDesa)) {
-      setDprt(ext.matchedDprt || ext.kelDesa);
-    }
-
-    setStep(2);
   };
 
   const validateStep2 = (): boolean => {
@@ -537,7 +472,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                 Pendaftaran Anggota Baru
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                DPW Partai NasDem Sulawesi Utara · Scan Kamera / Upload e-KTP
+                DPW Partai NasDem Sulawesi Utara · Unggah Foto &amp; Data e-KTP
               </p>
             </div>
             <button
@@ -570,24 +505,12 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
               </div>
             )}
 
-            {ocrTerritoryNotice && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs">
-                <span>{ocrTerritoryNotice}</span>
-              </div>
-            )}
-
             {step === 1 && (
               <div className="space-y-4">
-                <KtpCameraScannerBox
+                <KtpPhotoUploadBox
                   fotoKtpUrl={fotoKtpUrl}
-                  qualityReport={ktpQualityReport}
-                  extractedData={ktpExtractedData}
-                  onScanComplete={handleKtpScanComplete}
-                  onClearKtp={() => {
-                    setFotoKtpUrl('');
-                    setKtpQualityReport(null);
-                    setKtpExtractedData(null);
-                  }}
+                  onChangeFotoKtp={setFotoKtpUrl}
+                  onClearKtp={() => setFotoKtpUrl('')}
                   onProceedNext={() => setStep(2)}
                 />
 
@@ -728,7 +651,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                 sosmed={sosmed}
                 fotoProfilUrl={fotoProfilUrl}
                 fotoKtpUrl={fotoKtpUrl}
-                ktpQualityReport={ktpQualityReport}
                 roleBadgeText={isPengurus ? `${jabatan} (${tingkatKepengurusan})` : 'Anggota / Kader Biasa'}
                 recruiterLabel={
                   kaderPerekrutNama

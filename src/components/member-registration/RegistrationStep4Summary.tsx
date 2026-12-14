@@ -1,6 +1,5 @@
 import React from 'react';
 import { FileCheck2, Shield, Edit3 } from 'lucide-react';
-import { KtpImageQualityReport } from '../../ktp-scanner';
 import { getInitials, resolveImageUrl } from '../../utils/imageUtils';
 
 interface RegistrationStep4SummaryProps {
@@ -21,7 +20,6 @@ interface RegistrationStep4SummaryProps {
   sosmed: string;
   fotoProfilUrl: string;
   fotoKtpUrl: string;
-  ktpQualityReport: KtpImageQualityReport | null;
   roleBadgeText: string;
   recruiterLabel?: string;
   onEditStep2?: () => void;
@@ -46,7 +44,6 @@ export const RegistrationStep4Summary: React.FC<RegistrationStep4SummaryProps> =
   sosmed,
   fotoProfilUrl,
   fotoKtpUrl,
-  ktpQualityReport,
   roleBadgeText,
   recruiterLabel,
   onEditStep2,
@@ -69,11 +66,6 @@ export const RegistrationStep4Summary: React.FC<RegistrationStep4SummaryProps> =
             </p>
           </div>
         </div>
-        {ktpQualityReport && (
-          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shrink-0">
-            e-KTP Terverifikasi ({ktpQualityReport.score}%)
-          </span>
-        )}
       </div>
 
       {/* Mode Mobile (< md): Kartu Ringkas Ala Mobile Banking */}

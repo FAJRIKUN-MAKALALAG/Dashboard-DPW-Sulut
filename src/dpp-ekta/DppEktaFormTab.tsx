@@ -5,6 +5,7 @@ import { DppEktaDocumentsSection } from './form/DppEktaDocumentsSection';
 import { DppEktaStep1IdentityFields } from './form/DppEktaStep1IdentityFields';
 import { DppEktaIdentitySection } from './form/DppEktaIdentitySection';
 import { DppEktaDomicileSection } from './form/DppEktaDomicileSection';
+import { DppEktaConfirmModal } from './form/DppEktaConfirmModal';
 
 interface DppEktaFormTabProps {
   nik: string;
@@ -85,11 +86,12 @@ interface DppEktaFormTabProps {
   } | null;
   ketuaPreview?: DirectLeaderInfo | null;
   isSubmitting: boolean;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (e?: React.FormEvent) => void | Promise<void>;
 }
 
 export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
   const [showOptionalData, setShowOptionalData] = useState(false);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
   const missingRequired: string[] = [];
   if (!props.fotoProfilUrl) missingRequired.push('Pasfoto Profil');
@@ -103,8 +105,20 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
 
   const isReady = missingRequired.length === 0;
 
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isReady || props.isSubmitting) return;
+    setIsConfirmModalOpen(true);
+  };
+
+  const handleConfirmAndPublish = async () => {
+    await props.onSubmit();
+    setIsConfirmModalOpen(false);
+  };
+
   return (
-    <form onSubmit={props.onSubmit} className="space-y-4">
+    <>
+    <form onSubmit={handleFormSubmit} className="space-y-4">
       <DppEktaDocumentsSection
         fotoKtpUrl={props.fotoKtpUrl}
         setFotoKtpUrl={props.setFotoKtpUrl}
@@ -299,5 +313,37 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
         )}
       </div>
     </form>
+
+    <DppEktaConfirmModal
+      isOpen={isConfirmModalOpen}
+      isSubmitting={props.isSubmitting}
+      onCancel={() => setIsConfirmModalOpen(false)}
+      onConfirm={handleConfirmAndPublish}
+      data={{
+        nik: props.cleanNik,
+        namaLengkap: props.namaLengkap.trim(),
+        tempatLahir: props.tempatLahir.trim(),
+        tanggalLahir: props.tanggalLahir,
+        jenisKelamin: props.jenisKelamin,
+        golonganDarah: props.golonganDarah,
+        statusPerkawinan: props.statusPerkawinan,
+        agama: props.agama,
+        pendidikan: props.pendidikan,
+        pekerjaan: props.pekerjaan.trim(),
+        sayap: props.sayap,
+        dpd: props.dpd.trim(),
+        dpc: props.dpc.trim(),
+        dprt: props.dprt.trim(),
+        rtNumber: props.rtNumber,
+        rwNumber: props.rwNumber,
+        alamatLengkap: props.alamatLengkap.trim(),
+        nomorHP: props.nomorHP.trim(),
+        email: props.email.trim(),
+        fotoKtpUrl: props.fotoKtpUrl,
+        fotoProfilUrl: props.fotoProfilUrl,
+        recruiterName: props.recruiterPreview?.nama,
+      }}
+    />
+    </>
   );
 };

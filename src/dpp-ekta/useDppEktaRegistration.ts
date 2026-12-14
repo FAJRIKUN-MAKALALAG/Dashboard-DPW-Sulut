@@ -4,7 +4,7 @@ import { SULUT_REGIONS } from '../data/sulutRegions';
 import { isDpdMatch } from '../utils/structureReadinessUtils';
 import { compressImageFile } from '../utils/imageUtils';
 import { MemberService } from '../services/memberService';
-import { decodeIndonesianNik } from '../ktp-scanner';
+import { decodeIndonesianNik } from '../utils/nikDecoder';
 import { dppEktaService, DppCreateKtaResult } from './dppEktaService';
 import { useDppTerritoryScope } from './useDppTerritoryScope';
 import { useDppReferralPreview } from './useDppReferralPreview';
@@ -239,8 +239,8 @@ export function useDppEktaRegistration({
     }
   };
 
-  const handleSubmitToDpp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmitToDpp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setErrorMessage(null);
     setCreatedResult(null);
 

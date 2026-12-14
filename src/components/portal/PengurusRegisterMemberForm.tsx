@@ -7,13 +7,9 @@ import {
   isDprtScopedRole,
   isGlobalTerritoryRole,
 } from '../../utils/permissionUtils';
-import {
-  KtpCameraScannerBox,
-  KtpImageQualityReport,
-  ExtractedKtpData,
-  decodeIndonesianNik,
-} from '../../ktp-scanner';
+import { decodeIndonesianNik } from '../../utils/nikDecoder';
 import { compressImageFile } from '../../utils/imageUtils';
+import { KtpPhotoUploadBox } from '../member-registration/KtpPhotoUploadBox';
 import {
   RegistrationStepProgressBar,
   WizardStepNumber,
@@ -130,8 +126,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
   // State Tahap 1 & 2
   const [fotoKtpUrl, setFotoKtpUrl] = useState<string>('');
   const [fotoProfilUrl, setFotoProfilUrl] = useState<string>('');
-  const [ktpQualityReport, setKtpQualityReport] = useState<KtpImageQualityReport | null>(null);
-  const [extractedKtpData, setExtractedKtpData] = useState<ExtractedKtpData | null>(null);
 
   const [inputNik, setInputNik] = useState<string>('');
   const [inputNama, setInputNama] = useState<string>('');
@@ -154,7 +148,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [ocrNotice, setOcrNotice] = useState<string | null>(null);
   const [autoRegisterDpp, setAutoRegisterDpp] = useState<boolean>(true);
 
   useEffect(() => {
@@ -237,43 +230,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
       const matchedReg = SULUT_REGIONS.find((r) => isDpdMatch(r.name, nikDecoded.dpdName));
       if (matchedReg) setInputDpd(matchedReg.name);
     }
-  };
-
-  const handleScanComplete = (result: {
-    fotoKtpUrl: string;
-    croppedFaceDataUrl?: string;
-    quality: KtpImageQualityReport;
-    extracted: ExtractedKtpData;
-  }) => {
-    setFormError(null);
-    setFormSuccess(null);
-    setFotoKtpUrl(result.fotoKtpUrl);
-    if (result.croppedFaceDataUrl && !fotoProfilUrl) {
-      setFotoProfilUrl(result.croppedFaceDataUrl);
-    }
-    setKtpQualityReport(result.quality);
-    setExtractedKtpData(result.extracted);
-
-    const ext = result.extracted;
-    if (ext.nik) setInputNik(ext.nik);
-    if (ext.namaLengkap) setInputNama(ext.namaLengkap);
-    if (ext.tempatLahir) setInputTempatLahir(ext.tempatLahir);
-    if (ext.tanggalLahir) setInputTanggalLahir(ext.tanggalLahir);
-    if (ext.jenisKelamin) setInputJenisKelamin(ext.jenisKelamin);
-    if ((ext as any).golonganDarah) setInputGolonganDarah((ext as any).golonganDarah);
-    if (ext.agama) setInputAgama(ext.agama);
-    if (ext.pekerjaan) setInputPekerjaan(ext.pekerjaan);
-    if (ext.alamatLengkap) setInputAlamat(ext.alamatLengkap);
-
-    if (!isDpdLocked && ext.matchedDpd) setInputDpd(ext.matchedDpd);
-    if (!isDpcLocked && ext.matchedDpc) setInputDpc(ext.matchedDpc);
-    if (!isDprtLocked && (ext.matchedDprt || ext.kelDesa)) {
-      setInputDprt(ext.matchedDprt || ext.kelDesa);
-    }
-
-    setOcrNotice(
-      'Data e-KTP telah diekstrak ke formulir. Silakan periksa & koreksi di Tahap 2 jika ada huruf yang perlu disesuaikan.'
-    );
   };
 
   const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -434,9 +390,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
 
       setFotoKtpUrl('');
       setFotoProfilUrl('');
-      setKtpQualityReport(null);
-      setExtractedKtpData(null);
-      setOcrNotice(null);
       setInputNik('');
       setInputNama('');
       setInputTempatLahir('');
@@ -467,7 +420,7 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             Pendaftaran Anggota Baru
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Pindai e-KTP calon kader melalui kamera atau unggah berkas, lalu verifikasi data bertahap.
+            Unggah foto e-KTP calon kader (opsional), lalu isi data identitas dan NIK secara akurat.
           </p>
         </div>
 
@@ -504,17 +457,10 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
 
       {currentStep === 1 && (
         <div className="space-y-4 animate-in fade-in duration-150">
-          <KtpCameraScannerBox
+          <KtpPhotoUploadBox
             fotoKtpUrl={fotoKtpUrl}
-            qualityReport={ktpQualityReport}
-            extractedData={extractedKtpData}
-            onScanComplete={handleScanComplete}
-            onClearKtp={() => {
-              setFotoKtpUrl('');
-              setKtpQualityReport(null);
-              setExtractedKtpData(null);
-              setOcrNotice(null);
-            }}
+            onChangeFotoKtp={setFotoKtpUrl}
+            onClearKtp={() => setFotoKtpUrl('')}
             onProceedNext={() => setCurrentStep(2)}
           />
 
@@ -538,12 +484,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
 
       {currentStep === 2 && (
         <div className="space-y-4 animate-in fade-in duration-150">
-          {ocrNotice && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs">
-              {ocrNotice}
-            </div>
-          )}
-
           <RegistrationStep2Identity
             fotoKtpUrl={fotoKtpUrl}
             fotoProfilUrl={fotoProfilUrl}
@@ -708,7 +648,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             sosmed={inputSosmed}
             fotoProfilUrl={fotoProfilUrl}
             fotoKtpUrl={fotoKtpUrl}
-            ktpQualityReport={ktpQualityReport}
             roleBadgeText="Anggota / Kader Biasa"
             recruiterLabel={
               referralOwnerMode === 'KETUA' && delegatedKetua?.kodeReferral
