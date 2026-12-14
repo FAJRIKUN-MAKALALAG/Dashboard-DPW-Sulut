@@ -12,8 +12,9 @@ import {
   Maximize2,
   SlidersHorizontal,
 } from 'lucide-react';
-import { KTP_SCANNER_CONFIG } from '../../ktp-scanner/ktpScannerConfig';
 import { resolveImageUrl } from '../../utils/imageUtils';
+
+const KTP_ID1_ASPECT_RATIO = 1.585;
 import {
   CropModalMode,
   CropRect,
@@ -48,7 +49,7 @@ type DragMode = null | 'move_box' | 'pan_image' | 'nw' | 'ne' | 'sw' | 'se' | 'n
 type AspectLock = 'free' | 'ktp' | '3:4' | '1:1';
 
 function resolveAspectRatioValue(aspect: AspectLock, mode: CropModalMode): number | null {
-  if (aspect === 'ktp') return KTP_SCANNER_CONFIG.ID1_ASPECT_RATIO;
+  if (aspect === 'ktp') return KTP_ID1_ASPECT_RATIO;
   if (aspect === '3:4') return 3 / 4;
   if (aspect === '1:1') return 1;
   return mode === 'profile' ? null : null;
@@ -131,12 +132,12 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           : aspect === '3:4'
           ? 3 / 4
           : aspect === 'ktp'
-          ? KTP_SCANNER_CONFIG.ID1_ASPECT_RATIO
+          ? KTP_ID1_ASPECT_RATIO
           : mode === 'logo'
           ? 1
           : mode === 'profile'
           ? 3 / 4
-          : KTP_SCANNER_CONFIG.ID1_ASPECT_RATIO;
+          : KTP_ID1_ASPECT_RATIO;
       setCropRect(computeInitialCropRect(stgW, stgH, imgW, imgH, rotDeg, target));
     },
     [mode]

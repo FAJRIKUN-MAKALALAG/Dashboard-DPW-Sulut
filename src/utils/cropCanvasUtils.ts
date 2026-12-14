@@ -1,5 +1,3 @@
-import { KTP_SCANNER_CONFIG } from '../ktp-scanner/ktpScannerConfig';
-
 export interface CropRect {
   x: number;
   y: number;
@@ -10,6 +8,17 @@ export interface CropRect {
 export type CropModalMode = 'ktp' | 'profile' | 'logo';
 
 export const MIN_CROP_SIZE = 64;
+export const KTP_ID1_ASPECT_RATIO = 1.585;
+
+const KTP_TARGET_WIDTH = 1400;
+const KTP_FACE_CROP_WIDTH = 300;
+const KTP_FACE_CROP_HEIGHT = 380;
+const KTP_FACE_ROI = {
+  xRatio: 0.715,
+  yRatio: 0.21,
+  widthRatio: 0.245,
+  heightRatio: 0.56,
+} as const;
 
 /**
  * Menghitung skala dasar agar gambar muat secara proporsional di dalam kanvas cropper.
@@ -168,7 +177,7 @@ export function exportCroppedImageDataUrls(params: {
       outW = Math.max(240, Math.round(maxDim * cropAspect));
     }
   } else {
-    outW = KTP_SCANNER_CONFIG.TARGET_WIDTH; // 1400px agar teks NIK & biodata KTP tajam
+    outW = KTP_TARGET_WIDTH; // 1400px agar teks & foto KTP tajam
     outH = Math.max(400, Math.round(outW / cropAspect));
   }
 
@@ -203,20 +212,20 @@ export function exportCroppedImageDataUrls(params: {
   let croppedFaceDataUrl = '';
   if (mode === 'ktp') {
     const faceCanvas = document.createElement('canvas');
-    faceCanvas.width = KTP_SCANNER_CONFIG.FACE_CROP_WIDTH;
-    faceCanvas.height = KTP_SCANNER_CONFIG.FACE_CROP_HEIGHT;
+    faceCanvas.width = KTP_FACE_CROP_WIDTH;
+    faceCanvas.height = KTP_FACE_CROP_HEIGHT;
     const faceCtx = faceCanvas.getContext('2d');
     if (faceCtx) {
       faceCtx.drawImage(
         outCanvas,
-        Math.round(outW * KTP_SCANNER_CONFIG.FACE_ROI.xRatio),
-        Math.round(outH * KTP_SCANNER_CONFIG.FACE_ROI.yRatio),
-        Math.round(outW * KTP_SCANNER_CONFIG.FACE_ROI.widthRatio),
-        Math.round(outH * KTP_SCANNER_CONFIG.FACE_ROI.heightRatio),
+        Math.round(outW * KTP_FACE_ROI.xRatio),
+        Math.round(outH * KTP_FACE_ROI.yRatio),
+        Math.round(outW * KTP_FACE_ROI.widthRatio),
+        Math.round(outH * KTP_FACE_ROI.heightRatio),
         0,
         0,
-        KTP_SCANNER_CONFIG.FACE_CROP_WIDTH,
-        KTP_SCANNER_CONFIG.FACE_CROP_HEIGHT
+        KTP_FACE_CROP_WIDTH,
+        KTP_FACE_CROP_HEIGHT
       );
       croppedFaceDataUrl = faceCanvas.toDataURL('image/jpeg', 0.88);
     }

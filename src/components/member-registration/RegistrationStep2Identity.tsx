@@ -167,7 +167,7 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
                   onClick={onRescanKtp}
                   className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 underline cursor-pointer"
                 >
-                  {fotoKtpUrl ? 'Scan Ulang' : 'Scan KTP'}
+                  {fotoKtpUrl ? 'Ganti KTP' : 'Unggah KTP'}
                 </button>
               </div>
             </div>
@@ -218,7 +218,7 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
               onClick={onRescanKtp}
               className="text-[11px] font-semibold text-[#1A3282] dark:text-slate-300 hover:underline cursor-pointer"
             >
-              {fotoKtpUrl ? 'Scan / Ganti Foto KTP' : '+ Scan / Unggah Foto KTP'}
+              {fotoKtpUrl ? 'Ganti Foto KTP' : '+ Unggah Foto KTP'}
             </button>
           </div>
           {resolveImageUrl(fotoKtpUrl) ? (

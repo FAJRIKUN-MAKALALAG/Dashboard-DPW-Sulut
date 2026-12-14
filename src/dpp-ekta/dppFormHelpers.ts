@@ -1,6 +1,6 @@
 import { Member } from '../types';
 import { SULUT_REGIONS } from '../data/sulutRegions';
-import { decodeIndonesianNik } from '../ktp-scanner';
+import { decodeIndonesianNik } from '../utils/nikDecoder';
 import { dppEktaService } from './dppEktaService';
 
 export function computeEktaStats(members: Member[]) {
