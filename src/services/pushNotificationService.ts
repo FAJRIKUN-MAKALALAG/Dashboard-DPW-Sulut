@@ -12,6 +12,20 @@ function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
   return outputArray.buffer as ArrayBuffer;
 }
 
+function arrayBufferToBase64Url(buf: ArrayBuffer | null | undefined): string {
+  if (!buf) return '';
+  const bytes = new Uint8Array(buf);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return window
+    .btoa(binary)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
 export function isPushSupported(): boolean {
   if (typeof window === 'undefined') return false;
   const isLocal =
@@ -46,9 +60,12 @@ export function getPushPermissionState(): NotificationPermission | 'unsupported'
 async function getReadyServiceWorkerRegistration(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null;
   try {
-    const existing = await navigator.serviceWorker.getRegistration('/sw.js');
-    if (existing) return await navigator.serviceWorker.ready;
-    await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+    let reg = await navigator.serviceWorker.getRegistration('/');
+    if (!reg) {
+      reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+    } else {
+      await reg.update().catch(() => {});
+    }
     return await navigator.serviceWorker.ready;
   } catch {
     return null;
@@ -173,6 +190,14 @@ export async function enablePushNotifications(): Promise<{
 
   try {
     let sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const currentKey = arrayBufferToBase64Url(sub.options?.applicationServerKey);
+      const expectedKey = cfg.publicKey.replace(/=+$/, '');
+      if (!currentKey || currentKey !== expectedKey) {
+        await sub.unsubscribe().catch(() => {});
+        sub = null;
+      }
+    }
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
@@ -188,6 +213,27 @@ export async function enablePushNotifications(): Promise<{
     return {
       ok: false,
       message: err?.message || 'Gagal mendaftarkan perangkat untuk notifikasi push.',
+    };
+  }
+}
+
+export async function sendTestPushNotification(delaySeconds = 5): Promise<{
+  ok: boolean;
+  message: string;
+}> {
+  try {
+    await apiFetch('/push/test', {
+      method: 'POST',
+      body: { delaySeconds },
+    });
+    return {
+      ok: true,
+      message: `Notifikasi tes dijadwalkan ${delaySeconds} detik lagi. Tutup atau minimize webapp sekarang untuk menguji apakah notifikasi masuk di perangkat ini.`,
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      message: err?.message || 'Gagal menjadwalkan notifikasi tes.',
     };
   }
 }
