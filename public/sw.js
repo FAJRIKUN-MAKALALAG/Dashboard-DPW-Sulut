@@ -1,5 +1,5 @@
 // Service Worker for NasDem Digital Sulut PWA
-const CACHE_NAME = 'nasdem-sulut-v3';
+const CACHE_NAME = 'nasdem-sulut-v4';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -83,5 +83,85 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+// Web Push Notification (berjalan meskipun PWA / browser sedang ditutup)
+self.addEventListener('push', (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json() || {};
+    } catch {
+      payload = { body: event.data.text() || '' };
+    }
+  }
+
+  const title = payload.title || 'Pesan Baru · NasDem Sulut';
+  const body = payload.body || 'Ada pesan baru masuk di kotak pesan Anda.';
+  const tag = payload.tag || 'nasdem-chat-notif';
+  const targetUrl = payload.url || '/?openChat=1';
+
+  event.waitUntil(
+    (async () => {
+      const windowClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+      const hasVisibleClient = windowClients.some(
+        (c) => c.visibilityState === 'visible' && c.focused
+      );
+      if (hasVisibleClient) {
+        return;
+      }
+
+      await self.registration.showNotification(title, {
+        body,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/favicon-32x32.png',
+        tag,
+        renotify: true,
+        data: {
+          url: targetUrl,
+          threadId: payload.threadId || '',
+          peerId: payload.peerId || '',
+        },
+      });
+    })()
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const notifData = event.notification.data || {};
+  const targetUrl = notifData.url || '/?openChat=1';
+
+  event.waitUntil(
+    (async () => {
+      const windowClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+
+      for (const client of windowClients) {
+        try {
+          if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+            await client.focus();
+            client.postMessage({
+              type: 'OPEN_CHAT_NOTIFICATION',
+              threadId: notifData.threadId || '',
+              peerId: notifData.peerId || '',
+            });
+            return;
+          }
+        } catch {
+          /* lanjut buka window baru bila gagal fokus */
+        }
+      }
+
+      if (self.clients.openWindow) {
+        await self.clients.openWindow(targetUrl);
+      }
+    })()
+  );
 });
 

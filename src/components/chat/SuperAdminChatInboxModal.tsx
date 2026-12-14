@@ -19,6 +19,7 @@ import { ChatContact, SupportThread, SupportMessage } from './types';
 import { supportChatService } from './supportChatService';
 import { ChatMessageBubble } from './ChatMessageBubble';
 import { ChatInputBox } from './ChatInputBox';
+import { ChatPushToggleButton } from './ChatPushToggleButton';
 import {
   contactToDraftThread,
   formatRoleLabel,
@@ -440,6 +441,7 @@ export const SuperAdminChatInboxModal: React.FC<SuperAdminChatInboxModalProps> =
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <ChatPushToggleButton />
               <button
                 type="button"
                 onClick={() => fetchThreads(true)}
