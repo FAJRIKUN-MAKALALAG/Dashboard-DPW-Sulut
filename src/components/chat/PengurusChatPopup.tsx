@@ -16,6 +16,7 @@ import { ChatContact, SupportMessage, ChatCategory, SupportThread } from './type
 import { supportChatService } from './supportChatService';
 import { ChatMessageBubble } from './ChatMessageBubble';
 import { ChatInputBox } from './ChatInputBox';
+import { ChatPushToggleButton } from './ChatPushToggleButton';
 import {
   contactToDraftThread,
   formatRoleLabel,
@@ -309,6 +310,7 @@ export const PengurusChatPopup: React.FC<PengurusChatPopupProps> = ({
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <ChatPushToggleButton />
               <button
                 type="button"
                 onClick={() => {

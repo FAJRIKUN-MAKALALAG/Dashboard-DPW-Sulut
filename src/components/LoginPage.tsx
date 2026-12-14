@@ -14,6 +14,7 @@ interface LoginPageProps {
 export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   // Mode: 'login' (Masuk Akun) | 'activate' (Aktivasi / Buat Sandi Baru Pengurus)
   const [mode, setMode] = useState<'login' | 'activate'>('login');
+  const [hasSwitchedMode, setHasSwitchedMode] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
 
   // --- State Form Login Normal ---
@@ -52,6 +53,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const [actSuccessMsg, setActSuccessMsg] = useState<string | null>(null);
 
   const switchMode = (target: 'login' | 'activate') => {
+    if (target !== mode) {
+      setHasSwitchedMode(true);
+    }
     setMode(target);
     setErrorMsg(null);
     setActError(null);
@@ -210,20 +214,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         {/* SAMPING KANAN: Kartu Form Login & Aktivasi Akun */}
         <div className="w-full max-w-[420px] md:w-[400px] lg:w-[430px] shrink-0">
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.09)] p-6 sm:p-8">
-            {/* Tab Switcher Bersih (Tanpa Ikon Bintang) */}
+            {/* Tab Switcher dengan Indikator Pill Geser Halus */}
             <div
               role="tablist"
               aria-label="Pilih Mode Akses"
-              className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200/60 mb-6"
+              className="relative grid grid-cols-2 p-1 bg-slate-100/90 rounded-xl border border-slate-200/70 mb-6 select-none"
             >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-200/80 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mode === 'activate' ? 'translate-x-full' : 'translate-x-0'
+                }`}
+              />
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === 'login'}
                 onClick={() => switchMode('login')}
-                className={`py-2.5 px-3 rounded-lg text-xs transition-all cursor-pointer ${
+                className={`relative z-10 py-2.5 px-3 rounded-lg text-xs transition-colors duration-200 active:scale-[0.98] cursor-pointer ${
                   mode === 'login'
-                    ? 'bg-white text-[#1A3282] font-bold shadow-2xs ring-1 ring-slate-200/70'
+                    ? 'text-[#1A3282] font-bold'
                     : 'text-slate-500 hover:text-slate-800 font-medium'
                 }`}
               >
@@ -234,9 +244,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 role="tab"
                 aria-selected={mode === 'activate'}
                 onClick={() => switchMode('activate')}
-                className={`py-2.5 px-3 rounded-lg text-xs transition-all cursor-pointer ${
+                className={`relative z-10 py-2.5 px-3 rounded-lg text-xs transition-colors duration-200 active:scale-[0.98] cursor-pointer ${
                   mode === 'activate'
-                    ? 'bg-white text-[#1A3282] font-bold shadow-2xs ring-1 ring-slate-200/70'
+                    ? 'text-[#1A3282] font-bold'
                     : 'text-slate-500 hover:text-slate-800 font-medium'
                 }`}
               >
@@ -246,7 +256,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
             {/* ==================== TAB 1: MASUK AKUN ==================== */}
             {mode === 'login' && (
-              <div>
+              <div className={hasSwitchedMode ? 'animate-login-from-left' : 'animate-tab-enter'}>
                 <div className="mb-6">
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                     Portal Internal Pengurus
@@ -325,7 +335,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
                   {/* Info Bantuan Akses */}
                   {showHelp && (
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[11px] text-slate-600 space-y-1.5 leading-relaxed">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[11px] text-slate-600 space-y-1.5 leading-relaxed animate-fade-slide-in">
                       <p className="font-semibold text-slate-800">Panduan Akses Pengurus</p>
                       <p>
                         Bagi pengurus baru yang belum memiliki kata sandi, silakan buka tab{' '}
@@ -368,7 +378,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
             {/* ==================== TAB 2: AKTIVASI PENGURUS ==================== */}
             {mode === 'activate' && (
-              <div>
+              <div className="animate-login-from-right">
                 {/* Indikator Tahap */}
                 <div className="mb-5">
                   <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 mb-1.5">
@@ -413,7 +423,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
                 {/* TAHAP 1: CEK NIK */}
                 {!actCheckedMember && (
-                  <form onSubmit={handleCheckPengurus} className="space-y-4">
+                  <form onSubmit={handleCheckPengurus} className="space-y-4 animate-tab-enter">
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <label
@@ -464,7 +474,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
                 {/* TAHAP 2: ATUR KATA SANDI */}
                 {actCheckedMember && actCheckedMember.hasCustomPassword && (
-                  <div className="space-y-4">
+                  <div className="space-y-4 animate-login-from-right">
                     <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-0.5">
                       <p className="font-bold text-sm text-slate-900">
                         {actCheckedMember.namaLengkap}
@@ -517,7 +527,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 )}
 
                 {actCheckedMember && !actCheckedMember.hasCustomPassword && (
-                  <form onSubmit={handleSubmitAktivasi} className="space-y-4">
+                  <form onSubmit={handleSubmitAktivasi} className="space-y-4 animate-login-from-right">
                     <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/80">
                         <span className="text-[11px] font-semibold text-[#1A3282]">

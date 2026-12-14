@@ -346,6 +346,53 @@
   }
 }
 
+.animate-fade-slide-in {
+  animation: fadeSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Directional tab panel switch animations (Login <-> Aktivasi) */
+@keyframes loginSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes loginSlideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-login-from-right {
+  animation: loginSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-login-from-left {
+  animation: loginSlideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-slide-in,
+  .animate-login-from-right,
+  .animate-login-from-left,
+  .animate-tab-enter,
+  .animate-page-enter {
+    animation: none !important;
+  }
+}
+
 
 /* Standar Tombol Basic Putih (efek agak gelap saat hover) */
 .btn-white {

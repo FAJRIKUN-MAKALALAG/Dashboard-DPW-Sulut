@@ -32,6 +32,10 @@ import { KsnPage } from './components/ksn';
 import { UserManagementPage } from './components/UserManagementPage';
 import { AdminPanelPage } from './components/AdminPanelPage';
 import { UserService } from './services/userService';
+import {
+  syncExistingPushSubscription,
+  unsubscribePushOnLogout,
+} from './services/pushNotificationService';
 import { isDpdMatch, isDpcMatch, isDprtMatch } from './utils/structureReadinessUtils';
 import {
   canAccessDashboard,
@@ -120,6 +124,39 @@ export default function App() {
     window.addEventListener('nasdem_open_support_chat', handleOpenChat);
     return () => window.removeEventListener('nasdem_open_support_chat', handleOpenChat);
   }, [session.role]);
+
+  // Sinkronkan subscription Web Push jika user sudah mengizinkan notif & buka chat dari klik notifikasi
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    syncExistingPushSubscription();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('openChat') === '1') {
+      if (session.role === 'SUPER_ADMIN') {
+        setIsSuperAdminInboxOpen(true);
+      } else {
+        setIsPengurusChatOpen(true);
+      }
+      params.delete('openChat');
+      params.delete('threadId');
+      params.delete('peerId');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
+
+    const handleSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'OPEN_CHAT_NOTIFICATION') {
+        if (session.role === 'SUPER_ADMIN') {
+          setIsSuperAdminInboxOpen(true);
+        } else {
+          setIsPengurusChatOpen(true);
+        }
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', handleSwMessage);
+    return () => navigator.serviceWorker?.removeEventListener('message', handleSwMessage);
+  }, [isAuthenticated, session.role]);
   // Hook: Application URL Routing & Deep Linking (Two-Way Browser History Sync)
   const {
     activeTab,
@@ -270,6 +307,7 @@ export default function App() {
 
   useEffect(() => {
     const handleAuthExpired = () => {
+      void unsubscribePushOnLogout();
       MemberService.invalidateCache();
       AuditService.invalidateCache();
       DeletionRequestService.invalidateCache();
@@ -286,6 +324,7 @@ export default function App() {
   }, [showToast]);
 
   const handleLogout = () => {
+    void unsubscribePushOnLogout();
     MemberService.invalidateCache();
     AuditService.invalidateCache();
     DeletionRequestService.invalidateCache();
