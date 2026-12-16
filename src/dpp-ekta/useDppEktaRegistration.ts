@@ -1,10 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Member, UserSession } from '../types';
-import { SULUT_REGIONS } from '../data/sulutRegions';
 import { isDpdMatch } from '../utils/structureReadinessUtils';
 import { compressImageFile } from '../utils/imageUtils';
 import { MemberService } from '../services/memberService';
-import { decodeIndonesianNik } from '../utils/nikDecoder';
 import { dppEktaService, DppCreateKtaResult } from './dppEktaService';
 import { useDppTerritoryScope } from './useDppTerritoryScope';
 import { useDppReferralPreview } from './useDppReferralPreview';
@@ -40,16 +38,16 @@ export function useDppEktaRegistration({
   const [namaLengkap, setNamaLengkap] = useState('');
   const [tempatLahir, setTempatLahir] = useState('');
   const [tanggalLahir, setTanggalLahir] = useState('');
-  const [jenisKelamin, setJenisKelamin] = useState<'Laki-laki' | 'Perempuan'>('Laki-laki');
+  const [jenisKelamin, setJenisKelamin] = useState<'Laki-laki' | 'Perempuan' | ''>('');
   const [golonganDarah, setGolonganDarah] = useState('');
-  const [statusPerkawinan, setStatusPerkawinan] = useState('B');
-  const [agama, setAgama] = useState('Kristen Protestan');
-  const [pendidikan, setPendidikan] = useState('4');
+  const [statusPerkawinan, setStatusPerkawinan] = useState('');
+  const [agama, setAgama] = useState('');
+  const [pendidikan, setPendidikan] = useState('');
   const [pekerjaan, setPekerjaan] = useState('');
   const [sayap, setSayap] = useState('');
 
-  const [rtNumber, setRtNumber] = useState('1');
-  const [rwNumber, setRwNumber] = useState('1');
+  const [rtNumber, setRtNumber] = useState('');
+  const [rwNumber, setRwNumber] = useState('');
   const [alamatLengkap, setAlamatLengkap] = useState('');
   const [nomorHP, setNomorHP] = useState('');
   const [email, setEmail] = useState('');
@@ -92,12 +90,10 @@ export function useDppEktaRegistration({
     }
 
     const mapped = mapMemberToDppFormValues(fullMember);
-    lastAutoDecodedNikRef.current = mapped.nik;
-    hasManualTerritoryRef.current = true;
     setNik(mapped.nik);
     setNamaLengkap(mapped.namaLengkap);
     setTempatLahir(mapped.tempatLahir);
-    if (mapped.golonganDarah) setGolonganDarah(mapped.golonganDarah);
+    setGolonganDarah(mapped.golonganDarah || '');
     setTanggalLahir(mapped.tanggalLahir);
     setJenisKelamin(mapped.jenisKelamin);
     setAgama(mapped.agama);
@@ -118,47 +114,16 @@ export function useDppEktaRegistration({
   }, [initialMember]);
 
   const cleanNik = useMemo(() => nik.replace(/[^0-9]/g, '').trim(), [nik]);
-  const lastAutoDecodedNikRef = useRef<string>('');
-  const hasManualTerritoryRef = useRef<boolean>(false);
 
   const handleSetDpd = (val: string) => {
-    hasManualTerritoryRef.current = true;
     territory.setDpd(val);
   };
   const handleSetDpc = (val: string) => {
-    hasManualTerritoryRef.current = true;
     territory.setDpc(val);
   };
   const handleSetDprt = (val: string) => {
-    hasManualTerritoryRef.current = true;
     territory.setDprt(val);
   };
-
-  useEffect(() => {
-    if (cleanNik.length === 16 && lastAutoDecodedNikRef.current !== cleanNik) {
-      lastAutoDecodedNikRef.current = cleanNik;
-      const dec = decodeIndonesianNik(cleanNik);
-      if (dec.isValidFormat) {
-        if (!tanggalLahir && dec.tanggalLahir) setTanggalLahir(dec.tanggalLahir);
-        if (dec.jenisKelamin) setJenisKelamin(dec.jenisKelamin);
-        if (!tempatLahir && dec.tempatLahirSuggestion) setTempatLahir(dec.tempatLahirSuggestion);
-        if (!territory.isDpdLocked && !hasManualTerritoryRef.current && dec.dpdName) {
-          const matchedReg = SULUT_REGIONS.find((r) => isDpdMatch(r.name, dec.dpdName));
-          if (matchedReg) {
-            territory.setDpd(matchedReg.name);
-            if (!territory.isDpcLocked && matchedReg.subdistricts[0]) {
-              territory.setDpc(matchedReg.subdistricts[0].name);
-              if (!territory.isDprtLocked) {
-                territory.setDprt('');
-              }
-            }
-          }
-        }
-      }
-    } else if (cleanNik.length < 16) {
-      lastAutoDecodedNikRef.current = '';
-    }
-  }, [cleanNik]);
 
   const stats = useMemo(() => computeEktaStats(members), [members]);
   const filteredMembers = useMemo(
@@ -292,8 +257,8 @@ export function useDppEktaRegistration({
     const effectiveDpd = (territory.isDpdLocked ? territory.lockedDpdName : territory.dpd).trim();
     const effectiveDpc = (territory.isDpcLocked ? territory.lockedDpcName : territory.dpc).trim();
     const effectiveDprt = (territory.isDprtLocked ? territory.lockedDprtName : territory.dprt).trim();
-    if (!effectiveDpd || !effectiveDpc || !effectiveDprt || !alamatLengkap.trim()) {
-      setErrorMessage('Lengkapi seluruh wilayah domisili dan alamat lengkap (DPD, DPC, DPRt, Alamat Domisili).');
+    if (!effectiveDpd || !effectiveDpc || !effectiveDprt) {
+      setErrorMessage('Lengkapi wilayah domisili (DPD, DPC, DPRt).');
       return;
     }
     const lockErr = territory.validateLockedTerritory(effectiveDpd, effectiveDpc, effectiveDprt);
@@ -307,22 +272,22 @@ export function useDppEktaRegistration({
       const { result, mappedMember } = await dppEktaService.createKta({
         nik: cleanNik,
         namaLengkap: namaLengkap.trim(),
-        tempatLahir: tempatLahir.trim() || 'MANADO',
-        tanggalLahir: tanggalLahir || '1990-01-01',
-        jenisKelamin: jenisKelamin || 'Laki-laki',
-        golonganDarah: golonganDarah || 'O',
-        statusPerkawinan: statusPerkawinan || 'B',
-        agama: agama || 'Kristen Protestan',
-        pendidikan: pendidikan || '4',
-        pekerjaan: pekerjaan.trim() || 'Wiraswasta',
-        sayap,
+        tempatLahir: tempatLahir.trim() || undefined,
+        tanggalLahir: tanggalLahir || undefined,
+        jenisKelamin: jenisKelamin || undefined,
+        golonganDarah: golonganDarah || undefined,
+        statusPerkawinan: statusPerkawinan || undefined,
+        agama: agama || undefined,
+        pendidikan: pendidikan || undefined,
+        pekerjaan: pekerjaan.trim() || undefined,
+        sayap: sayap || undefined,
         dpd: effectiveDpd,
         dpc: effectiveDpc,
         dprt: effectiveDprt,
-        rtNumber: rtNumber || '1',
-        rwNumber: rwNumber || '1',
-        alamatLengkap: alamatLengkap.trim(),
-        nomorHP: nomorHP.trim() || '081234567890',
+        rtNumber: rtNumber.trim() || undefined,
+        rwNumber: rwNumber.trim() || undefined,
+        alamatLengkap: alamatLengkap.trim() || undefined,
+        nomorHP: nomorHP.trim() || undefined,
         email: email.trim() || undefined,
         fotoKtpUrl: fotoKtpUrl || undefined,
         fotoProfilUrl: fotoProfilUrl || undefined,

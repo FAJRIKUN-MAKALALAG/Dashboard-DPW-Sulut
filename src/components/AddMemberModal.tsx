@@ -126,7 +126,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
   const [tempatLahir, setTempatLahir] = useState<string>('');
   const [tanggalLahir, setTanggalLahir] = useState<string>('');
   const [jenisKelamin, setJenisKelamin] = useState<'Laki-laki' | 'Perempuan' | ''>('');
-  const [agama, setAgama] = useState<string>('Kristen Protestan');
+  const [agama, setAgama] = useState<string>('');
   const [pekerjaan, setPekerjaan] = useState<string>('');
   const [fotoProfilUrl, setFotoProfilUrl] = useState<string>('');
   const [fotoKtpUrl, setFotoKtpUrl] = useState<string>('');
@@ -237,7 +237,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       setTempatLahir('');
       setTanggalLahir('');
       setJenisKelamin('');
-      setAgama('Kristen Protestan');
+      setAgama('');
       setPekerjaan('');
       setAlamatLengkap('');
       setNomorHP('');
@@ -275,20 +275,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
   const cleanedNik = useMemo(() => nik.replace(/[^0-9]/g, '').trim(), [nik]);
   const nikDecoded = useMemo(() => decodeIndonesianNik(cleanedNik), [cleanedNik]);
 
-  useEffect(() => {
-    if (cleanedNik.length === 16 && nikDecoded.isValidFormat) {
-      if (!tanggalLahir && nikDecoded.tanggalLahir) {
-        setTanggalLahir(nikDecoded.tanggalLahir);
-      }
-      if (!jenisKelamin && nikDecoded.jenisKelamin) {
-        setJenisKelamin(nikDecoded.jenisKelamin);
-      }
-      if (!isDpdLocked && nikDecoded.dpdName) {
-        setDpd(nikDecoded.dpdName);
-      }
-    }
-  }, [cleanedNik, nikDecoded, tanggalLahir, jenisKelamin, isDpdLocked]);
-
   const duplicateMember = useMemo(() => {
     if (!cleanedNik) return null;
     return existingMembers.find((m) => {
@@ -305,12 +291,6 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       setKodeReferral('');
     }
   }, [isPengurus, tingkatKepengurusan, cleanedNik, kodeReferral]);
-
-  useEffect(() => {
-    if (!dpc && availableSubdistricts.length > 0) {
-      setDpc(availableSubdistricts[0].name);
-    }
-  }, [dpd, dpc, availableSubdistricts]);
 
   if (!isOpen) return null;
 
@@ -437,7 +417,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       jabatan: isPengurus ? jabatan : 'Anggota / Kader Biasa',
       status,
       tanggalBergabung: new Date().toISOString().split('T')[0],
-      catatanMutasi: catatanMutasi.trim() || 'Registrasi kader baru via Smart e-KTP Scanner DPW Sulut',
+      catatanMutasi: catatanMutasi.trim() || 'Registrasi kader baru DPW Sulut',
       terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
       diubahOleh: session.adminName,
       fotoProfilUrl: fotoProfilUrl || undefined,
@@ -565,10 +545,8 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                 dpd={dpd}
                 onChangeDpd={(val) => {
                   setDpd(val);
-                  const region = SULUT_REGIONS.find((r) => r.name === val);
-                  if (region && region.subdistricts.length > 0) {
-                    setDpc(region.subdistricts[0].name);
-                  }
+                  if (!isDpcLocked) setDpc('');
+                  if (!isDprtLocked) setDprt('');
                 }}
                 isDpdLocked={isDpdLocked}
                 lockedDpdLabel={canonicalDpd}

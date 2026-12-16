@@ -180,31 +180,33 @@ export const DppEktaConfirmModal: React.FC<DppEktaConfirmModalProps> = ({
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">TTL</span>
                 <span className="font-semibold text-slate-900 dark:text-white text-right">
-                  {data.tempatLahir || 'MANADO'}, {data.tanggalLahir || '1990-01-01'}
+                  {data.tempatLahir || data.tanggalLahir
+                    ? `${data.tempatLahir || '-'}, ${data.tanggalLahir || '-'}`
+                    : '-'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Gender / Gol. Darah</span>
                 <span className="font-semibold text-slate-900 dark:text-white text-right">
-                  {data.jenisKelamin} / {data.golonganDarah || 'O'}
+                  {data.jenisKelamin || '-'} / {data.golonganDarah || '-'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Agama / Status</span>
                 <span className="font-semibold text-slate-900 dark:text-white text-right">
-                  {data.agama} · {kawinLabel}
+                  {data.agama || '-'} · {kawinLabel}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Pendidikan / Kerja</span>
                 <span className="font-semibold text-slate-900 dark:text-white text-right">
-                  {pendidikanLabel} · {data.pekerjaan || 'Wiraswasta'}
+                  {pendidikanLabel} · {data.pekerjaan || '-'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">No. HP / WA</span>
                 <span className="font-mono font-semibold text-slate-900 dark:text-white text-right">
-                  {data.nomorHP || '081234567890 (Default)'}
+                  {data.nomorHP || '-'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
@@ -235,13 +237,13 @@ export const DppEktaConfirmModal: React.FC<DppEktaConfirmModalProps> = ({
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 shrink-0">RT / RW</span>
                 <span className="font-mono font-semibold text-slate-900 dark:text-white text-right">
-                  {data.rtNumber || '1'} / {data.rwNumber || '1'}
+                  {data.rtNumber || data.rwNumber ? `${data.rtNumber || '-'} / ${data.rwNumber || '-'}` : '-'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 shrink-0">Alamat</span>
                 <span className="font-semibold text-slate-900 dark:text-white text-right">
-                  {data.alamatLengkap}
+                  {data.alamatLengkap || '-'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">

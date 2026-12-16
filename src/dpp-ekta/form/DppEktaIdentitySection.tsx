@@ -11,8 +11,8 @@ interface DppEktaIdentitySectionProps {
   setTempatLahir: (v: string) => void;
   tanggalLahir: string;
   setTanggalLahir: (v: string) => void;
-  jenisKelamin: 'Laki-laki' | 'Perempuan';
-  setJenisKelamin: (v: 'Laki-laki' | 'Perempuan') => void;
+  jenisKelamin: 'Laki-laki' | 'Perempuan' | '';
+  setJenisKelamin: (v: 'Laki-laki' | 'Perempuan' | '') => void;
   golonganDarah: string;
   setGolonganDarah: (v: string) => void;
   statusPerkawinan: string;
@@ -82,12 +82,15 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Jenis Kelamin</label>
+          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+            Jenis Kelamin <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
+          </label>
           <select
             value={jenisKelamin}
-            onChange={(e) => setJenisKelamin(e.target.value as 'Laki-laki' | 'Perempuan')}
+            onChange={(e) => setJenisKelamin(e.target.value as 'Laki-laki' | 'Perempuan' | '')}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
           >
+            <option value="">-- Pilih (Opsional) --</option>
             <option value="Laki-laki">Laki-Laki (L)</option>
             <option value="Perempuan">Perempuan (P)</option>
           </select>
@@ -114,12 +117,15 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div className="space-y-1">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Status Perkawinan</label>
+          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+            Status Perkawinan <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
+          </label>
           <select
             value={statusPerkawinan}
             onChange={(e) => setStatusPerkawinan(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
           >
+            <option value="">-- Pilih (Opsional) --</option>
             {DPP_STATUS_KAWIN_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -129,12 +135,15 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Agama</label>
+          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+            Agama <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
+          </label>
           <select
             value={agama}
             onChange={(e) => setAgama(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
           >
+            <option value="">-- Pilih (Opsional) --</option>
             <option value="Kristen Protestan">Kristen Protestan</option>
             <option value="Islam">Islam</option>
             <option value="Katolik">Katolik</option>
@@ -145,12 +154,15 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">Pendidikan Terakhir</label>
+          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+            Pendidikan Terakhir <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
+          </label>
           <select
             value={pendidikan}
             onChange={(e) => setPendidikan(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
           >
+            <option value="">-- Pilih (Opsional) --</option>
             {DPP_PENDIDIKAN_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -160,12 +172,14 @@ export const DppEktaIdentitySection: React.FC<DppEktaIdentitySectionProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Pekerjaan</label>
+          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300">
+            Pekerjaan <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
+          </label>
           <input
             type="text"
             value={pekerjaan}
             onChange={(e) => setPekerjaan(e.target.value)}
-            placeholder="Wiraswasta / SWASTA / PNS"
+            placeholder="Kosongkan jika tidak diisi"
             className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
           />
         </div>

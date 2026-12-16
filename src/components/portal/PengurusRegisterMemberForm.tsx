@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Member, UserSession, DirectLeaderInfo } from '../../types';
 import { SULUT_REGIONS } from '../../data/sulutRegions';
 import { isDpdMatch, isDpcMatch, isDprtMatch } from '../../utils/structureReadinessUtils';
@@ -116,10 +116,8 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
   const lockedDprtName = isDprtLocked ? rawUserDprt : '';
 
   const defaultDpd = isDpdLocked ? lockedDpdName : canonicalDpdName;
-  const defaultDpc = isDpcLocked
-    ? lockedDpcName
-    : matchedDpdRegion?.subdistricts[0]?.name || activePengurusMember?.dpc || '';
-  const defaultDprt = isDprtLocked ? lockedDprtName : activePengurusMember?.dprt || '';
+  const defaultDpc = isDpcLocked ? lockedDpcName : '';
+  const defaultDprt = isDprtLocked ? lockedDprtName : '';
 
   const [currentStep, setCurrentStep] = useState<WizardStepNumber>(1);
 
@@ -133,7 +131,7 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
   const [inputTanggalLahir, setInputTanggalLahir] = useState<string>('');
   const [inputJenisKelamin, setInputJenisKelamin] = useState<'Laki-laki' | 'Perempuan' | ''>('');
   const [inputGolonganDarah, setInputGolonganDarah] = useState<string>('');
-  const [inputAgama, setInputAgama] = useState<string>('Kristen Protestan');
+  const [inputAgama, setInputAgama] = useState<string>('');
   const [inputPekerjaan, setInputPekerjaan] = useState<string>('');
 
   // State Tahap 3
@@ -165,11 +163,8 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
   useEffect(() => {
     if (isDpcLocked) {
       setInputDpc(lockedDpcName);
-    } else if (availableSubdistricts.length > 0) {
-      const match = availableSubdistricts.some((s) => isDpcMatch(s.name, inputDpc));
-      if (!match) setInputDpc(availableSubdistricts[0].name);
     }
-  }, [isDpcLocked, lockedDpcName, availableSubdistricts, inputDpc]);
+  }, [isDpcLocked, lockedDpcName]);
 
   useEffect(() => {
     if (isDprtLocked) setInputDprt(lockedDprtName);
@@ -189,31 +184,6 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
     if (cleanNik.length !== 16) return null;
     return members.find((m) => (m.nik || '').replace(/[^0-9]/g, '').trim() === cleanNik) || null;
   }, [cleanNik, members]);
-
-  const lastAutoDecodedNikRef = useRef<string>('');
-
-  useEffect(() => {
-    if (cleanNik.length === 16 && nikDecoded.isValidFormat) {
-      if (lastAutoDecodedNikRef.current !== cleanNik) {
-        lastAutoDecodedNikRef.current = cleanNik;
-        if (!inputTanggalLahir && nikDecoded.tanggalLahir) {
-          setInputTanggalLahir(nikDecoded.tanggalLahir);
-        }
-        if (!inputJenisKelamin && nikDecoded.jenisKelamin) {
-          setInputJenisKelamin(nikDecoded.jenisKelamin);
-        }
-        if (!inputTempatLahir && nikDecoded.tempatLahirSuggestion) {
-          setInputTempatLahir(nikDecoded.tempatLahirSuggestion);
-        }
-        if (!isDpdLocked && nikDecoded.dpdName) {
-          const matchedReg = SULUT_REGIONS.find((r) => isDpdMatch(r.name, nikDecoded.dpdName));
-          if (matchedReg) setInputDpd(matchedReg.name);
-        }
-      }
-    } else if (cleanNik.length < 16) {
-      lastAutoDecodedNikRef.current = '';
-    }
-  }, [cleanNik, nikDecoded.isValidFormat, isDpdLocked]);
 
   const handleApplyNikDecoderManually = () => {
     if (!nikDecoded.isValidFormat) {
@@ -286,8 +256,12 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
       setFormError(`Hak Akses Dibatasi: Akun Anda hanya berwenang merekrut kader di kelurahan/desa ${lockedDprtName}.`);
       return false;
     }
-    if (!inputAlamat.trim()) {
-      setFormError('Alamat lengkap domisili wajib diisi.');
+    if (!isDpcLocked && !inputDpc.trim()) {
+      setFormError('Kecamatan (DPC) wajib dipilih.');
+      return false;
+    }
+    if (!isDprtLocked && !inputDprt.trim()) {
+      setFormError('Kelurahan / Desa (DPRt) wajib diisi.');
       return false;
     }
     return true;
@@ -361,7 +335,7 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
       tanggalBergabung: new Date().toISOString().split('T')[0],
       catatanMutasi: useKetuaRef
         ? `Diinput oleh ${session.adminName} atas nama Ketua (${delegatedKetua?.nama})`
-        : `Perekrutan mandiri via Scan e-KTP oleh ${perekrutNama} (${perekrutJabatan})`,
+        : `Perekrutan kader baru oleh ${perekrutNama} (${perekrutJabatan})`,
       terakhirDiubah: new Date().toISOString().replace('T', ' ').substring(0, 16),
       diubahOleh: session.adminName,
       kaderPerekrutKodeReferral: activeRefCode,
@@ -396,7 +370,7 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
       setInputTanggalLahir('');
       setInputJenisKelamin('');
       setInputGolonganDarah('');
-      setInputAgama('Kristen Protestan');
+      setInputAgama('');
       setInputPekerjaan('');
       setInputAlamat('');
       setInputHp('');
@@ -541,10 +515,8 @@ export const PengurusRegisterMemberForm: React.FC<PengurusRegisterMemberFormProp
             dpd={effectiveDpd}
             onChangeDpd={(val) => {
               setInputDpd(val);
-              const reg = SULUT_REGIONS.find((r) => isDpdMatch(r.name, val));
-              if (reg && reg.subdistricts.length > 0) {
-                setInputDpc(reg.subdistricts[0].name);
-              }
+              if (!isDpcLocked) setInputDpc('');
+              if (!isDprtLocked) setInputDprt('');
             }}
             isDpdLocked={isDpdLocked}
             lockedDpdLabel={lockedDpdName}
