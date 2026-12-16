@@ -125,7 +125,7 @@ export const RegistrationStep3AddressContact: React.FC<RegistrationStep3AddressC
 
         <div>
           <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-            Alamat Lengkap Sesuai e-KTP (Jalan / Lingkungan / RT / RW) <span className="text-rose-500">*</span>
+            Alamat Lengkap <span className="text-[10px] font-normal text-slate-400">(Opsional)</span>
           </label>
           <input
             type="text"
@@ -197,11 +197,14 @@ export const RegistrationStep3AddressContact: React.FC<RegistrationStep3AddressC
               {isDpcLocked ? (
                 <option value={lockedDpcLabel}>Kec. {lockedDpcLabel}</option>
               ) : (
-                availableSubdistricts.map((sub) => (
-                  <option key={sub.name} value={sub.name}>
-                    Kec. {sub.name}
-                  </option>
-                ))
+                <>
+                  <option value="">-- Pilih Kecamatan (DPC) --</option>
+                  {availableSubdistricts.map((sub) => (
+                    <option key={sub.name} value={sub.name}>
+                      Kec. {sub.name}
+                    </option>
+                  ))}
+                </>
               )}
             </select>
           </div>

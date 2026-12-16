@@ -294,7 +294,7 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
                 )}
               </div>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                Otomatis terambil dari KTP atau unggah &amp; crop pasfoto baru.
+                Unggah &amp; crop pasfoto kader baru (opsional).
               </p>
             </div>
           </div>

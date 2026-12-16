@@ -17,8 +17,8 @@ interface DppEktaFormTabProps {
   setTempatLahir: (v: string) => void;
   tanggalLahir: string;
   setTanggalLahir: (v: string) => void;
-  jenisKelamin: 'Laki-laki' | 'Perempuan';
-  setJenisKelamin: (v: 'Laki-laki' | 'Perempuan') => void;
+  jenisKelamin: 'Laki-laki' | 'Perempuan' | '';
+  setJenisKelamin: (v: 'Laki-laki' | 'Perempuan' | '') => void;
   golonganDarah: string;
   setGolonganDarah: (v: string) => void;
   statusPerkawinan: string;
@@ -101,7 +101,6 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
   if (!props.dpd.trim()) missingRequired.push('Kabupaten/Kota');
   if (!props.dpc.trim()) missingRequired.push('Kecamatan');
   if (!props.dprt.trim()) missingRequired.push('Kelurahan/Desa');
-  if (!props.alamatLengkap.trim()) missingRequired.push('Alamat Lengkap');
 
   const isReady = missingRequired.length === 0;
 
@@ -173,7 +172,7 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
               Data Tambahan (Opsional)
             </span>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Biodata lengkap, RT/RW, Email, dan Kode Perekrut (otomatis terisi bila dikosongkan).
+              Biodata lengkap, RT/RW, Email, dan Kode Perekrut (semua kolom opsional — kosongkan jika tidak diisi).
             </p>
           </div>
           {showOptionalData ? (
@@ -242,7 +241,7 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
                   type="email"
                   value={props.email}
                   onChange={(e) => props.setEmail(e.target.value)}
-                  placeholder="Otomatis jika dikosongkan"
+                  placeholder="Otomatis dari sistem jika dikosongkan"
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
                 />
               </div>

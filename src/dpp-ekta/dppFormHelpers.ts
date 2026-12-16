@@ -38,28 +38,26 @@ export function filterMembersForEktaPicker(
 
 export function mapMemberToDppFormValues(fullMember: Member) {
   const cleanNikVal = (fullMember.nik || '').replace(/[^0-9]/g, '');
-  const decoded = decodeIndonesianNik(cleanNikVal);
+  const gender =
+    fullMember.jenisKelamin === 'Perempuan' || fullMember.jenisKelamin === 'Laki-laki'
+      ? fullMember.jenisKelamin
+      : '';
   return {
     nik: cleanNikVal,
     namaLengkap: fullMember.namaLengkap || '',
-    tempatLahir: fullMember.tempatLahir || '',
+    tempatLahir: fullMember.tempatLahir && fullMember.tempatLahir !== '-' ? fullMember.tempatLahir : '',
     golonganDarah: (fullMember as any).golonganDarah || '',
-    tanggalLahir: fullMember.tanggalLahir || decoded.tanggalLahir || '1990-01-01',
-    jenisKelamin: (
-      fullMember.jenisKelamin === 'Perempuan' || decoded.jenisKelamin === 'Perempuan'
-        ? 'Perempuan'
-        : 'Laki-laki'
-    ) as 'Laki-laki' | 'Perempuan',
-    agama: fullMember.agama || 'Kristen Protestan',
-    pekerjaan: fullMember.pekerjaan || 'Wiraswasta',
+    tanggalLahir: fullMember.tanggalLahir || '',
+    jenisKelamin: gender as 'Laki-laki' | 'Perempuan' | '',
+    agama: fullMember.agama && fullMember.agama !== '-' ? fullMember.agama : '',
+    pekerjaan: fullMember.pekerjaan && fullMember.pekerjaan !== '-' ? fullMember.pekerjaan : '',
     dpd: fullMember.dpd || SULUT_REGIONS[0].name,
     dpc: fullMember.dpc && fullMember.dpc !== '-' ? fullMember.dpc : '',
     dprt: fullMember.dprt && fullMember.dprt !== '-' ? fullMember.dprt : '',
     alamatLengkap:
-      fullMember.alamatLengkap ||
-      `Kel/Desa ${fullMember.dprt || 'Umum'}, Kec. ${fullMember.dpc || 'Umum'}, ${fullMember.dpd}`,
+      fullMember.alamatLengkap && fullMember.alamatLengkap !== '-' ? fullMember.alamatLengkap : '',
     nomorHP: fullMember.nomorHP && fullMember.nomorHP !== '-' ? fullMember.nomorHP : '',
-    email: fullMember.email || '',
+    email: fullMember.email && fullMember.email !== '-' ? fullMember.email : '',
     fotoKtpUrl: fullMember.fotoKtpUrl || '',
     fotoProfilUrl: fullMember.fotoProfilUrl || '',
   };

@@ -48,11 +48,7 @@ export function useDppTerritoryScope(session?: UserSession) {
   const lockedDprtName = isDprtLocked ? matchedSessionVillage || rawUserDprt : '';
 
   const [dpd, setDpd] = useState(isDpdLocked ? lockedDpdName : SULUT_REGIONS[0].name);
-  const [dpc, setDpc] = useState(
-    isDpcLocked
-      ? lockedDpcName
-      : (matchedSessionDpdRegion || SULUT_REGIONS[0]).subdistricts[0]?.name || ''
-  );
+  const [dpc, setDpc] = useState(isDpcLocked ? lockedDpcName : '');
   const [dprt, setDprt] = useState(isDprtLocked ? lockedDprtName : '');
 
   useEffect(() => {
@@ -73,7 +69,7 @@ export function useDppTerritoryScope(session?: UserSession) {
   );
   const availableSubdistricts = currentRegion ? currentRegion.subdistricts : [];
   const currentSubdistrict = useMemo(
-    () => availableSubdistricts.find((s) => isDpcMatch(s.name, dpc)) || availableSubdistricts[0] || null,
+    () => (dpc ? availableSubdistricts.find((s) => isDpcMatch(s.name, dpc)) || null : null),
     [availableSubdistricts, dpc]
   );
   const availableVillages = currentSubdistrict ? currentSubdistrict.villages : [];
