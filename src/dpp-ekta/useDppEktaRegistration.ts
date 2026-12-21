@@ -286,10 +286,9 @@ export function useDppEktaRegistration({
       !statusPerkawinan ||
       !agama ||
       !pendidikan ||
-      !pekerjaan.trim() ||
-      !sayap
+      !pekerjaan.trim()
     ) {
-      setErrorMessage('Lengkapi seluruh biodata anggota (kecuali Email yang bersifat opsional).');
+      setErrorMessage('Lengkapi seluruh biodata anggota (kecuali Email dan Sayap Partai yang bersifat opsional).');
       return;
     }
     const lockErr = territory.validateLockedTerritory(effectiveDpd, effectiveDpc, effectiveDprt);
@@ -313,7 +312,7 @@ export function useDppEktaRegistration({
         agama,
         pendidikan,
         pekerjaan: pekerjaan.trim(),
-        sayap: resolvedSayap,
+        sayap: resolvedSayap || undefined,
         dpd: effectiveDpd,
         dpc: effectiveDpc,
         dprt: effectiveDprt,

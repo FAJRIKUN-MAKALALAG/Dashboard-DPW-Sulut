@@ -48,14 +48,14 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
     <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
       <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800">
         <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-          1. Wilayah Domisili &amp; Alamat *
+          1. Wilayah Domisili &amp; Alamat
         </h4>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Kabupaten / Kota (DPD) *
+            Kabupaten / Kota (DPD)
           </label>
           <select
             value={dpd}
@@ -80,7 +80,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
 
         <div className="space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Kecamatan (DPC) *
+            Kecamatan (DPC)
           </label>
           <select
             value={dpc}
@@ -94,7 +94,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
             }}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white disabled:bg-slate-100 dark:disabled:bg-slate-800/80 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed"
           >
-            <option value="">-- Pilih Kecamatan (DPC) --</option>
+            <option value="">Pilih Kecamatan (DPC)</option>
             {dpc && !hasLockedDpcInList && <option value={dpc}>{dpc}</option>}
             {availableSubdistricts.map((s) => (
               <option key={s.name} value={s.name}>
@@ -106,7 +106,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
 
         <div className="space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Kelurahan / Desa (DPRt) *
+            Kelurahan / Desa (DPRt)
           </label>
           <select
             value={dprt}
@@ -118,7 +118,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
             }}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white disabled:bg-slate-100 dark:disabled:bg-slate-800/80 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed"
           >
-            <option value="">-- Pilih Kelurahan / Desa --</option>
+            <option value="">Pilih Kelurahan / Desa</option>
             {dprt && !hasLockedDprtInList && <option value={dprt}>{dprt}</option>}
             {availableVillages.map((v) => (
               <option key={v} value={v}>
@@ -132,7 +132,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
         <div className="md:col-span-4 space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            RT / RW *
+            RT / RW
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -161,7 +161,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
 
         <div className="md:col-span-8 space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Alamat Lengkap *
+            Alamat Lengkap
           </label>
           <input
             type="text"
