@@ -1,10 +1,11 @@
 // Service Worker for NasDem Digital Sulut PWA
-const CACHE_NAME = 'nasdem-sulut-v5';
+const CACHE_NAME = 'nasdem-sulut-v6';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/badge-96.png',
   '/icons/apple-touch-icon.png',
   '/icons/favicon-32x32.png',
   '/icons/favicon-16x16.png'
@@ -117,10 +118,12 @@ self.addEventListener('push', (event) => {
       await self.registration.showNotification(title, {
         body,
         icon: '/icons/icon-192.png',
-        badge: '/icons/favicon-32x32.png',
+        badge: '/icons/badge-96.png',
         tag,
         renotify: true,
+        silent: false,
         vibrate: [200, 100, 200],
+        timestamp: Date.now(),
         data: {
           url: targetUrl,
           threadId: payload.threadId || '',
