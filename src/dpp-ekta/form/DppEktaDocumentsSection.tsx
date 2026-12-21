@@ -105,7 +105,7 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
     <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
       <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800">
         <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-          1. Foto Profil &amp; Foto KTP *
+          1. Foto Profil &amp; Foto KTP
         </h4>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Pilih berkas atau seret &amp; lepas (drag &amp; drop) pasfoto wajah dan foto KTP yang jelas.
@@ -145,7 +145,7 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
           </div>
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">Pasfoto Profil *</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">Pasfoto Profil</div>
               <span
                 className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                   fotoProfilUrl
@@ -207,7 +207,7 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
           </div>
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">Foto KTP *</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">Foto KTP</div>
               <span
                 className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                   fotoKtpUrl

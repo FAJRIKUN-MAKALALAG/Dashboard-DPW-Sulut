@@ -116,7 +116,6 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
   if (!props.agama) missingStep2.push('Agama');
   if (!props.pendidikan) missingStep2.push('Pendidikan Terakhir');
   if (!props.pekerjaan.trim()) missingStep2.push('Pekerjaan');
-  if (!props.sayap) missingStep2.push('Sayap Partai');
 
   const missingAll = [...missingStep1, ...missingStep2];
   const isStep1Ready = missingStep1.length === 0;
@@ -379,7 +378,7 @@ export const DppEktaFormTab: React.FC<DppEktaFormTabProps> = (props) => {
               {props.setReferralCode && props.onValidateReferralCode && (
                 <div className="space-y-1.5">
                   <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-                    Kode Perekrut (Otomatis: {props.recruiterPreview?.nama || 'Akun Anda'})
+                    Kode Perekrut <span className="text-xs font-normal text-slate-400">(Opsional · Otomatis: {props.recruiterPreview?.nama || 'Akun Anda'})</span>
                   </label>
                   <div className="flex gap-2">
                     <input

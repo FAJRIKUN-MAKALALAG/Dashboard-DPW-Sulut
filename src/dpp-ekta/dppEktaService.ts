@@ -98,7 +98,7 @@ export const DPP_STATUS_KAWIN_OPTIONS = [
 export const DPP_GOL_DARAH_OPTIONS = ['-', 'O', 'A', 'B', 'AB'];
 
 export const DPP_SAYAP_OPTIONS = [
-  { value: '', label: '- Tanpa Sayap / Umum -' },
+  { value: '', label: 'Tanpa Sayap / Umum' },
   { value: '1', label: 'Garda Pemuda NasDem' },
   { value: '2', label: 'Garnita Malahayati NasDem' },
   { value: '3', label: 'BAHU NasDem' },

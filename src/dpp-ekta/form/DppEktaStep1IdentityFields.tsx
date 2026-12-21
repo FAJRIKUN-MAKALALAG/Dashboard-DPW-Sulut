@@ -53,7 +53,7 @@ export const DppEktaStep1IdentityFields: React.FC<DppEktaStep1IdentityFieldsProp
         <div className="md:col-span-6 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-              NIK (16 Digit) *
+              NIK (16 Digit)
             </label>
             <span
               className={`text-xs font-mono font-bold ${
@@ -104,7 +104,7 @@ export const DppEktaStep1IdentityFields: React.FC<DppEktaStep1IdentityFieldsProp
 
         <div className="md:col-span-6 space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Nama Lengkap (Sesuai KTP) *
+            Nama Lengkap (Sesuai KTP)
           </label>
           <input
             type="text"
@@ -118,7 +118,7 @@ export const DppEktaStep1IdentityFields: React.FC<DppEktaStep1IdentityFieldsProp
 
         <div className="md:col-span-6 space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Nomor HP / WhatsApp *
+            Nomor HP / WhatsApp
           </label>
           <input
             type="tel"

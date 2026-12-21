@@ -54,7 +54,7 @@ export const DppEktaConfirmModal: React.FC<DppEktaConfirmModalProps> = ({
     data.statusPerkawinan ||
     '-';
   const sayapLabel =
-    DPP_SAYAP_OPTIONS.find((o) => o.value === data.sayap)?.label || '- Tanpa Sayap / Umum -';
+    DPP_SAYAP_OPTIONS.find((o) => o.value === data.sayap)?.label || 'Tanpa Sayap / Umum';
 
   return (
     <div
