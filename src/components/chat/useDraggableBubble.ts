@@ -8,17 +8,18 @@ export interface BubblePosition {
 const STORAGE_KEY = 'nasdem_chat_bubble_pos_v2';
 const LEGACY_STORAGE_KEY = 'nasdem_chat_bubble_pos_v1';
 const SYNC_EVENT = 'nasdem_chat_bubble_pos_sync';
-const MIN_SIDE_MARGIN = 14;
-const MIN_TOP_MARGIN = 72;
+const MIN_SIDE_MARGIN = 8;
+const MIN_TOP_MARGIN = 12;
+const MIN_BOTTOM_MARGIN = 8;
 const DRAG_THRESHOLD_PX = 3;
 
 function getDefaultPos(): BubblePosition {
-  if (typeof window === 'undefined') return { right: 24, bottom: 84 };
-  return window.innerWidth < 640 ? { right: 16, bottom: 96 } : { right: 24, bottom: 84 };
+  if (typeof window === 'undefined') return { right: 24, bottom: 24 };
+  return window.innerWidth < 640 ? { right: 16, bottom: 20 } : { right: 24, bottom: 24 };
 }
 
-function getMinBottom(winW: number): number {
-  return winW < 640 ? 76 : 24;
+function getMinBottom(): number {
+  return MIN_BOTTOM_MARGIN;
 }
 
 function loadSavedPosition(): BubblePosition {
@@ -94,7 +95,7 @@ export function useDraggableBubble() {
       if (typeof window === 'undefined') return { right, bottom };
       const w = winW ?? window.innerWidth;
       const h = winH ?? window.innerHeight;
-      const minBottom = getMinBottom(w);
+      const minBottom = getMinBottom();
       const maxRight = Math.max(MIN_SIDE_MARGIN, w - width - MIN_SIDE_MARGIN);
       const maxBottom = Math.max(minBottom, h - height - MIN_TOP_MARGIN);
 

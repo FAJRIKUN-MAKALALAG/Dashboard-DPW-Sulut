@@ -15,11 +15,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="NasDem Sulut" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=8" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=8" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=10" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=10" />
 
     <!-- Icons & Manifest -->
-    <link rel="manifest" href="/manifest.webmanifest?v=8" />
+    <link rel="manifest" href="/manifest.webmanifest?v=10" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -49,10 +49,28 @@
         window.__deferredPwaPrompt = null;
       });
     </script>
-    <!-- Inline Boot Splash agar transisi pembukaan PWA mulus tanpa kedipan putih/glitch -->
+    <!-- Inline Boot Splash agar transisi pembukaan PWA mulus tanpa bertabrakan dengan zoom ikon launcher Android -->
+    <script>
+      try {
+        var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (navEntry && navEntry.type === 'reload') {
+          document.documentElement.classList.add('pwa-is-reload');
+        }
+      } catch (e) {}
+    </script>
     <style>
       html {
         background-color: #fafafa;
+      }
+      @keyframes pwaLogoReveal {
+        0% {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
       #pwa-boot-splash {
         position: fixed;
@@ -76,6 +94,12 @@
         border-radius: 9999px;
         object-fit: contain;
         display: block;
+        opacity: 0;
+        animation: pwaLogoReveal 180ms ease-out 260ms forwards;
+      }
+      html.pwa-is-reload #pwa-boot-splash img {
+        opacity: 1;
+        animation: none;
       }
     </style>
   </head>
