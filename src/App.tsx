@@ -57,6 +57,9 @@ import { useAppRealtimeSync } from './hooks/useAppRealtimeSync';
 import { useMemberCrudHandlers } from './hooks/useMemberCrudHandlers';
 import { useAppRouting, parseCurrentRoute, isTabPermitted } from './hooks/useAppRouting';
 import { usePwaInstall } from './hooks/usePwaInstall';
+import { useAutoAppUpdate } from './hooks/useAutoAppUpdate';
+import { AppUpdateBanner } from './components/ui/AppUpdateBanner';
+import { APP_CONFIG } from './config/appConfig';
 import {
   ChatFloatingButton,
   PengurusChatPopup,
@@ -549,10 +552,19 @@ export default function App() {
     showToast(`Beralih ke peran: ${newSession.jabatan}`);
   };
 
+  // Hook: Auto-check & auto-refresh versi aplikasi terbaru saat kembali ke PWA / background deploy
+  const appUpdate = useAutoAppUpdate();
+
   // If not logged in, display full LoginPage (plus auto-open Install PWA if accessed via QR ?install=1)
   if (!isAuthenticated) {
     return (
       <>
+        <AppUpdateBanner
+          visible={appUpdate.updateAvailable}
+          isReloading={appUpdate.isReloading}
+          latestVersion={appUpdate.latestVersion}
+          onReloadNow={appUpdate.reloadNow}
+        />
         <LoginPage onLoginSuccess={handleLoginSuccess} />
         <InstallPwaModal
           isOpen={pwa.isInstallModalOpen}
@@ -585,6 +597,13 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-slate-100/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex font-sans transition-colors duration-150">
+      <AppUpdateBanner
+        visible={appUpdate.updateAvailable}
+        isReloading={appUpdate.isReloading}
+        latestVersion={appUpdate.latestVersion}
+        onReloadNow={appUpdate.reloadNow}
+      />
+
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-safe-toast right-4 sm:right-6 left-4 sm:left-auto z-50 bg-white dark:bg-slate-900 border border-amber-500/80 text-slate-900 dark:text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200">
@@ -962,14 +981,25 @@ export default function App() {
         {/* Footer */}
         <footer className="no-print mt-auto border-t border-slate-200/90 dark:border-slate-900 bg-white/80 dark:bg-slate-950/80 py-5 text-slate-500 text-xs transition-colors">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
               <span className="font-semibold text-slate-800 dark:text-slate-300">DPW Partai NasDem Sulut</span>
               <span>·</span>
               <span>Sistem Manajemen kepengurusan dan keanggotaan Realtime</span>
             </div>
-            <div className="flex items-center gap-4 text-[11px] text-slate-500">
+            <div className="flex items-center gap-3 text-[11px] text-slate-500">
               <span className="hidden md:inline font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                 {members.filter((m) => m.status === 'Aktif').length} Kader Aktif
+              </span>
+              <span
+                title={`Versi aplikasi v${APP_CONFIG.version} (Build: ${APP_CONFIG.buildId})`}
+                className="inline-flex items-center gap-1.5 font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 select-none"
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    appUpdate.updateAvailable ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
+                  }`}
+                />
+                <span>v{APP_CONFIG.version}</span>
               </span>
             </div>
           </div>

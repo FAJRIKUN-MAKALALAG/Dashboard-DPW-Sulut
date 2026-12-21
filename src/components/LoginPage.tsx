@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserSession } from '../types';
 import { UserService } from '../services/userService';
+import { APP_CONFIG } from '../config/appConfig';
 import nasdem15Logo from '../assets/logo/Ultah15th.png';
 import {
   Eye,
@@ -723,8 +724,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       </main>
 
       {/* Footer */}
-      <footer className="w-full text-center text-[11px] text-slate-400 pt-6 pb-1">
-        Dewan Pimpinan Wilayah (DPW) Partai NasDem Sulawesi Utara &copy; {new Date().getFullYear()}
+      <footer className="w-full text-center text-[11px] text-slate-400 pt-6 pb-1 flex flex-wrap items-center justify-center gap-2">
+        <span>Dewan Pimpinan Wilayah (DPW) Partai NasDem Sulawesi Utara &copy; {new Date().getFullYear()}</span>
+        <span aria-hidden="true">·</span>
+        <span
+          className="font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/80"
+          title={`Build ID: ${APP_CONFIG.buildId}`}
+        >
+          v{APP_CONFIG.version}
+        </span>
       </footer>
     </div>
   );

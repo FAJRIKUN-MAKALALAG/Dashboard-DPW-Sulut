@@ -1,5 +1,5 @@
 // Service Worker for NasDem Digital Sulut PWA
-const CACHE_NAME = 'nasdem-sulut-v10';
+const CACHE_NAME = 'nasdem-sulut-v11';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -48,8 +48,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Jangan sentuh API request atau auth (selalu network langsung)
+  // Jangan sentuh API request, auth, atau version.json (selalu network langsung tanpa cache)
   if (
+    url.pathname === '/version.json' ||
     url.pathname.startsWith('/api') ||
     url.pathname.includes('/auth') ||
     url.hostname.includes('supabase')
