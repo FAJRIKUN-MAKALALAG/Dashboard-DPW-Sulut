@@ -118,7 +118,7 @@ export const DppEktaStep1IdentityFields: React.FC<DppEktaStep1IdentityFieldsProp
 
         <div className="md:col-span-6 space-y-1.5">
           <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Nomor HP / WhatsApp <span className="text-xs font-normal text-slate-400">(Opsional)</span>
+            Nomor HP / WhatsApp *
           </label>
           <input
             type="tel"
@@ -127,6 +127,7 @@ export const DppEktaStep1IdentityFields: React.FC<DppEktaStep1IdentityFieldsProp
             onChange={(e) => setNomorHP(e.target.value)}
             placeholder="Contoh: 0812xxxxxxxx"
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-900 dark:text-white"
+            required
           />
         </div>
       </div>

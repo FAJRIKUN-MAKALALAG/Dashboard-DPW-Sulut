@@ -95,7 +95,7 @@ export const DPP_STATUS_KAWIN_OPTIONS = [
   { value: 'P', label: 'Pernah Kawin (Cerai)' },
 ];
 
-export const DPP_GOL_DARAH_OPTIONS = ['O', 'A', 'B', 'AB'];
+export const DPP_GOL_DARAH_OPTIONS = ['-', 'O', 'A', 'B', 'AB'];
 
 export const DPP_SAYAP_OPTIONS = [
   { value: '', label: '- Tanpa Sayap / Umum -' },
