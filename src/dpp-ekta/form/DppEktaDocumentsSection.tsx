@@ -1,5 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
+import { Upload } from 'lucide-react';
 import { compressImageFile, resolveImageUrl } from '../../utils/imageUtils';
+import { useImageDropZone } from '../../hooks/useImageDropZone';
 import { ImageCropperModal, ImageCropResult } from '../../components/ui/ImageCropperModal';
 
 interface DppEktaDocumentsSectionProps {
@@ -22,11 +24,34 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
   const lastRawKtpRef = useRef<string | File | null>(null);
   const lastRawProfileRef = useRef<string | File | null>(null);
 
+  const openKtpFile = useCallback((file: File) => {
+    lastRawKtpRef.current = file;
+    setKtpCropSource(file);
+  }, []);
+
+  const openProfileFile = useCallback(
+    async (file: File) => {
+      if (setFotoProfilUrl) {
+        lastRawProfileRef.current = file;
+        setProfileCropSource(file);
+        return;
+      }
+      try {
+        await compressImageFile(file, 600, 600, 0.85);
+      } catch {
+        /* ignore */
+      }
+    },
+    [setFotoProfilUrl]
+  );
+
+  const profileDrop = useImageDropZone(openProfileFile);
+  const ktpDrop = useImageDropZone(openKtpFile);
+
   const handleSelectKtp = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    lastRawKtpRef.current = file;
-    setKtpCropSource(file);
+    openKtpFile(file);
     e.target.value = '';
   };
 
@@ -34,8 +59,7 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
     const file = e.target.files?.[0];
     if (!file) return;
     if (setFotoProfilUrl) {
-      lastRawProfileRef.current = file;
-      setProfileCropSource(file);
+      openProfileFile(file);
       e.target.value = '';
     } else {
       onUploadFile(e, 'profil');
@@ -84,13 +108,26 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
           1. Foto Profil &amp; Foto KTP *
         </h4>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Unggah pasfoto wajah dan foto KTP yang jelas.
+          Pilih berkas atau seret &amp; lepas (drag &amp; drop) pasfoto wajah dan foto KTP yang jelas.
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {/* 1. Upload Foto Profil */}
-        <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3.5">
+        <div
+          {...profileDrop.dropZoneProps}
+          className={`relative p-3.5 rounded-xl border-2 transition-all flex items-center gap-3.5 ${
+            profileDrop.isDraggingOver
+              ? 'border-dashed border-[#1A3282] dark:border-amber-400 bg-blue-50/80 dark:bg-blue-950/30 ring-2 ring-[#1A3282]/20'
+              : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 hover:border-slate-400 dark:hover:border-slate-600'
+          }`}
+        >
+          {profileDrop.isDraggingOver && (
+            <div className="absolute inset-0 z-10 rounded-xl bg-[#1A3282]/90 text-white flex flex-col items-center justify-center gap-1 pointer-events-none">
+              <Upload className="w-5 h-5 animate-bounce" />
+              <span className="text-xs font-bold">Lepaskan Pasfoto di sini</span>
+            </div>
+          )}
           <div
             onClick={() =>
               fotoProfilUrl && setFotoProfilUrl && setProfileCropSource(lastRawProfileRef.current || fotoProfilUrl)
@@ -134,11 +171,27 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
                 </button>
               )}
             </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Klik tombol atau seret gambar (drag &amp; drop) ke kotak ini.
+            </p>
           </div>
         </div>
 
         {/* 2. Upload Foto KTP */}
-        <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3.5">
+        <div
+          {...ktpDrop.dropZoneProps}
+          className={`relative p-3.5 rounded-xl border-2 transition-all flex items-center gap-3.5 ${
+            ktpDrop.isDraggingOver
+              ? 'border-dashed border-[#1A3282] dark:border-amber-400 bg-blue-50/80 dark:bg-blue-950/30 ring-2 ring-[#1A3282]/20'
+              : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 hover:border-slate-400 dark:hover:border-slate-600'
+          }`}
+        >
+          {ktpDrop.isDraggingOver && (
+            <div className="absolute inset-0 z-10 rounded-xl bg-[#1A3282]/90 text-white flex flex-col items-center justify-center gap-1 pointer-events-none">
+              <Upload className="w-5 h-5 animate-bounce" />
+              <span className="text-xs font-bold">Lepaskan Foto KTP di sini</span>
+            </div>
+          )}
           <div
             onClick={() => fotoKtpUrl && setKtpCropSource(lastRawKtpRef.current || fotoKtpUrl)}
             title={fotoKtpUrl ? 'Klik untuk potong / crop foto KTP' : undefined}
@@ -180,6 +233,9 @@ export const DppEktaDocumentsSection: React.FC<DppEktaDocumentsSectionProps> = (
                 </button>
               )}
             </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Klik tombol atau seret gambar (drag &amp; drop) ke kotak ini.
+            </p>
           </div>
         </div>
       </div>
