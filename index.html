@@ -8,8 +8,6 @@
 
     <!-- PWA & Mobile Web App Meta -->
     <meta name="theme-color" content="#fafafa" id="app-theme-color" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="NasDem Sulut" />
 
@@ -17,12 +15,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="NasDem Sulut" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=7" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=7" />
-    <link rel="preload" as="image" href="/icons/icon-192.png?v=7" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=8" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=8" />
 
     <!-- Icons & Manifest -->
-    <link rel="manifest" href="/manifest.webmanifest?v=7" />
+    <link rel="manifest" href="/manifest.webmanifest?v=8" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -35,10 +32,11 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:image" content="/icons/icon-512.png" />
 
-    <!-- Typography -->
+    <!-- Typography (non-blocking agar PWA boot splash langsung ter-render tanpa jeda jaringan) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
 
     <!-- Tangkap event install PWA lebih awal sebelum bundle JS React selesai dimuat -->
     <script>
@@ -53,6 +51,9 @@
     </script>
     <!-- Inline Boot Splash agar transisi pembukaan PWA mulus tanpa kedipan putih/glitch -->
     <style>
+      html {
+        background-color: #fafafa;
+      }
       #pwa-boot-splash {
         position: fixed;
         inset: 0;
@@ -70,8 +71,8 @@
         pointer-events: none;
       }
       #pwa-boot-splash img {
-        width: 88px;
-        height: 88px;
+        width: 96px;
+        height: 96px;
         border-radius: 9999px;
         object-fit: contain;
         display: block;
@@ -80,7 +81,7 @@
   </head>
   <body class="bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased selection:bg-neutral-300 dark:selection:bg-neutral-800 min-h-dvh">
     <div id="pwa-boot-splash" aria-hidden="true">
-      <img src="/icons/icon-192.png?v=7" alt="" width="88" height="88" decoding="sync" />
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAwFBMVEWGclWejGM8QF0aMHlfUj7ow2t7c2vPsXLRpD06SoWqn4aSdjuoiz1AP08gL20gN4scM4MAAAD8txb3uy0VLoPquUoqN23Pp08bMHsAP38YLnoAVaqLd08ZLXYXK2/6wTR0Zk9KSFW1lVAWKGfzwkgAAH8YLHIaMHumiU4PGkoAAP/as1RmWlEHFzdYU1YTJFsAf/8ZL3qZglQ4O1hFSGUA//86QmoVJGEAAFUAVVUAf39rZWZUVWnDnUr5rw9jXWJyVvHhAAAAQHRSTlP///+4/////////////////gD///7//v/2BP4D/651/////1H/ApHT/xcB//8O/ywCzP/+/wH/MgMDAv//////wzKjDAAACA9JREFUeNrtW1l7okoQJTOT2e6G0AsiyiKKC5K4JjNq8v//1S0aZG0QFIwPUw/JzBelDrWcrq6uFjofLMIfAJd9bfTa7XZ7ve2s05ltez34z+voZgBeuz3+H3rd19YBjLrP7Pf0ZTgY9/v9peMs4dd4MHyZsj88d0ftARh1/Z+L4aDvKGJOFKc/GC78T9TCUB1Abws/ngZ9ju4Eiv7gCT627TUOwH/iy2BZqj3EsBy8hF9oDoD/tOFnsbJ8HlaGUAUAuH46cMRa4gym7IsNAPgF6seKWFuU8ZR9+UoAI0i7wQXqGYQBpOXoOgDgx6EjXizO8GwoCGf0T/viVdKfnkFQBgCsNxSvliF70CUAup3FWGxAxouydBBK9D85YiPiPJUgEIrdPxQbk2FxIBQB+N0ZiA3KAB5YC8BzZyw2KuPOcx0As6b1+whm1QE8d/pi49Ln20Dgxt9YbEHG3EgUePnXin4fQbcKgG6z8Z/Ohe55AI3mfwU+EHL8/yS2KE+5dSEL4HnhtAnAWTyXA2gtAAsDUciUX0OxZRlmyrQUgNF2qrQNQJluR4UAfrXBgHlG/FUEoNe+A/K5mAQwWixvAWC5GPEB9NqjwCwh9ngAZrP2I1BEQRzOZhwAvbYpAIQccutiwgKL1g2AvG971TfBgmOB7g0iQBUerXVmWYwt0O4iEHhgImNDZUtCzgLdW3DAjso6JQEXdDMAft+ABFUDSxJ2VUaHv9MAWi4DTh6wAcCEpAoD4XYhiEwqS5JMTZQMQ+G0EbgBC2ugHxBovg+Wp22CcEMPWAEAK+UDIfIA8n7u26Qi1cUSA0C9pA+EKAdU45GarYagzgBItpbMgzAGYB2CGJU10mIIfpdDACwPlGkiBl59FtpRPeSpdgyghfrBB58CLnqNAEAI/IcO4CKdmmprOaifAOBkEAjBStwXkU9Tkh0sFm0YAEsn0Q3EgqCXiAFHJCv2CXultEdCJwAPvg4njoGZH4PrIEv1eSthEL5e6AMrjMJZCGDUeRHFf0KIMnVR8wZwsfwWAwjS/YVRkRAuxbGNAIHaEglGAL7ES7Jw4sEv8zhNvIYRKAbOAFCjNBDCHalqJIKEuo1GItrQpH4ppJtxBKDHiDjxGX3eqBdYHZAEYBtqlIcRAC1tJENpshBKGSBeDU4AtgyAnvyIjgXSVDKYNKM/ArCNeMDJWMD302SDmiqFJS6AZcQDHR4AGVNPaYaDcwDC2jyxHGcBvL2x6s0gavMBEGWBk6DivAWCD1rXGgG5lPdcI+2CbTYLItaU55qpNBuAMYA4CPNpmHAXfVeaouAYgIvyPGDYXAQQjJaxVi/Vj7nPDBajGIBPxf56xTWBJOvYcomKLklA/jPlByKmqJgtRuacD0AOIGib2sS0LtAv6cHuLLkYDQvCJXaETSeGWcsOhfphb6Skl2NWkPDjJbRByEwT40CIUgkFWmdWoOQDg5InLkhYSaY8lFjgZAY8P060L+YnoogoEn4NaBXrpxsxXZIxKhSFUhcksgJTaq2Er/u9576/7/dff+QhKB4F+7/xH2YHm8NEURqU5d45C8QYZFmXQ7Efv+3z4e9Svfj7wVKUKstZGmxgZyTVE/DJUTOz2zlEtHnZkwIaSm1M2NaMaBTrcnUM8PoQlSQXAwq4v+T9Jd3aidmtGducimRjWFTOQ+Bi0u25pR1InqaJQXEpcDtIwtTmNGxRIZV4mkUxluUSSzDXg3Zvp3Cib7PC5VYMd4aZ7XncIlLIZg5g5ljW9RwMphtTS9vvCEc7eN+gdpn6N39btE4d4eVbNAipa9MztJVFKVgDY9u2/V94To/WRDNcE5QjfifYwvq50MGCKuZbNLkmFfCLQnYbzzUMjclX4/2wIQTIuIgHVVObn1UPe44gBDNNqoI2HRgjFoTKKBjUU1whhcIQzLXprmuTIcVXr1fJ3aA7km9UXtOqRZA71NYrcQc2kCjyWrVRs3pXsxBGxDQm5aEvZTsD3GZ10K5HP34+GDul8rJPyGEFHfDK9HlqgnHa9WEYkofHOSs9FHQGBPp3bRorC9t12PvUBuQeWARHNn63EMofS3gvSjrIDIUQ09Um1KfMokWXU9fIp0Yo98jmdGj1yd/KycA9c/q3ZnjmJsX3hGxM1/jrryP1X73m6jk/tR0KDq3CYzuo5YJiGPqWrPiYPKxWARutVhOLsWNd3TLLgJACio7tooPLRDXtK9J1PSw/9NM/pdoiR4VQ8cFlfHQLCHSpabGtT+eObuPD6zMlzSWiBwcl5YfX8fE9MeZ2s+8fd95Kju8TAwyKW5ndqr1/1HcrHWBIjHAgc4LlFvSXj3CkhljWEAgXQsgWUolmz5khltQYD3Gty4yQxi3bVhR/58d4UoWBAka4OhKg3bZGNQaZ0oMkxLPsqygB6meB1BrlylRnfp2b9INc9/WtjVJzmC07TaXutGMAobYzdEy1ZFuj4jhfbpgD7YQjrp8Q0FeZeOIlA435kU5lZ0BC6DXVQ2cJXTbSyRlqRcRd0crVD2ifZ9TXG2rljfUiQqD6rFL/gfrj6j1T3NYc6+UPNrMK2K+FCnfxMmug+DUlunKwuWCwDIEdDlCKsmqQJ9+tlcFp6F0w2l083A6beLI77GHzCpvoUGAbe4S+0d7bEE4r77Lh9vLx/mDzagbi+T/Wa6Vg93jpeH+VCw6lrbqrLzh8/BWPO7jk8vHXfD7+otMdXPW6g8tud3Dd7w4uPN7Blc87uPR6D9d+7+Li85+7583K/+lBmX9PMdjeAAAAAElFTkSuQmCC" alt="" width="96" height="96" decoding="sync" />
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

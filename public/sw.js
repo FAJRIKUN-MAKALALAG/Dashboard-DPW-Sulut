@@ -1,20 +1,20 @@
 // Service Worker for NasDem Digital Sulut PWA
-const CACHE_NAME = 'nasdem-sulut-v7';
+const CACHE_NAME = 'nasdem-sulut-v8';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
-  '/manifest.webmanifest?v=7',
+  '/manifest.webmanifest?v=8',
   '/icons/icon-192.png',
-  '/icons/icon-192.png?v=7',
+  '/icons/icon-192.png?v=8',
   '/icons/icon-512.png',
-  '/icons/icon-512.png?v=7',
+  '/icons/icon-512.png?v=8',
   '/icons/icon-maskable-192.png',
-  '/icons/icon-maskable-192.png?v=7',
+  '/icons/icon-maskable-192.png?v=8',
   '/icons/icon-maskable-512.png',
-  '/icons/icon-maskable-512.png?v=7',
+  '/icons/icon-maskable-512.png?v=8',
   '/icons/badge-96.png',
   '/icons/apple-touch-icon.png',
-  '/icons/apple-touch-icon.png?v=7',
+  '/icons/apple-touch-icon.png?v=8',
   '/icons/favicon-32x32.png',
   '/icons/favicon-16x16.png'
 ];
@@ -71,8 +71,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aset statis & icon: Cache First dengan update background
+  // Aset statis, icon & bundle Vite ber-hash (/assets/*): Cache First agar cold-start PWA instan
   if (
+    url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.jpg') ||
