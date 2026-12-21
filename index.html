@@ -7,9 +7,9 @@
     <meta name="description" content="Sistem Teritorial & Database Keanggotaan DPW Partai NasDem Sulawesi Utara." />
 
     <!-- PWA & Mobile Web App Meta -->
-    <meta name="theme-color" content="#ffffff" id="app-theme-color" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafafa" id="app-theme-color" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="NasDem Sulut" />
 
@@ -17,11 +17,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="NasDem Sulut" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=7" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=7" />
+    <link rel="preload" as="image" href="/icons/icon-192.png?v=7" />
 
     <!-- Icons & Manifest -->
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="/manifest.webmanifest?v=7" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -50,8 +51,37 @@
         window.__deferredPwaPrompt = null;
       });
     </script>
+    <!-- Inline Boot Splash agar transisi pembukaan PWA mulus tanpa kedipan putih/glitch -->
+    <style>
+      #pwa-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #fafafa;
+        opacity: 1;
+        transition: opacity 220ms ease-out;
+        will-change: opacity;
+      }
+      #pwa-boot-splash.is-ready {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #pwa-boot-splash img {
+        width: 88px;
+        height: 88px;
+        border-radius: 9999px;
+        object-fit: contain;
+        display: block;
+      }
+    </style>
   </head>
   <body class="bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased selection:bg-neutral-300 dark:selection:bg-neutral-800 min-h-dvh">
+    <div id="pwa-boot-splash" aria-hidden="true">
+      <img src="/icons/icon-192.png?v=7" alt="" width="88" height="88" decoding="sync" />
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

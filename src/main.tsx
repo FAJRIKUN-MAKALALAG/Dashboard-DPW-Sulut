@@ -35,3 +35,18 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </AppDialogProvider>
 );
+
+// Hilangkan boot splash PWA secara halus setelah React selesai mount pertama kali
+if (typeof document !== 'undefined') {
+  const bootSplash = document.getElementById('pwa-boot-splash');
+  if (bootSplash) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        bootSplash.classList.add('is-ready');
+        window.setTimeout(() => {
+          bootSplash.remove();
+        }, 240);
+      });
+    });
+  }
+}

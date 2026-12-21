@@ -9,6 +9,10 @@ interface DppEktaDomicileSectionProps {
   setDpc: (v: string) => void;
   dprt: string;
   setDprt: (v: string) => void;
+  rtNumber: string;
+  setRtNumber: (v: string) => void;
+  rwNumber: string;
+  setRwNumber: (v: string) => void;
   alamatLengkap: string;
   setAlamatLengkap: (v: string) => void;
   availableSubdistricts: { name: string; villages: string[] }[];
@@ -25,6 +29,10 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
   setDpc,
   dprt,
   setDprt,
+  rtNumber,
+  setRtNumber,
+  rwNumber,
+  setRwNumber,
   alamatLengkap,
   setAlamatLengkap,
   availableSubdistricts,
@@ -40,7 +48,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
     <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
       <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800">
         <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-          3. Wilayah Domisili * &amp; Alamat
+          1. Wilayah Domisili &amp; Alamat *
         </h4>
       </div>
 
@@ -52,6 +60,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
           <select
             value={dpd}
             disabled={isDpdLocked}
+            required
             onChange={(e) => {
               if (isDpdLocked) return;
               const val = e.target.value;
@@ -76,6 +85,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
           <select
             value={dpc}
             disabled={isDpcLocked}
+            required
             onChange={(e) => {
               if (isDpcLocked) return;
               const val = e.target.value;
@@ -101,6 +111,7 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
           <select
             value={dprt}
             disabled={isDprtLocked}
+            required
             onChange={(e) => {
               if (isDprtLocked) return;
               setDprt(e.target.value);
@@ -118,17 +129,49 @@ export const DppEktaDomicileSection: React.FC<DppEktaDomicileSectionProps> = ({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-          Alamat Lengkap <span className="text-xs font-normal text-slate-400">(Opsional)</span>
-        </label>
-        <input
-          type="text"
-          value={alamatLengkap}
-          onChange={(e) => setAlamatLengkap(e.target.value)}
-          placeholder="Kosongkan jika tidak diisi, atau ketik alamat lengkap"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
-        />
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+        <div className="md:col-span-4 space-y-1.5">
+          <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+            RT / RW *
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={0}
+              max={999}
+              value={rtNumber}
+              onChange={(e) => setRtNumber(e.target.value)}
+              placeholder="RT (cth: 001)"
+              required
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-center text-slate-900 dark:text-white"
+            />
+            <span className="text-sm font-bold text-slate-400">/</span>
+            <input
+              type="number"
+              min={0}
+              max={999}
+              value={rwNumber}
+              onChange={(e) => setRwNumber(e.target.value)}
+              placeholder="RW (cth: 002)"
+              required
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-center text-slate-900 dark:text-white"
+            />
+          </div>
+        </div>
+
+        <div className="md:col-span-8 space-y-1.5">
+          <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+            Alamat Lengkap *
+          </label>
+          <input
+            type="text"
+            value={alamatLengkap}
+            onChange={(e) => setAlamatLengkap(e.target.value)}
+            placeholder="Ketik jalan, lingkungan/jaga/dusun, atau alamat domisili lengkap"
+            required
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+          />
+        </div>
       </div>
     </div>
   );

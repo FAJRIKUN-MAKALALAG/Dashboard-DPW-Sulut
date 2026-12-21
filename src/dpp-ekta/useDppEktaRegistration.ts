@@ -98,6 +98,11 @@ export function useDppEktaRegistration({
     setJenisKelamin(mapped.jenisKelamin);
     setAgama(mapped.agama);
     setPekerjaan(mapped.pekerjaan);
+    setStatusPerkawinan('');
+    setPendidikan('');
+    setSayap('');
+    setRtNumber('');
+    setRwNumber('');
     if (!territory.isDpdLocked) territory.setDpd(mapped.dpd);
     if (!territory.isDpcLocked) territory.setDpc(mapped.dpc);
     if (!territory.isDprtLocked) territory.setDprt(mapped.dprt);
@@ -253,6 +258,10 @@ export function useDppEktaRegistration({
       setErrorMessage('Nama Lengkap sesuai KTP wajib diisi.');
       return;
     }
+    if (!nomorHP.trim()) {
+      setErrorMessage('Nomor HP / WhatsApp wajib diisi.');
+      return;
+    }
 
     const effectiveDpd = (territory.isDpdLocked ? territory.lockedDpdName : territory.dpd).trim();
     const effectiveDpc = (territory.isDpcLocked ? territory.lockedDpcName : territory.dpc).trim();
@@ -261,33 +270,57 @@ export function useDppEktaRegistration({
       setErrorMessage('Lengkapi wilayah domisili (DPD, DPC, DPRt).');
       return;
     }
+    if (!rtNumber.trim() || !rwNumber.trim()) {
+      setErrorMessage('Nomor RT dan RW wajib diisi.');
+      return;
+    }
+    if (!alamatLengkap.trim()) {
+      setErrorMessage('Alamat Lengkap wajib diisi.');
+      return;
+    }
+    if (
+      !tempatLahir.trim() ||
+      !tanggalLahir ||
+      !jenisKelamin ||
+      !golonganDarah ||
+      !statusPerkawinan ||
+      !agama ||
+      !pendidikan ||
+      !pekerjaan.trim() ||
+      !sayap
+    ) {
+      setErrorMessage('Lengkapi seluruh biodata anggota (kecuali Email yang bersifat opsional).');
+      return;
+    }
     const lockErr = territory.validateLockedTerritory(effectiveDpd, effectiveDpc, effectiveDprt);
     if (lockErr) {
       setErrorMessage(lockErr);
       return;
     }
 
+    const resolvedSayap = sayap === 'NONE' ? '' : sayap;
+
     setIsSubmitting(true);
     try {
       const { result, mappedMember } = await dppEktaService.createKta({
         nik: cleanNik,
         namaLengkap: namaLengkap.trim(),
-        tempatLahir: tempatLahir.trim() || undefined,
-        tanggalLahir: tanggalLahir || undefined,
-        jenisKelamin: jenisKelamin || undefined,
-        golonganDarah: golonganDarah || undefined,
-        statusPerkawinan: statusPerkawinan || undefined,
-        agama: agama || undefined,
-        pendidikan: pendidikan || undefined,
-        pekerjaan: pekerjaan.trim() || undefined,
-        sayap: sayap || undefined,
+        tempatLahir: tempatLahir.trim(),
+        tanggalLahir,
+        jenisKelamin,
+        golonganDarah,
+        statusPerkawinan,
+        agama,
+        pendidikan,
+        pekerjaan: pekerjaan.trim(),
+        sayap: resolvedSayap,
         dpd: effectiveDpd,
         dpc: effectiveDpc,
         dprt: effectiveDprt,
-        rtNumber: rtNumber.trim() || undefined,
-        rwNumber: rwNumber.trim() || undefined,
-        alamatLengkap: alamatLengkap.trim() || undefined,
-        nomorHP: nomorHP.trim() || undefined,
+        rtNumber: rtNumber.trim(),
+        rwNumber: rwNumber.trim(),
+        alamatLengkap: alamatLengkap.trim(),
+        nomorHP: nomorHP.trim(),
         email: email.trim() || undefined,
         fotoKtpUrl: fotoKtpUrl || undefined,
         fotoProfilUrl: fotoProfilUrl || undefined,
