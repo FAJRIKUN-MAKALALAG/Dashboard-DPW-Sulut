@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   IdCard,
   Camera,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Member } from '../../types';
 import { getInitials, getAvatarColor, resolveImageUrl } from '../../utils/imageUtils';
+import { useImageDropZone } from '../../hooks/useImageDropZone';
 import { ImageCropperModal } from '../ui/ImageCropperModal';
 
 export const AGAMA_OPTIONS = [
@@ -109,6 +110,24 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
   const [profileCropSource, setProfileCropSource] = useState<string | File | null>(null);
   const avatarColor = getAvatarColor(namaLengkap || 'NasDem');
 
+  const handleDroppedProfileFile = useCallback(
+    (file: File) => {
+      if (onCroppedProfilePhoto) {
+        setProfileCropSource(file);
+        return;
+      }
+      if (photoInputRef.current) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        photoInputRef.current.files = dt.files;
+        photoInputRef.current.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    },
+    [onCroppedProfilePhoto]
+  );
+
+  const profileDrop = useImageDropZone(handleDroppedProfileFile);
+
   const handleSelectProfileFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -123,7 +142,14 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Mode Mobile (< md): Bar Ringkas Pasfoto & Toggle Foto KTP agar form mudah diisi */}
-      <div className="md:hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+      <div
+        {...profileDrop.dropZoneProps}
+        className={`relative md:hidden p-3 rounded-xl border transition-all space-y-3 ${
+          profileDrop.isDraggingOver
+            ? 'border-dashed border-2 border-[#1A3282] dark:border-amber-400 bg-blue-50/80 dark:bg-blue-950/30'
+            : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950'
+        }`}
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-11 h-14 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center shrink-0">
@@ -238,7 +264,20 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
         </div>
 
         {/* Pasfoto Kader */}
-        <div className="md:col-span-5 p-3.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div
+          {...profileDrop.dropZoneProps}
+          className={`relative md:col-span-5 p-3.5 rounded-xl border-2 transition-all space-y-2.5 ${
+            profileDrop.isDraggingOver
+              ? 'border-dashed border-[#1A3282] dark:border-amber-400 bg-blue-50/80 dark:bg-blue-950/30 ring-2 ring-[#1A3282]/20'
+              : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600'
+          }`}
+        >
+          {profileDrop.isDraggingOver && (
+            <div className="absolute inset-0 z-10 rounded-xl bg-[#1A3282]/90 text-white flex flex-col items-center justify-center gap-1 pointer-events-none">
+              <Upload className="w-5 h-5 animate-bounce" />
+              <span className="text-xs font-bold">Lepaskan Pasfoto di sini</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5 text-slate-500" />
@@ -294,7 +333,7 @@ export const RegistrationStep2Identity: React.FC<RegistrationStep2IdentityProps>
                 )}
               </div>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                Unggah &amp; crop pasfoto kader baru (opsional).
+                Unggah, seret &amp; lepas (drag &amp; drop), lalu crop pasfoto kader baru (opsional).
               </p>
             </div>
           </div>

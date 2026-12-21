@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { IdCard, Upload, Crop, Trash2, CheckCircle2, ArrowRight } from 'lucide-react';
 import { compressImageFile, resolveImageUrl } from '../../utils/imageUtils';
+import { useImageDropZone } from '../../hooks/useImageDropZone';
 import { ImageCropperModal, ImageCropResult } from '../ui/ImageCropperModal';
 
 interface KtpPhotoUploadBoxProps {
@@ -21,11 +22,17 @@ export const KtpPhotoUploadBox: React.FC<KtpPhotoUploadBoxProps> = ({
   const [cropSource, setCropSource] = useState<string | File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const openKtpFile = useCallback((file: File) => {
+    lastRawSourceRef.current = file;
+    setCropSource(file);
+  }, []);
+
+  const ktpDrop = useImageDropZone(openKtpFile);
+
   const handleSelectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    lastRawSourceRef.current = file;
-    setCropSource(file);
+    openKtpFile(file);
     e.target.value = '';
   };
 
@@ -52,7 +59,21 @@ export const KtpPhotoUploadBox: React.FC<KtpPhotoUploadBoxProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
+    <div
+      {...ktpDrop.dropZoneProps}
+      className={`relative p-4 sm:p-5 rounded-2xl border-2 transition-all space-y-4 ${
+        ktpDrop.isDraggingOver
+          ? 'border-dashed border-[#1A3282] dark:border-amber-400 bg-blue-50/80 dark:bg-blue-950/30 ring-2 ring-[#1A3282]/20'
+          : 'border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60'
+      }`}
+    >
+      {ktpDrop.isDraggingOver && (
+        <div className="absolute inset-0 z-20 rounded-2xl bg-[#1A3282]/90 text-white flex flex-col items-center justify-center gap-1.5 pointer-events-none">
+          <Upload className="w-7 h-7 animate-bounce" />
+          <span className="text-sm font-bold">Lepaskan Foto e-KTP di sini</span>
+          <span className="text-[11px] text-blue-100">Otomatis terbuka untuk potong / simpan foto</span>
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-[#1A3282] text-white flex items-center justify-center shrink-0">
@@ -135,10 +156,10 @@ export const KtpPhotoUploadBox: React.FC<KtpPhotoUploadBoxProps> = ({
             <Upload className="w-5 h-5" />
           </div>
           <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">
-            {isProcessing ? 'Memproses gambar...' : 'Klik untuk Memilih / Unggah Foto e-KTP'}
+            {isProcessing ? 'Memproses gambar...' : 'Klik atau Seret & Lepas (Drag & Drop) Foto e-KTP di sini'}
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            Format JPG / PNG / WebP · Anda dapat memotong (crop) foto setelah dipilih.
+            Format JPG / PNG / WebP · Anda dapat memotong (crop) foto setelah dipilih atau dijatuhkan.
           </p>
         </div>
       )}

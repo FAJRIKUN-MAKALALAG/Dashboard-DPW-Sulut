@@ -289,3 +289,21 @@ export function getAvatarColor(name: string): { bgClass: string; textClass: stri
   const index = Math.abs(hash) % colors.length;
   return colors[index];
 }
+
+const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
+
+/**
+ * Mengekstrak berkas gambar pertama dari event Drag & Drop.
+ */
+export function extractDroppedImageFile(dataTransfer?: DataTransfer | null): File | null {
+  if (!dataTransfer) return null;
+  const files = dataTransfer.files;
+  if (!files || files.length === 0) return null;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (file && (file.type.startsWith('image/') || IMAGE_EXT_REGEX.test(file.name))) {
+      return file;
+    }
+  }
+  return null;
+}
